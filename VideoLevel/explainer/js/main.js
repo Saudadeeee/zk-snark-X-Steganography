@@ -1,0 +1,127 @@
+// Router and page shell: sidebar, progress bar, prev/next, keyboard navigation, theme.
+// Routes: #ch-7 (chapter 7), #glossary, #glossary-<term> (glossary entry).
+
+import { CHAPTERS, PARTS } from "./chapters/index.js";
+import { el, installTooltips } from "./lib/ui.js";
+
+const navNode = document.getElementById("nav");
+const chapterNode = document.getElementById("chapter");
+const whereNode = document.getElementById("where");
+const progressNode = document.getElementById("progress");
+const byNumber = new Map(CHAPTERS.map((c) => [c.n, c]));
+const GLOSSARY_N = 20;
+let current = -1;
+let renderToken = 0;
+
+const storage = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } },
+};
+const seen = new Set(storage.get("explainer-seen", []));
+
+function buildNav() {
+  navNode.replaceChildren();
+  for (const part of PARTS) {
+    navNode.append(el("div", { class: "nav-part" }, part.title));
+    for (const n of part.chapters) {
+      const c = byNumber.get(n);
+      navNode.append(el("a", { href: n === GLOSSARY_N ? "#glossary" : `#ch-${n}`, "data-n": n },
+        el("span", { class: "num" }, n === GLOSSARY_N ? "" : n), el("span", {}, c.title)));
+    }
+  }
+}
+
+function parseRoute() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash.startsWith("glossary")) return { n: GLOSSARY_N, anchor: hash.length > 8 ? hash : null };
+  const match = /^ch-(\d+)(?:-(.+))?$/.exec(hash);
+  if (match && byNumber.has(Number(match[1]))) return { n: Number(match[1]), anchor: match[2] ? hash : null };
+  return { n: 0, anchor: null };
+}
+
+export function go(n) {
+  location.hash = n === GLOSSARY_N ? "#glossary" : `#ch-${n}`;
+}
+
+async function route() {
+  const { n, anchor } = parseRoute();
+  document.body.classList.remove("nav-open");
+  if (n !== current) {
+    current = n;
+    await renderChapter(n);
+  }
+  if (anchor) {
+    const target = document.getElementById(anchor);
+    if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash"); }
+  } else {
+    window.scrollTo({ top: 0 });
+  }
+}
+
+async function renderChapter(n) {
+  const token = ++renderToken;
+  const chapter = byNumber.get(n);
+  seen.add(n);
+  storage.set("explainer-seen", [...seen]);
+  for (const a of navNode.querySelectorAll("a")) {
+    const k = Number(a.dataset.n);
+    a.classList.toggle("active", k === n);
+    a.classList.toggle("seen", seen.has(k));
+  }
+  whereNode.textContent = n === GLOSSARY_N ? "Glossary" : `Chapter ${n} of ${CHAPTERS.length - 2} · ${chapter.title}`;
+  progressNode.style.width = `${(n / (CHAPTERS.length - 1)) * 100}%`;
+  document.title = `${chapter.title} · Lattice Proofs in H.264`;
+
+  const body = el("div", {});
+  chapterNode.replaceChildren(el("div", { class: "loading" }, "Loading…"));
+  try {
+    const module = await import(`./chapters/${chapter.file}`);
+    if (token !== renderToken) return;
+    await module.default.render(body, { go, chapter });
+    if (token !== renderToken) return;
+    chapterNode.replaceChildren(body, pager(n));
+  } catch (error) {
+    if (token !== renderToken) return;
+    console.error(error);
+    chapterNode.replaceChildren(
+      el("h1", {}, chapter.title),
+      el("p", { class: "error" }, `This chapter failed to load: ${error.message}`),
+      el("p", { class: "muted" }, "If the message mentions data/, run: python explainer/tools/export_data.py (see explainer/README.md)."),
+      pager(n));
+  }
+}
+
+function pager(n) {
+  const prev = byNumber.get(n - 1), next = byNumber.get(n + 1);
+  return el("nav", { class: "pager" },
+    prev ? el("a", { href: prev.n === GLOSSARY_N ? "#glossary" : `#ch-${prev.n}` }, el("small", {}, "← Previous"), prev.title) : el("span"),
+    next ? el("a", { class: "next", href: next.n === GLOSSARY_N ? "#glossary" : `#ch-${next.n}` }, el("small", {}, "Next →"), next.title) : el("span"));
+}
+
+function setupTheme() {
+  const saved = storage.get("explainer-theme", null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  document.getElementById("theme-btn").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    storage.set("explainer-theme", next);
+    window.dispatchEvent(new Event("themechange"));
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+  if (event.key === "ArrowRight" && byNumber.has(current + 1)) go(current + 1);
+  if (event.key === "ArrowLeft" && byNumber.has(current - 1)) go(current - 1);
+});
+document.getElementById("menu-btn").addEventListener("click", () => document.body.classList.toggle("nav-open"));
+
+buildNav();
+setupTheme();
+installTooltips();
+window.addEventListener("hashchange", route);
+route();
