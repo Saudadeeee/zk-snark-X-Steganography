@@ -113,8 +113,8 @@ Severity is the impact on a deployment that uses the system as documented.
 |---|---|---|---|
 | R1 | Medium | In-band mode does not authenticate the prover | `src/lattice_zk/video_proof.py:389` |
 | R2 | Medium | Stateless verify mode has no replay protection | `src/lattice_zk/video_pipeline.py:602-603` |
-| R3 | Medium | Verifier runs ffmpeg and ffprobe on untrusted input | `src/transport/blind_sync_streaming.py:94-208` |
-| R4 | Medium | Dependency lock has no hashes | `requirements.lock` |
+| R3 | Medium | Verifier runs ffmpeg and ffprobe on untrusted input (version check added; no sandbox) | `src/transport/blind_sync_streaming.py:94-208` |
+| R4 | Medium | Dependency lock has no hashes (fixed, except action pins) | `requirements.lock` |
 | R5 | Medium | Video results and the size check in `repro.py` still use v1/v2 | `scripts/repro.py:37`, `benchmark/results/q2/e2e_*.json` |
 | R6 | Low | No limit on outstanding sessions in the issuer | `src/registry/zkp_sessions.py:119`, `src/registry/zkp_session_http.py:139` |
 | R7 | Low | Private files rely on POSIX mode bits | `src/lattice_zk/cli.py:76` |
@@ -176,6 +176,16 @@ Recommendation:
 - Check `ffmpeg -version` against the pinned major version and fail closed.
 - Cap the input size and frame count before calling ffmpeg.
 
+Status 2026-10-28: version check added. `embed_video_proof` and
+`verify_video_proof` call `require_supported_video_tools()`
+(`src/transport/blind_sync_streaming.py`) when they use the default transport.
+It raises `ValueError` (a verifier configuration error, not `valid=False`)
+when ffmpeg or ffprobe cannot run, prints no release number (git snapshot
+builds), or is older than major version 6 (`MIN_FFMPEG_MAJOR`). The floor is 6,
+not 8, because CI runs Ubuntu's 6.1 and the evaluation used 8.0.1; 9.0.2 also
+passes. Tests: `src/runtest/test_blind_sync_streaming.py`. The sandbox and the
+input caps are still open.
+
 ### R4. Dependency lock has no hashes (Medium)
 
 `requirements.lock` pins exact versions but has no `--hash` lines, so
@@ -195,6 +205,13 @@ requirements.lock` without `--require-hashes`, and pins `actions/checkout@v4`,
 `actions/setup-python@v5` and `actions/upload-artifact@v4` by tag, not by
 commit SHA. Its `permissions` block is `contents: read`, which limits what a
 compromised action could do.
+
+Status 2026-10-28: fixed except the action pins and the PQClean commit. The
+direct pins moved to `requirements.in`; `requirements.lock` is generated from it
+with `uv pip compile --generate-hashes` (31 packages, the same versions as the
+benchmark environment). CI installs with `--require-hashes`. A clean
+`--require-hashes` install into a new venv passed the KAT, BDLOP and ML-DSA
+tests.
 
 ### R5. Results and checks lag the production parameter set (Medium)
 
@@ -392,11 +409,15 @@ T1 sign carriers are detected by the CNN steganalysis in
 Done on 2026-10-28: the skipped tests, `repro.py small --security-checks`, the
 CABAC fuzz, and the `repro.py` parameter-name fix.
 
-1. Re-run the full end-to-end sweep with v3 and regenerate the result tables
-   (R5). Update `scripts/ops/*` to v3 first.
-2. Add hashes to the lock and install with `--require-hashes` in CI (R4).
-3. Add a sandbox and an ffmpeg version check to verification (R3). Decide
-   whether the pin is 8.x or "8.x or later", and install that version in CI.
+Also done on 2026-10-28: the hashed lock with `--require-hashes` in CI (R4)
+and the ffmpeg/ffprobe version check (R3).
+
+1. Re-run the evaluation with v3 and regenerate the result tables (R5).
+   `scripts/ops/rerun_v3_eval.sh` runs the paper's CIF and 4CIF main rows into
+   `benchmark/results/q2_v3`.
+2. Run verification in a sandbox with CPU, memory and input-size limits (R3).
+3. Pin the CI actions by commit SHA and record the PQClean commit behind
+   `pqcrypto` 1.0.0 (R4).
 4. Fuzz the full `verify_video_proof` path, including ffmpeg segmentation.
 5. Publish or archive the Foreman source with a URL in
    `scripts/data_manifest.json`, so the blind-sync integration test can run on

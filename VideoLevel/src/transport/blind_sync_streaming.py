@@ -8,9 +8,11 @@ video residual carriers; no proof sidecar is created.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import math
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -42,6 +44,10 @@ from .video_canonicalization import (
 
 DEFAULT_STREAM_SEGMENT_FRAMES = 100
 DEFAULT_STREAM_CHUNK_BYTES = 1_250
+# Lowest ffmpeg/ffprobe major version the test suite runs against (Ubuntu 24.04
+# ships 6.1 in CI; the evaluation used 8.0.1 and 9.0.2 gave identical covers).
+MIN_FFMPEG_MAJOR = 6
+_TOOL_VERSION = re.compile(r"^\S+ version n?(\d+)\.(\d+)")
 ProgressCallback = Callable[[dict[str, str | int]], None]
 
 
@@ -106,6 +112,39 @@ def _run(command: list[str], *, timeout_seconds: int = 1800) -> subprocess.Compl
         detail = completed.stderr.strip() or completed.stdout.strip()
         raise RuntimeError(f"command failed ({completed.returncode}): {detail[-2000:]}")
     return completed
+
+
+@functools.lru_cache(maxsize=8)
+def require_supported_video_tools(
+    ffmpeg: str = "ffmpeg", ffprobe: str = "ffprobe"
+) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Fail closed unless both tools run and report a known, tested version.
+
+    Raises ``ValueError``: a missing or unsupported tool is a configuration
+    problem of the machine, not a property of the video being checked.
+    Builds that do not print a release number (e.g. git snapshots) are
+    rejected, because their segmenter behaviour is not pinned.
+    """
+    versions = []
+    for tool in (ffmpeg, ffprobe):
+        try:
+            completed = subprocess.run(
+                [tool, "-version"], capture_output=True, text=True, check=False, timeout=30
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ValueError(f"required video tool cannot be run: {tool}: {error}") from error
+        first_line = completed.stdout.splitlines()[0] if completed.stdout else ""
+        match = _TOOL_VERSION.match(first_line)
+        if completed.returncode or match is None:
+            raise ValueError(f"could not read a release version from {tool}: {first_line!r}")
+        version = (int(match.group(1)), int(match.group(2)))
+        if version[0] < MIN_FFMPEG_MAJOR:
+            raise ValueError(
+                f"{tool} {version[0]}.{version[1]} is older than the supported "
+                f"major version {MIN_FFMPEG_MAJOR}"
+            )
+        versions.append(version)
+    return versions[0], versions[1]
 
 
 def _probe_frame_count(video_path: Path, ffprobe: str) -> int:

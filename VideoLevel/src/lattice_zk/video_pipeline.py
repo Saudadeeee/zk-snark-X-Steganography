@@ -351,6 +351,13 @@ def public_sync_key(params: BdlopParams, profile: CarrierProfile) -> bytes:
     ).digest()
 
 
+def _require_video_tools() -> None:
+    """The default transports run ffmpeg/ffprobe; refuse untested versions."""
+    from ..transport import blind_sync_streaming
+
+    blind_sync_streaming.require_supported_video_tools()
+
+
 def _default_transport(profile: CarrierProfile | None = None) -> Transport:
     if profile is not None and profile.codec_policy == CODEC_POLICY_CABAC_V1:
         return cabac_transport  # type: ignore[return-value]
@@ -409,6 +416,8 @@ def embed_video_proof(
     """
     if profile.registered != (credential is not None) or profile.registered == (payload is not None):
         raise ValueError("supply a payload for in-band profiles or a credential for registered ones")
+    if transport is None:
+        _require_video_tools()
     plan = profile.chunk_plan
     if plan is None:
         channel = transport or _default_transport(profile)
@@ -530,13 +539,17 @@ def verify_video_proof(
     ``(params, profile, credential, holder_id)``, e.g. pins resolved for one
     credential used with another, or in-band pins used for a registered
     profile and vice versa, and for a parameter set below production strength
-    (challenge space < 2^256) unless ``allow_toy_parameters=True``.  Video
-    content only ever yields ``valid=False``.
+    (challenge space < 2^256) unless ``allow_toy_parameters=True``.  With the
+    default transport it also raises ``ValueError`` when ffmpeg or ffprobe is
+    missing or reports no release version of at least ``MIN_FFMPEG_MAJOR``.
+    Video content only ever yields ``valid=False``.
     """
     _require_verifier_configuration(
         params, pins, profile, session_store, expected_session, credential, holder_id,
         allow_toy_parameters,
     )
+    if transport is None:
+        _require_video_tools()
     plan = profile.chunk_plan
     attachment = profile.attachment(params)
     try:

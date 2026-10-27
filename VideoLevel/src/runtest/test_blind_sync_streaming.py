@@ -322,3 +322,57 @@ def test_chunked_blind_channel_round_trips_real_idr_video(tmp_path):
     assert embedded.segments_used == 3
     assert extracted.segments_used == 3
     assert extracted.payload == payload
+
+
+@pytest.fixture
+def fresh_tool_check():
+    """The version check is cached; keep fake results out of other tests."""
+    from src.transport.blind_sync_streaming import require_supported_video_tools
+
+    require_supported_video_tools.cache_clear()
+    yield require_supported_video_tools
+    require_supported_video_tools.cache_clear()
+
+
+def _fake_tool_versions(monkeypatch, outputs: dict[str, str | Exception]) -> None:
+    def fake_run(command, **_kwargs):
+        output = outputs[command[0]]
+        if isinstance(output, Exception):
+            raise output
+        return SimpleNamespace(returncode=0, stdout=output, stderr="")
+
+    monkeypatch.setattr("src.transport.blind_sync_streaming.subprocess.run", fake_run)
+
+
+@pytest.mark.parametrize(
+    "first_line, expected",
+    [
+        ("ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023", (6, 1)),
+        ("ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026", (9, 0)),
+        ("ffmpeg version n8.0.1 Copyright (c) 2000-2025", (8, 0)),
+    ],
+)
+def test_video_tool_check_accepts_tested_release_versions(
+    monkeypatch, fresh_tool_check, first_line, expected
+):
+    probe_line = first_line.replace("ffmpeg", "ffprobe", 1)
+    _fake_tool_versions(monkeypatch, {"ffmpeg": first_line + "\n", "ffprobe": probe_line + "\n"})
+    assert fresh_tool_check() == (expected, expected)
+
+
+@pytest.mark.parametrize(
+    "ffmpeg_output",
+    [
+        "ffmpeg version 5.1.6-0+deb12u1 Copyright (c) 2000-2024\n",
+        "ffmpeg version N-118742-g1a2b3c4d5e Copyright (c) 2000-2026\n",
+        "",
+        FileNotFoundError("ffmpeg"),
+    ],
+)
+def test_video_tool_check_fails_closed(monkeypatch, fresh_tool_check, ffmpeg_output):
+    _fake_tool_versions(
+        monkeypatch,
+        {"ffmpeg": ffmpeg_output, "ffprobe": "ffprobe version 8.0.1 Copyright (c) 2000-2025\n"},
+    )
+    with pytest.raises(ValueError):
+        fresh_tool_check()

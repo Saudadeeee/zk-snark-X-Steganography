@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Re-run of the evaluation under bdlop-open-128-v2.
+# Superseded by scripts/ops/rerun_v3_eval.sh; kept as the record of the v2 run (its cd assumes the old scripts/ location).
 # Learned steganalysis (ML features, FLD evaluation, simulations, CNN) is deferred:
 # ZKSTEGO_SKIP_LEARNED=1, and the v1 learned results stay in benchmark/results/q2.
 # The HD sweep runs separately after the HD embedding-order fix.

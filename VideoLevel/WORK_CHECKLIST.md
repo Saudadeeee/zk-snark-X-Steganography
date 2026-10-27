@@ -79,7 +79,15 @@ Legend: `[-]` skipped (reason given) · `[ ]` open · `[~]` in progress · `[x]`
 - [x] `repro.py small --security-checks` (T1, container 100 frames): PASS. Envelope 8 741 B, replay and tamper rejected.
 - [x] `repro.py small --security-checks --carrier magnitude` (200 frames): PASS.
 - [x] Extra v3 E2E: STC (`--carrier adaptive`) registered, 200 frames: PASS. In-band `ZKLB` magnitude, 300 frames: PASS.
-- [ ] Full v3 sweep and regenerated result tables (tens of hours; not started). `scripts/ops/*` still name v2.
+- [x] `requirements.lock` regenerated with hashes from `requirements.in` (`uv pip compile --generate-hashes`);
+      CI installs with `--require-hashes` (R4). Clean hashed install passed KAT, BDLOP and ML-DSA tests.
+- [x] ffmpeg/ffprobe version check at embed and verify (`require_supported_video_tools`, floor major 6) (R3).
+- [x] `repro.py unit-tests` after both changes (2026-10-28): PASS. 446 passed, 2 skipped.
+- [x] `scripts/ops/rerun_v3_eval.sh` and `benchmark/latticezk_q2_cases_v3.json`: targeted v3 re-run
+      (23 sweep cases, in-band linkage, ML evaluation, baselines) into `benchmark/results/q2_v3`.
+      v2 scripts marked superseded.
+- [~] Targeted v3 re-run (CIF, then 4CIF main rows). Density, CNN, GOP and HD runs left out.
+- [ ] Point `latticezk_q2_report` at `q2_v3` and regenerate the paper tables once the re-run ends.
 - [x] Fuzz of the CAVLC analysis: 123 mutated clips, only `RuntimeError` (becomes `valid=False`).
 - [x] CABAC + robust + blind-sync integration with ffmpeg and a stand-in Foreman: 126 passed, 0 skipped.
 - [x] Fuzz of the CABAC analysis: 124 cases, 19 parsed, 105 `ValueError`, no other exception type.

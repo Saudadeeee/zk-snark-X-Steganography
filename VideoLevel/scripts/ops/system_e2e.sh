@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Functional end-to-end check of every system mode under bdlop-open-128-v2.
+# Superseded by scripts/ops/system_e2e_v3.sh (production is bdlop-open-128-v3); kept as the record of the v2 run.
 # Each scenario embeds, verifies from the stego video alone, and (by default)
 # re-verifies a replayed session and a one-bit tampered copy, which must fail.
 set -u
