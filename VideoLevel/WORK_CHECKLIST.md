@@ -100,6 +100,19 @@ Legend: `[-]` skipped (reason given) · `[ ]` open · `[~]` in progress · `[x]`
 - [x] CABAC + robust + blind-sync integration with ffmpeg and a stand-in Foreman: 126 passed, 0 skipped.
 - [x] Fuzz of the CABAC analysis: 124 cases, 19 parsed, 105 `ValueError`, no other exception type.
 - [x] `SECURITY_REVIEW.md` updated with the 2026-10-28 results (R3, R4, R5, next steps).
+- [x] R3 limits: `src/core/video_tools.py` runs ffmpeg/ffprobe with a 600 s timeout, an 8 GiB memory cap
+      (`RLIMIT_AS` / Windows Job Object), bounded output and `-protocol_whitelist file -f h264`; file size,
+      frame count and frame size capped. All configurable via `ZKSTEGO_VIDEO_*`. OS sandbox still open.
+- [x] Fuzz of the full `verify_video_proof` path (real ffmpeg segmentation, TOY registered stego):
+      `src/runtest/test_video_tool_limits.py`, 4 cases in CI; a 100-case run passed
+      (all `valid=False` with a reason, no exception, 1 032 s).
+- [x] R6: `SessionChallengeStore(max_live_sessions=10_000)` raises `SessionLimitExceeded`; HTTP issuer answers 429.
+- [x] R7: `src/core/private_files.py` creates secret files on Windows with a protected owner-only DACL.
+- [x] R8: CLI sync key must be exactly 64 hex characters; docs say 32 bytes.
+- [x] R10: `src/runtest/test_latticezk_numeric_margins.py` checks the float64 term limit (4 194 560,
+      widest set 15 104), challenge space and soundness for every registered parameter set.
+- [x] R11: sidecar receipts, ML-KEM wrapper and SIS prototype moved to `src/legacy/lattice_receipts.py`;
+      `src/registry/lattice_pq.py` holds only `LatticeSigner`.
 
 ### 2C. Error and unsafe-technique review
 - [x] Randomness: `os.urandom` / `secrets` everywhere secret material is drawn; no `random`.

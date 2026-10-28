@@ -72,7 +72,7 @@ nằm trong `src/lattice_zk/video_pipeline.py`.
 |---|---|
 | `src/lattice_zk/` | Lõi mật mã: `params`, `ring`/`fast_ring`, `sampling`, `bdlop` (cam kết), `opening_proof`, `equality_proof`, `linkage`, `binary_proof`, `payload_range_proof`, `codec` (mã payload), `video_proof` (statement + envelope + disclosure), `video_pipeline` (điều phối embed/verify), `cli` (CLI tách vai trò) |
 | `src/transport/` | Vận chuyển mù: `blind_sync*` (đồng bộ carrier, trích mù), `blind_payload_chunks` (khung ZKBC v1), `adaptive_chunks` (ZKBC v2), `gop_policy` (chính sách GOP), `video_canonicalization` (digest D5) |
-| `src/registry/` | `zkp_registry` (registry quan hệ ký ML-DSA), `zkp_sessions` (kho thách thức một-lần, SQLite), `zkp_session_http` (front-end HTTP), `lattice_pq` (`LatticeSigner` ML-DSA-65; cũng chứa SIS prototype chỉ-nghiên-cứu, tách khỏi đường video) |
+| `src/registry/` | `zkp_registry` (registry quan hệ ký ML-DSA), `zkp_sessions` (kho thách thức một-lần, SQLite), `zkp_session_http` (front-end HTTP), `lattice_pq` (`LatticeSigner` ML-DSA-65; SIS prototype chỉ-nghiên-cứu đã chuyển sang `src/legacy/lattice_receipts.py`) |
 | `src/core/` | Phân tích carrier và vá CAVLC: `adaptive_carriers`, `analysis_cache`, `carrier_gate`, `carrier_order`, `chaos`, `matrix_embedding`, `parallel_analysis`, `pipeline`, `stego` |
 | `src/bitstream/` | Phân tích/ghi H.264 / CAVLC: `h264`, `cavlc`, `bitstream_io`, `bitstream_ops`, `rbsp_patch` |
 | `src/legacy/` | Hệ cũ trước lattice-ZK (embed/verify sidecar, cầu Groth16, trust/provenance, realtime) — không nằm trên đường chạy hiện tại |

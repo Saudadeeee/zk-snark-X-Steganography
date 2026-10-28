@@ -26,7 +26,7 @@ from ..core.matrix_embedding import (
 )
 from .verifier import VerifyResult, _load_sidecar_data
 from .zk_proof import ZKSnarkBridge, unpack, blob_bit_length
-from ..registry.lattice_pq import LatticeReceipt, lattice_reference_bit_length, unpack_lattice_reference
+from .lattice_receipts import LatticeReceipt, lattice_reference_bit_length, unpack_lattice_reference
 from .manifest import compute_file_hash, hash_positions
 from .stream_profile import analyze_stream_profile
 from ..exceptions import UnsupportedStreamError

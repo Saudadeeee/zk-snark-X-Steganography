@@ -31,7 +31,7 @@ file này ngày 2026-10-19; bản gốc còn trong git history đến commit `07
 | Ringo-SNARK / Buckler | sp301415/ringo-snark | Chạy một probe hình-payload-opening; binary proof khoảng 1.65 MB | 4 |
 | latticezk (yarongvili1) | Baum et al. CRYPTO 2018 trên `Z_(2^w)` | Thực nghiệm; lập luận HVZK tương tác mà bảo đảm không chuyển trực tiếp sang biến thể FS được dùng; chiều mặc định vượt xa dung lượng | 2, 4 |
 | R1CS sublinear thực dụng (ePrint 2022/1048) | chỉ bài báo | ZK với một biến thể Fiat–Shamir, nhưng không có cài đặt; 10.79 MB ở 2^24 ràng buộc | 3, 4 |
-| Prototype SIS trong cây (`src/registry/lattice_pq.py`) | repo này | Statement do prover chọn; proof JSON 131 692 byte; chỉ giữ làm fixture regression fail-closed | 2, 4 |
+| Prototype SIS trong cây (`src/legacy/lattice_receipts.py`) | repo này | Statement do prover chọn; proof JSON 131 692 byte; chỉ giữ làm fixture regression fail-closed | 2, 4 |
 
 ## Kết luận
 

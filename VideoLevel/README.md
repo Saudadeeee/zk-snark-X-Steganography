@@ -223,7 +223,7 @@ VideoLevel/
 |-- src/
 |   |-- lattice_zk/      BDLOP commitment, opening/equality/linkage proofs, video statement, CLI
 |   |-- transport/       blind carrier sync, chunk framing, GOP policy, canonical digest
-|   |-- registry/        relation registry (zkp_registry), verifier sessions, HTTP front end, ML-DSA/ML-KEM (lattice_pq)
+|   |-- registry/        relation registry (zkp_registry), verifier sessions, HTTP front end, ML-DSA-65 signer (lattice_pq)
 |   |-- core/            carrier analysis, cost model, CAVLC embed/order, analysis cache
 |   |-- bitstream/       H.264 / CAVLC parsing and patching
 |   |-- legacy/          pre-lattice-ZK embed/verify, Groth16 bridge, trust/provenance, realtime

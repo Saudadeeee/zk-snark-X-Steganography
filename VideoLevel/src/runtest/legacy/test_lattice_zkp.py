@@ -25,7 +25,8 @@ from src.runtest._helpers import run_test, section, summarise
 
 
 def t_lattice_zkp_receipt_verifies_a_short_witness_without_disclosing_it() -> None:
-    from src.registry.lattice_pq import LatticeSigner, LatticeZkReceipt
+    from src.legacy.lattice_receipts import LatticeZkReceipt
+    from src.registry.lattice_pq import LatticeSigner
 
     public_key, private_key = LatticeSigner.generate_keypair()
     witness_key = bytes(range(32))
@@ -39,7 +40,7 @@ def t_lattice_zkp_receipt_verifies_a_short_witness_without_disclosing_it() -> No
 
 def t_sis_prototype_accepts_a_prover_selected_statement() -> None:
     """Characterize why this proof cannot attest an externally fixed claim."""
-    from src.registry.lattice_pq import LatticeZkProof
+    from src.legacy.lattice_receipts import LatticeZkProof
 
     message = b"same public message, no verifier-pinned statement"
     first = LatticeZkProof.create(message, b"A" * 32)
@@ -52,7 +53,8 @@ def t_sis_prototype_accepts_a_prover_selected_statement() -> None:
 
 
 def t_lattice_zkp_rejects_message_transcript_and_signature_tampering() -> None:
-    from src.registry.lattice_pq import LatticeSigner, LatticeZkReceipt
+    from src.legacy.lattice_receipts import LatticeZkReceipt
+    from src.registry.lattice_pq import LatticeSigner
 
     public_key, private_key = LatticeSigner.generate_keypair()
     receipt = LatticeZkReceipt.create(b"bound payload", b"w" * 32, private_key)
@@ -72,7 +74,8 @@ def t_lattice_zkp_rejects_message_transcript_and_signature_tampering() -> None:
 
 def t_lattice_zkp_rejects_a_signed_trivial_zero_statement() -> None:
     """A signer must not be able to turn the always-true zero relation into a proof."""
-    from src.registry.lattice_pq import LatticeSigner, LatticeZkReceipt
+    from src.legacy.lattice_receipts import LatticeZkReceipt
+    from src.registry.lattice_pq import LatticeSigner
 
     public_key, private_key = LatticeSigner.generate_keypair()
     receipt = LatticeZkReceipt.create(b"bound payload", b"w" * 32, private_key)
@@ -94,12 +97,12 @@ def t_lattice_zkp_rejects_a_signed_trivial_zero_statement() -> None:
 
 
 def t_lattice_zkp_sidecar_round_trip_preserves_the_video_commitment() -> None:
-    from src.registry.lattice_pq import (
-        LatticeSigner,
+    from src.legacy.lattice_receipts import (
         LatticeZkReceipt,
         pack_lattice_reference,
         unpack_lattice_reference,
     )
+    from src.registry.lattice_pq import LatticeSigner
 
     public_key, private_key = LatticeSigner.generate_keypair()
     receipt = LatticeZkReceipt.create(b"payload", b"s" * 32, private_key)

@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from src.registry.zkp_sessions import SessionChallengeStore
+from src.registry.zkp_sessions import SessionChallengeStore, SessionLimitExceeded
 
 
 def test_issued_challenge_has_fixed_length_binding_and_expiry(tmp_path) -> None:
@@ -222,3 +222,30 @@ def test_expired_rows_are_purged_and_stay_unusable(tmp_path) -> None:
         store.issue(context_binding=binding, now=-1)
     with pytest.raises(TypeError):
         store.issue(context_binding=binding, now=1.5)  # type: ignore[arg-type]
+
+
+def test_live_session_cap_refuses_until_rows_expire(tmp_path) -> None:
+    store = SessionChallengeStore(
+        tmp_path / "sessions.sqlite3", ttl_seconds=10, max_live_sessions=3
+    )
+    binding = b"c" * 32
+    grants = [store.issue(context_binding=binding, now=100) for _ in range(3)]
+    with pytest.raises(SessionLimitExceeded, match="limit is 3"):
+        store.issue(context_binding=binding, now=105)
+    # A consumed challenge keeps its row as the replay tombstone, so it still counts.
+    assert store.verify_and_consume(
+        grants[0].challenge, context_binding=binding, verify=lambda *_: True, now=105
+    )
+    with pytest.raises(SessionLimitExceeded):
+        store.issue(context_binding=binding, now=105)
+    # Expired rows are purged before counting.
+    assert store.issue(context_binding=binding, now=110).issued_at == 110
+
+
+def test_live_session_cap_must_be_a_positive_integer(tmp_path) -> None:
+    for bad in (0, -1):
+        with pytest.raises(ValueError):
+            SessionChallengeStore(tmp_path / "sessions.sqlite3", max_live_sessions=bad)
+    for bad in (True, 2.0):
+        with pytest.raises(TypeError):
+            SessionChallengeStore(tmp_path / "sessions.sqlite3", max_live_sessions=bad)  # type: ignore[arg-type]

@@ -116,6 +116,33 @@ def test_store_failure_returns_503_instead_of_dropping_the_connection(running_se
     assert json.loads(error.value.read()) == {"error": "session_store_unavailable"}
 
 
+def test_full_session_store_returns_429(tmp_path):
+    store = SessionChallengeStore(
+        tmp_path / "sessions.sqlite3", ttl_seconds=45, max_live_sessions=1
+    )
+    server = create_session_server(store, context_binding=b"q" * 32)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{server.server_port}/api/v1/zkp/sessions"
+    try:
+        def post():
+            return urlopen(
+                Request(url, data=b"", headers={"Content-Length": "0"}, method="POST"),
+                timeout=3,
+            )
+
+        with post() as response:
+            assert response.status == 201
+        with pytest.raises(HTTPError) as error:
+            post()
+        assert error.value.code == 429
+        assert json.loads(error.value.read()) == {"error": "too_many_live_sessions"}
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="SO_EXCLUSIVEADDRUSE is Windows-only")
 def test_windows_bind_is_exclusive(running_session_server):
     import socket

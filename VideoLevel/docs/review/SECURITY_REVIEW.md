@@ -98,11 +98,23 @@ CabacMagnitudeContract(), "all-intra")`.
 `KeyError`, `OverflowError`, `ZeroDivisionError` and `CabacError` into
 `ValueError`, and no other exception type escaped. The slowest case took 2.0 s.
 
-Not covered by either fuzz:
+### Full verify fuzz (2026-10-28)
 
-- the full `verify_video_proof` path with ffmpeg segmentation
-  (`src/transport/blind_sync_streaming.py`). The end-to-end tamper checks
-  above cover one flipped bit per run, not random mutation.
+The fixture was a registered TOY proof embedded in a 30-frame all-intra CIF
+clip, split into three 10-frame segments by the streaming transport. Each case
+mutated the stego file once with a seeded generator (seed `0x5EED`): flipped
+bits, an overwritten run, truncation, a deleted range, a duplicated range, an
+inserted random NAL unit, or a changed NAL header byte. Each case then ran the
+whole `verify_video_proof` path, including ffprobe, ffmpeg segmentation and
+the `src/core/video_tools.py` limits.
+
+100 cases ran (`ZKSTEGO_FUZZ_CASES=100 pytest
+src/runtest/test_video_tool_limits.py -k mutated`). Every case returned
+`valid=False` with a reason string. None verified and none raised. The run took
+1 032 s, about 10 s per case. CI runs the first 4 cases of the same sequence.
+
+Not covered by any fuzz:
+
 - the parallel analysis workers
 
 ## Findings
@@ -113,15 +125,15 @@ Severity is the impact on a deployment that uses the system as documented.
 |---|---|---|---|
 | R1 | Medium | In-band mode does not authenticate the prover | `src/lattice_zk/video_proof.py:389` |
 | R2 | Medium | Stateless verify mode has no replay protection | `src/lattice_zk/video_pipeline.py:602-603` |
-| R3 | Medium | Verifier runs ffmpeg and ffprobe on untrusted input (version check added; no sandbox) | `src/transport/blind_sync_streaming.py:94-208` |
+| R3 | Medium | Verifier runs ffmpeg and ffprobe on untrusted input (version check, resource limits and input caps added; no OS sandbox) | `src/core/video_tools.py`, `src/transport/blind_sync_streaming.py` |
 | R4 | Medium | Dependency lock has no hashes (fixed, except action pins) | `requirements.lock` |
 | R5 | Medium | Video results and the size check in `repro.py` still use v1/v2 | `scripts/repro.py:37`, `benchmark/results/q2/e2e_*.json` |
-| R6 | Low | No limit on outstanding sessions in the issuer | `src/registry/zkp_sessions.py:119`, `src/registry/zkp_session_http.py:139` |
-| R7 | Low | Private files rely on POSIX mode bits | `src/lattice_zk/cli.py:76` |
-| R8 | Low | Sync key length differs between code and docs | `src/lattice_zk/cli.py:110` |
-| R9 | Low | ML-DSA signatures use a message prefix, not the FIPS 204 context string | `src/registry/lattice_pq.py:357-373` |
-| R10 | Low | Small margins in two numeric limits | `src/lattice_zk/fast_ring.py:23`, `src/lattice_zk/params.py:22` |
-| R11 | Low | Unused proof code in the registry module | `src/registry/lattice_pq.py:40-345` |
+| R6 | Low | No limit on outstanding sessions in the issuer (fixed) | `src/registry/zkp_sessions.py:119`, `src/registry/zkp_session_http.py:139` |
+| R7 | Low | Private files rely on POSIX mode bits (fixed) | `src/core/private_files.py` |
+| R8 | Low | Sync key length differs between code and docs (fixed) | `src/lattice_zk/cli.py:110` |
+| R9 | Low | ML-DSA signatures use a message prefix, not the FIPS 204 context string | `src/registry/lattice_pq.py:24-41` |
+| R10 | Low | Small margin in the challenge space (now tested) | `src/lattice_zk/fast_ring.py:23`, `src/lattice_zk/params.py:22` |
+| R11 | Low | Unused proof code in the registry module (fixed) | `src/legacy/lattice_receipts.py` |
 | R12 | Info | Registered mode links all videos of one credential | `src/lattice_zk/video_pipeline.py:297` |
 | R13 | Info | Offline epoch mode accepts each distinct video once per verifier | `src/registry/epoch_challenges.py:263-310` |
 | R14 | Info | Not constant time; classical ROM proof; relaxed soundness | spec §7 |
@@ -185,6 +197,52 @@ builds), or is older than major version 6 (`MIN_FFMPEG_MAJOR`). The floor is 6,
 not 8, because CI runs Ubuntu's 6.1 and the evaluation used 8.0.1; 9.0.2 also
 passes. Tests: `src/runtest/test_blind_sync_streaming.py`. The sandbox and the
 input caps are still open.
+
+Status 2026-10-28 (later): resource limits and input caps added. Every
+ffmpeg/ffprobe run of the transports and of `strict_validate_h264_decode` now
+goes through `run_video_tool` in the new module `src/core/video_tools.py`:
+
+- Wall-clock timeout, default 600 s (was 1800 s and none for the strict
+  decode check). The tool is killed when the timeout passes.
+- Memory limit per tool process, default 8 GiB. It uses `RLIMIT_AS` on POSIX
+  except macOS, and a Job Object on Windows. The Job Object also kills the
+  tool when the verifier process dies.
+- stdout and stderr go to temporary files. Only the first 1 MiB of stdout and
+  the last 8 KiB of stderr are read back, so an error flood cannot fill the
+  verifier's memory.
+- Every untrusted input is opened with `-protocol_whitelist file -f h264`, so
+  the demuxer cannot be steered to a network protocol or a playlist format.
+  (ffmpeg 9.0.2 already refuses an HLS playlist named `.h264`; the forced
+  format keeps that true on older versions.)
+- File size is checked before any tool runs, default limit 4 GiB.
+- Frame count and frame size are checked after the first ffprobe, default
+  limits 100 000 frames and 4096 x 2304 pixels.
+
+Each limit is set by an environment variable (`ZKSTEGO_VIDEO_TOOL_TIMEOUT_SECONDS`,
+`ZKSTEGO_VIDEO_TOOL_MAX_MEMORY_BYTES`, `ZKSTEGO_VIDEO_MAX_INPUT_BYTES`,
+`ZKSTEGO_VIDEO_MAX_FRAMES`, `ZKSTEGO_VIDEO_MAX_FRAME_PIXELS`). The error split
+is kept. A malformed setting raises `ValueError` before the video is read,
+because `_require_video_tools` parses the settings. A video above a limit
+gives `valid=False`, with the variable name in the reason.
+
+Tests: `src/runtest/test_video_tool_limits.py` (in the CI list). It covers
+timeout kill, memory cap, bounded output, the caps through
+`verify_video_proof`, and a fuzz of the full verify path (see below).
+
+Still open:
+
+- There is no OS sandbox (seccomp, AppContainer, container) and no
+  file-system isolation. A memory-safety bug in an ffmpeg demuxer or decoder
+  could still run code as the verifier user. Run the verifier as a separate
+  low-privilege user, or in a container, where that matters.
+- On Windows the tool starts a few milliseconds before it is placed in its
+  Job Object.
+- No CPU-time limit; the wall-clock timeout bounds each run.
+- The Python carrier analysis and its worker processes
+  (`src/core/parallel_analysis.py`) have no memory limit. Only the frame and
+  resolution caps bound them.
+- The embed-side ffmpeg validators in `src/bitstream/bitstream_ops.py` read
+  the issuer's own cover and are not limited.
 
 ### R4. Dependency lock has no hashes (Medium)
 
@@ -276,6 +334,15 @@ The HTTP handler is otherwise careful:
 Recommendation: add a maximum number of live sessions, and rate-limit in front
 of any non-development issuer.
 
+Status 2026-10-28: fixed. `SessionChallengeStore` takes `max_live_sessions`
+(default 10 000). `issue` counts unexpired rows after deleting expired ones and
+raises `SessionLimitExceeded` when the store is full. Consumed rows still count,
+because they are the replay tombstones until they expire. The HTTP issuer
+answers 429 `too_many_live_sessions` and has a `--max-live-sessions` flag.
+Tests: `test_live_session_cap_refuses_until_rows_expire`,
+`test_full_session_store_returns_429`. A rate limit in front of a
+non-development issuer is still the deployment's job.
+
 ### R7. Private files rely on POSIX mode bits (Low)
 
 The CLI writes secret files (credential randomness, signing keys) with
@@ -285,6 +352,14 @@ the mode is skipped on Windows.
 
 Recommendation: on Windows, set an owner-only ACL, or document that key
 directories must already be private.
+
+Status 2026-10-28: fixed. `src/core/private_files.open_new` creates secret
+files on Windows with `CreateFileW(CREATE_NEW)` and the security descriptor
+`D:P(A;;FA;;;<current user SID>)`: a protected DACL with one full-access entry
+for the current user. The DACL is set when the file is created, so there is no
+window with the inherited ACL. POSIX keeps `O_EXCL` with mode `0o600`.
+`test_secret_files_have_a_protected_owner_only_dacl` checks the `icacls` output
+on Windows. Administrators can still take ownership.
 
 ### R8. Sync key length differs between code and docs (Low)
 
@@ -296,10 +371,14 @@ everywhere else.
 Recommendation: require 32 bytes, or change the docs to say "at least 16
 bytes".
 
+Status 2026-10-28: fixed. The CLI requires exactly 64 hex characters, the same
+as the verifier. `docs/CABAC_SUPPORT.md` and `docs/LATTICE_ZK_BDLOP_PLAN.md`
+now say 32 bytes.
+
 ### R9. ML-DSA uses a prefix instead of the FIPS 204 context string (Low)
 
 Registry and beacon signatures separate domains by prefixing the message
-before `ml_dsa_65.sign` (`src/registry/lattice_pq.py:357-373`). FIPS 204 gives
+before `LatticeSigner.sign` (`src/registry/lattice_pq.py:24-41`). FIPS 204 gives
 the same separation with its context string. The prefix approach is sound
 while every signer under the key uses unique prefixes. It is not
 interoperable with other FIPS 204 signers that use a context string.
@@ -309,17 +388,28 @@ context string if the format changes again.
 
 ### R10. Small margins in two numeric limits (Low)
 
-- `fast_ring` computes exact products in float64. `MAX_TERMS`
-  (`src/lattice_zk/fast_ring.py:23`) is about 4 096 terms. The largest sum in
-  v3, the `B1` matrix-vector product, uses 15 × 256 = 3 840 terms. Line 75
-  raises an error when a sum exceeds the limit, so the code does not fail
-  silently. A future set with width 17 or more would hit this check.
+- `fast_ring` computes exact products in float64 from 15-bit limbs.
+  `MAX_TERMS` (`src/lattice_zk/fast_ring.py:23`) is
+  2^53 / (2 · (2^15 − 1)^2) = 4 194 560 terms. (An earlier draft of this
+  review said about 4 096; that was wrong.) The largest sum in v3 BDLOP uses
+  15 × 256 = 3 840 terms. The widest registered proof,
+  `bdlop-payload-range-128-v2`, bounds its sums at 15 104 terms. The margin
+  is about 270×. Line 75 raises an error
+  when a sum exceeds the limit, so the code does not fail silently.
 - The v3 challenge space is about 2^257. The required minimum is 2^256
   (`src/lattice_zk/params.py:22`, checked at line 143). A small change to κ
   or N would fall below it.
 
 Recommendation: add a test that asserts both margins for every registered
 parameter set, so a new set fails in CI and not at run time.
+
+Status 2026-10-28: tested. `src/runtest/test_latticezk_numeric_margins.py`
+collects every parameter set from the module namespaces and checks that the
+float64 limit is exact, that each binary and range set fits under it, that
+the TOY binary and range proofs stay within the computed bound, that
+production BDLOP sets reach 2^256 challenges and that production binary and
+range sets reach 128-bit soundness. The challenge-space margin is still about
+one bit; the test only makes a set that loses it fail in CI.
 
 ### R11. Unused proof code in the registry module (Low)
 
@@ -330,6 +420,11 @@ The production path imports only `LatticeSigner` (`cli.py:39`,
 rejection sampling, but it is a separate, unreviewed protocol.
 
 Recommendation: move the unused classes to `src/legacy/`.
+
+Status 2026-10-28: fixed. `LatticeZkProof`, `LatticeZkReceipt`, `LatticeKem`,
+`LatticeReceipt` and the reference packing helpers moved to
+`src/legacy/lattice_receipts.py`. `src/registry/lattice_pq.py` now holds only
+`LatticeSigner` and `LATTICE_SIGNATURE_ALGORITHM`.
 
 ### R12. Registered mode links all videos of one credential (Info)
 
@@ -427,10 +522,13 @@ CABAC fuzz, and the `repro.py` parameter-name fix.
 Also done on 2026-10-28: the hashed lock with `--require-hashes` in CI (R4)
 and the ffmpeg/ffprobe version check (R3).
 
-1. Run verification in a sandbox with CPU, memory and input-size limits (R3).
+Also done on 2026-10-28: resource limits and input caps for ffmpeg/ffprobe,
+and a fuzz of the full `verify_video_proof` path (R3).
+
+1. Run the verifier under an OS sandbox or as a separate low-privilege user
+   (R3, residual).
 2. Pin the CI actions by commit SHA and record the PQClean commit behind
    `pqcrypto` 1.0.0 (R4).
-3. Fuzz the full `verify_video_proof` path, including ffmpeg segmentation.
-4. Publish or archive the Foreman source with a URL in
+3. Publish or archive the Foreman source with a URL in
    `scripts/data_manifest.json`, so the blind-sync integration test can run on
    a clean machine.

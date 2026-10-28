@@ -35,6 +35,7 @@ from typing import Any
 
 import numpy as np
 
+from ..core import private_files
 from ..registry.epoch_challenges import EpochChallenge, OfflineReplayLedger
 from ..registry.lattice_pq import LatticeSigner
 from ..registry.zkp_registry import SignedZkpRelationRegistry
@@ -73,7 +74,7 @@ def _contract_for(codec_policy: str):
 
 def _write_new(path: Path, data: bytes, *, private: bool = False) -> None:
     """Create a file, refusing to overwrite; private files are owner-only."""
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if private else 0o644)
+    descriptor = private_files.open_new(path, private=private)
     with os.fdopen(descriptor, "wb") as handle:
         handle.write(data)
 
@@ -107,8 +108,8 @@ def _sync_key(arguments: argparse.Namespace | None = None, profile=None) -> byte
     if arguments is not None and getattr(arguments, "public_carrier_order", False):
         return pipeline.public_sync_key(PARAMS, profile)
     value = os.environ.get(SYNC_KEY_ENV, "")
-    if re.fullmatch(r"(?:[0-9a-fA-F]{2}){16,}", value) is None:
-        raise ValueError(f"set {SYNC_KEY_ENV} to at least 16 bytes of hex key material")
+    if _HEX_32.fullmatch(value) is None:
+        raise ValueError(f"set {SYNC_KEY_ENV} to exactly 32 bytes (64 hex characters) of key material")
     return bytes.fromhex(value)
 
 

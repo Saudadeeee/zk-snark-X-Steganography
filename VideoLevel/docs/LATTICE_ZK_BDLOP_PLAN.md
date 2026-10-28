@@ -19,7 +19,7 @@ Lý do chọn (chi tiết từng ứng viên: `docs/LATTICE_BACKEND_SURVEY.md`):
 | LaBRADOR, RoKoko | Không có zero-knowledge |
 | Ringo-SNARK | Proof ~1.65 MB |
 | ePrint 2025/2099 | Chưa có mã hoàn chỉnh |
-| SIS prototype trong `lattice_pq.py` | Statement do prover tự chọn; JSON 131 KB |
+| SIS prototype (nay ở `src/legacy/lattice_receipts.py`) | Statement do prover tự chọn; JSON 131 KB |
 
 BDLOP opening proof là giao thức Σ ba bước, đủ nhỏ để tự cài và tự kiểm, chạy
 thuần Python trên Windows, proof cố định 7.5 KB, có định lý trong bài gốc. Nó
@@ -315,7 +315,7 @@ proof 7 520 B; cam kết 6 720 B.
 ## 8. Cách chạy
 
 Khóa đồng bộ carrier dùng chung giữa holder và verifier, đặt qua biến môi
-trường `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (hex, tối thiểu 16 byte).
+trường `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (đúng 64 ký tự hex = 32 byte).
 
 ```bash
 # issuer

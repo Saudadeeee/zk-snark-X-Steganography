@@ -18,7 +18,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from typing import Any, cast
 
-from src.registry.zkp_sessions import SessionChallengeStore
+from src.registry.zkp_sessions import (
+    DEFAULT_MAX_LIVE_SESSIONS,
+    SessionChallengeStore,
+    SessionLimitExceeded,
+)
 
 _SESSION_PATH = "/api/v1/zkp/sessions"
 _MAX_REJECTED_BODY_BYTES = 64 * 1024
@@ -88,6 +92,9 @@ class _SessionIssuanceHandler(BaseHTTPRequestHandler):
         server = cast(SessionIssuanceServer, self.server)
         try:
             grant = server.store.issue(context_binding=server.context_binding)
+        except SessionLimitExceeded:
+            self._respond(429, {"error": "too_many_live_sessions"})
+            return
         except (sqlite3.Error, OSError, RuntimeError):
             # The store failed closed; tell the client instead of dropping the socket.
             self._respond(503, {"error": "session_store_unavailable"})
@@ -172,6 +179,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="verifier-pinned 32-byte policy digest as 64 hexadecimal characters",
     )
     parser.add_argument("--ttl-seconds", type=int, default=300)
+    parser.add_argument(
+        "--max-live-sessions",
+        type=int,
+        default=DEFAULT_MAX_LIVE_SESSIONS,
+        help="answer HTTP 429 while this many unexpired challenges exist",
+    )
     parser.add_argument("--host", default="127.0.0.1", help="loopback IP only")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
@@ -187,7 +200,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(context_binding) != 32:
         parser.error("--context-binding-hex must encode exactly 32 bytes")
 
-    store = SessionChallengeStore(args.database, ttl_seconds=args.ttl_seconds)
+    store = SessionChallengeStore(
+        args.database,
+        ttl_seconds=args.ttl_seconds,
+        max_live_sessions=args.max_live_sessions,
+    )
     server = create_session_server(
         store,
         context_binding=context_binding,

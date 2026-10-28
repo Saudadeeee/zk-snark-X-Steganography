@@ -19,7 +19,12 @@ from pathlib import Path
 
 _CHALLENGE_SIZE = 32
 _SQLITE_INTEGER_MAX = (1 << 63) - 1
+DEFAULT_MAX_LIVE_SESSIONS = 10_000
 _CHALLENGE_DIGEST_DOMAIN = b"zkstego/video-zk/session-challenge/v1\x00"
+
+
+class SessionLimitExceeded(RuntimeError):
+    """The store already holds ``max_live_sessions`` unexpired challenges."""
 
 
 @dataclass(frozen=True)
@@ -50,13 +55,23 @@ class SessionChallengeStore:
     separate databases or `:memory:` do not provide cross-worker replay safety.
     """
 
-    def __init__(self, database_path: str | Path, *, ttl_seconds: int = 300) -> None:
+    def __init__(
+        self,
+        database_path: str | Path,
+        *,
+        ttl_seconds: int = 300,
+        max_live_sessions: int = DEFAULT_MAX_LIVE_SESSIONS,
+    ) -> None:
         if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int):
             raise TypeError("ttl_seconds must be an integer")
         if ttl_seconds <= 0:
             raise ValueError("ttl_seconds must be a positive integer")
         if ttl_seconds > _SQLITE_INTEGER_MAX:
             raise ValueError("ttl_seconds exceeds the SQLite integer range")
+        if isinstance(max_live_sessions, bool) or not isinstance(max_live_sessions, int):
+            raise TypeError("max_live_sessions must be an integer")
+        if max_live_sessions <= 0:
+            raise ValueError("max_live_sessions must be a positive integer")
 
         path = Path(database_path).expanduser()
         if str(database_path) == ":memory:":
@@ -64,6 +79,7 @@ class SessionChallengeStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.database_path = path
         self.ttl_seconds = ttl_seconds
+        self.max_live_sessions = max_live_sessions
         self._initialize()
 
     @contextmanager
@@ -122,7 +138,12 @@ class SessionChallengeStore:
         context_binding: bytes,
         now: int | None = None,
     ) -> SessionGrant:
-        """Issue and persist a fresh challenge bound to verifier policy."""
+        """Issue and persist a fresh challenge bound to verifier policy.
+
+        Raises :class:`SessionLimitExceeded` while ``max_live_sessions``
+        unexpired rows exist.  Consumed challenges count too: their rows are
+        the replay tombstones and stay until they expire.
+        """
         binding = self._validate_context_binding(context_binding)
         issued_at = self._timestamp(now)
         expires_at = issued_at + self.ttl_seconds
@@ -141,6 +162,15 @@ class SessionChallengeStore:
                         "DELETE FROM zkp_session_challenges WHERE expires_at <= ?",
                         (issued_at,),
                     )
+                    (live,) = connection.execute(
+                        "SELECT COUNT(*) FROM zkp_session_challenges"
+                    ).fetchone()
+                    if live >= self.max_live_sessions:
+                        connection.rollback()
+                        raise SessionLimitExceeded(
+                            f"{live} live session challenges; the limit is "
+                            f"{self.max_live_sessions}"
+                        )
                     connection.execute(
                         """INSERT INTO zkp_session_challenges
                            (challenge_digest, context_binding, issued_at, expires_at)

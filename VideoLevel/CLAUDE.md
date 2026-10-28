@@ -53,7 +53,7 @@ Layering, top to bottom:
 - `src/lattice_zk/` — crypto and orchestration. `params.py` (parameter sets; `BDLOP_OPEN_128` aliases the current production set, `TOY` for fast tests), `ring.py`/`fast_ring.py` (R_q = Z_q[X]/(X^N+1)), `bdlop.py`, `opening_proof.py`, `equality_proof.py`, `linkage.py`, `binary_proof.py`, `payload_range_proof.py`, `codec.py` (payload encoding), `video_proof.py` (`VideoStatement`, envelopes `ZKLB` in-band / `ZKLR` registered), `video_pipeline.py` (`embed_video_proof` / `verify_video_proof` — the top-level entry points), `cli.py`.
 - `src/transport/` — blind carrier sync and framing: `blind_sync*.py` (fixed / streaming / adaptive), `blind_payload_chunks.py` (ZKBC v1), `adaptive_chunks.py` (ZKBC v2), `gop_policy.py` (`all-intra` default, `idr-carriers-inter-raw-v1` for GOP>1), `video_canonicalization.py` (digest v1/v2), `cabac_sync.py`.
 - `src/registry/` — `zkp_registry.py` (ML-DSA-signed relation registry, `pins_from_registry`), `zkp_sessions.py` (SQLite one-use challenge store; atomic consume), `zkp_session_http.py`, `epoch_challenges.py` (offline epoch beacons), `lattice_pq.py` (`LatticeSigner` ML-DSA-65).
-- `src/core/` — carrier analysis, ordering, cost model, matrix embedding, CAVLC coefficient patching (`stego.py`), `analysis_cache.py`, `parallel_analysis.py`.
+- `src/core/` — carrier analysis, ordering, cost model, matrix embedding, CAVLC coefficient patching (`stego.py`), `analysis_cache.py`, `parallel_analysis.py`, `video_tools.py` (limited ffmpeg/ffprobe runner), `private_files.py` (owner-only secret files, Windows DACL).
 - `src/bitstream/` — H.264 parsing/patching: CAVLC (`cavlc.py`, `rbsp_patch.py`) and CABAC (`cabac/`, Main/High profile).
 - `src/robust/` — separate semi-fragile watermark + ECC mode that survives transcoding (`docs/ROBUST_MODE.md`).
 
@@ -63,6 +63,7 @@ Key flow invariants (from the handoff docs):
 - Verifier misconfiguration raises `ValueError`; anything about video content only yields `valid=False` with a reason string. Keep that split.
 - All ids (`relation_id`, `parameter_id`, `profile_id`, `codec_policy_id`, `plan_id`, `statement_id`) hash fixed domain constants plus canonical JSON (`sort_keys`, no whitespace) or fixed-width `struct` of pinned values — never module paths or class names. Changing any hashed field, domain string or serialization breaks the KATs (`research/bdlop_params/kat_v*.json`, checked by `test_latticezk_kat.py`) and byte-identity tests. Moving or renaming modules is safe.
 - The verifier reads the sync key from `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (64 hex chars).
+- Every ffmpeg/ffprobe run on a video the verifier did not make goes through `src/core/video_tools.run_video_tool` (timeout, per-process memory cap, bounded output) with `RAW_H264_INPUT` (`-protocol_whitelist file -f h264`) before `-i`. Limits come from `ZKSTEGO_VIDEO_*` environment variables; a malformed one raises `ValueError`, a video above a limit gives `valid=False`. Route new tool calls through it.
 
 ## Legacy code
 

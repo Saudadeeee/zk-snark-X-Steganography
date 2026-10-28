@@ -123,6 +123,9 @@ def test_cli_fails_closed_on_bad_configuration(tmp_path, capsys, monkeypatch) ->
     assert _run(capsys, *embed, "--session", "zz")[0] == 2
     monkeypatch.delenv(cli.SYNC_KEY_ENV)
     assert _run(capsys, *embed, "--session", grant["challenge"])[0] == 2
+    for short_or_long in ("ab" * 16, "ab" * 33):
+        monkeypatch.setenv(cli.SYNC_KEY_ENV, short_or_long)
+        assert _run(capsys, *embed, "--session", grant["challenge"])[0] == 2
 
 
 def test_public_carrier_order_needs_no_stego_key(tmp_path, capsys, monkeypatch) -> None:
@@ -170,6 +173,28 @@ def test_secret_files_are_owner_only(tmp_path, capsys) -> None:
     public, private = _issuer(tmp_path, capsys)
     assert stat.S_IMODE(private.stat().st_mode) & 0o077 == 0
     assert stat.S_IMODE(public.stat().st_mode) & 0o022 == 0
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows ACLs")
+def test_secret_files_have_a_protected_owner_only_dacl(tmp_path, capsys) -> None:
+    import subprocess
+
+    public, private = _issuer(tmp_path, capsys)
+
+    def entries(path: Path) -> list[str]:
+        listing = subprocess.run(["icacls", str(path)], capture_output=True, text=True, check=True)
+        return [line.strip() for line in listing.stdout.splitlines() if ":(" in line]
+
+    whoami = subprocess.run(["whoami"], capture_output=True, text=True, check=True).stdout.strip()
+    private_entries = entries(private)
+    assert len(private_entries) == 1, private_entries
+    assert private_entries[0].lower().endswith(f"{whoami.lower()}:(f)"), private_entries
+    assert "(I)" not in private_entries[0]
+    # Public files keep the inherited directory ACL.
+    assert any("(I)" in entry for entry in entries(public))
+    with pytest.raises(FileExistsError):
+        cli.private_files.open_new(private, private=True)
+    private.read_bytes()  # the owner can still read it
 
 
 def _registry_and_grant(tmp_path: Path, capsys) -> tuple[tuple[object, ...], str]:

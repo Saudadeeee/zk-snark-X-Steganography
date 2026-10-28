@@ -17,7 +17,7 @@ published papers and has not been audited (see `docs/LATTICE_ZK_BDLOP_SPEC.md`).
 |---|---|
 | `src/lattice_zk/` | BDLOP commitment, opening / equality / linkage proofs, video statement and envelope, embed/verify pipeline, role-separated CLI |
 | `src/transport/blind_sync*.py`, `src/transport/blind_payload_chunks.py`, `src/core/analysis_cache.py`, `src/bitstream/` | Carrier analysis, chunk framing and CAVLC patching, used by the pipeline |
-| `src/registry/zkp_registry.py`, `src/registry/zkp_sessions.py`, `src/registry/lattice_pq.py` | ML-DSA-signed relation registry, one-use verifier sessions, ML-DSA/ML-KEM wrappers |
+| `src/registry/zkp_registry.py`, `src/registry/zkp_sessions.py`, `src/registry/lattice_pq.py` | ML-DSA-signed relation registry, one-use verifier sessions, ML-DSA-65 signer |
 | `research/bdlop_params/` | Core-SVP parameter estimation (`estimate.py`, output `bdlop_open_128_v2.estimate.json`; v1: `bdlop_open_128.estimate.json`) and known-answer vectors (`kat.py`, `kat_v2.json`; v1: `kat_v1.json`) |
 | `benchmark/latticezk_*.py`, `benchmark/latticezk_q2_cases.json` | Evaluation drivers: capacity scan, E2E, sweep, steganalysis, simulations, baselines, reports |
 | `benchmark/results/q2/` | Results behind the paper (JSON, `SUMMARY.md`, `carrier_compare.md`) |

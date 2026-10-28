@@ -41,7 +41,7 @@ from ..bitstream.bitstream_ops import BitstreamReconstructor, BitstreamPatcher
 from ..exceptions           import InsufficientCapacityError, UnsupportedStreamError
 from .stream_profile       import analyze_stream_profile
 from .zk_proof             import ZKSnarkBridge, pack
-from ..registry.lattice_pq           import LatticeReceipt, pack_lattice_reference
+from .lattice_receipts              import LatticeReceipt, pack_lattice_reference
 from .video_zkp_contract   import build_video_zkp_statement, payload_commitment, policy_hash
 from ..registry.zkp_registry         import REGISTRY_ZKP_SUITE, SignedZkpRelationRegistry
 from ..transport.video_canonicalization import canonical_video_sha256

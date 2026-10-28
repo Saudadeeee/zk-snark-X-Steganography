@@ -146,7 +146,7 @@ luồng CAVLC. Hợp đồng carrier `CabacMagnitudeContract` được chọn t�
 lát P/B khoá từng byte). Ví dụ registered một đoạn trên clip 300 khung High:
 
 ```bash
-export ZKSTEGO_LATTICEZK_SYNC_KEY_HEX=<hex ≥ 16 byte>
+export ZKSTEGO_LATTICEZK_SYNC_KEY_HEX=<64 hex = 32 byte>
 OPTS="--codec-policy cabac --frames-per-segment 300 --chunk-bytes 8800"
 python -m src.lattice_zk.cli issuer-keygen --public i.pub --private i.key
 python -m src.lattice_zk.cli credential-new --payload-file dev.bin --public cred.pub.json --private cred.key.json
