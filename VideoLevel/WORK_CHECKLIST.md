@@ -86,8 +86,14 @@ Legend: `[-]` skipped (reason given) · `[ ]` open · `[~]` in progress · `[x]`
 - [x] `scripts/ops/rerun_v3_eval.sh` and `benchmark/latticezk_q2_cases_v3.json`: targeted v3 re-run
       (23 sweep cases, in-band linkage, ML evaluation, baselines) into `benchmark/results/q2_v3`.
       v2 scripts marked superseded.
-- [~] Targeted v3 re-run (CIF, then 4CIF main rows). Density, CNN, GOP and HD runs left out.
-- [ ] Point `latticezk_q2_report` at `q2_v3` and regenerate the paper tables once the re-run ends.
+- [x] Targeted v3 re-run (CIF, then 4CIF main rows), 6.5 h. Density, CNN, GOP and HD runs left out.
+      23 of 24 runs verified; replay and tamper rejected on the 4 checked cases. City CIF magnitude
+      skipped (7 956 B capacity < 8 741 B envelope). T1 one-segment now detectable on Container too
+      (min p 0.015). ML P_E 0.39-0.42, prove 98 ms, verify 18 ms. See `benchmark/results/q2_v3/README.md`.
+- [x] `rerun_v3_eval.sh`: also fetch the Crew source (`crew_4cif_q22_g1.h264` in `--only`);
+      the first run needed a manual download.
+- [!] Point `latticezk_q2_report` at `q2_v3` and regenerate the paper tables. Needs a decision:
+      it overwrites the v1 tables and figures in `docs/paper/`.
 - [x] Fuzz of the CAVLC analysis: 123 mutated clips, only `RuntimeError` (becomes `valid=False`).
 - [x] CABAC + robust + blind-sync integration with ffmpeg and a stand-in Foreman: 126 passed, 0 skipped.
 - [x] Fuzz of the CABAC analysis: 124 cases, 19 parsed, 105 `ValueError`, no other exception type.

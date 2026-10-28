@@ -39,11 +39,13 @@ step() {
 command -v ffmpeg > /dev/null || { say "ffmpeg not on PATH"; exit 1; }
 
 # 1. Sources and covers (downloads city, hall_monitor, deadline and the 4CIF
-#    sources from Xiph if missing; crew QP 18 is encoded by the sweep itself).
+#    sources from Xiph if missing).  crew_4cif_q22_g1.h264 is listed only so the
+#    Crew source is fetched; the sweep encodes Crew QP 18 from it.
 step prepare_data $PY -B scripts/repro.py prepare-data --download --only \
   city_cif_q22_g1.h264 hall_monitor_cif_q22_g1.h264 deadline_cif_q22_g1_1000f.h264 \
   coastguard_cif_q22_g1_3000f.h264 container_cif_q18_g1.h264 \
-  city_4cif_q22_g1.h264 city_4cif_q18_g1.h264 harbour_4cif_q22_g1.h264 soccer_4cif_q22_g1.h264
+  city_4cif_q22_g1.h264 city_4cif_q18_g1.h264 harbour_4cif_q22_g1.h264 soccer_4cif_q22_g1.h264 \
+  crew_4cif_q22_g1.h264
 
 # 2. Reuse the v1 capacity scans of the "auto" chunk cases.
 for scan in capacity_city_q22 capacity_container_cif_q22_reg_t1 capacity_coastguard_cif_q22_reg_t1 \

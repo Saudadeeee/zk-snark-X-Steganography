@@ -27,8 +27,8 @@ The main risks are about deployment and evidence, not code:
 - The verifier runs ffmpeg on untrusted video.
 - The dependency lock has no hashes.
 - The published end-to-end result tables use parameter set v1, not the
-  production v3. Four v3 runs were made for this review (see below) and all
-  passed, but the full sweep has not been re-run.
+  production v3. A targeted v3 re-run (2026-10-28, `benchmark/results/q2_v3`)
+  verified 23 of 24 runs; City CIF with magnitude carriers no longer fits.
 
 Update 2026-10-28: ffmpeg was installed (9.0.2, libx264) and the checks that
 need it were run. The results are in the table below. No new defect was found.
@@ -243,6 +243,21 @@ Status 2026-10-28 (working tree, not committed):
   `scripts/ops/system_e2e.sh` and `scripts/ops/rerun_v2_eval.sh` still name v2
   with chunk sizes 4 200 and 8 200 B.
 
+Status 2026-10-28, later (committed):
+
+- The v2 ops scripts are marked superseded.
+- `scripts/ops/rerun_v3_eval.sh` re-ran the paper's CIF and 4CIF main rows
+  with v3 into `benchmark/results/q2_v3` (see its `README.md`). 23 of 24 runs
+  embedded and verified from the stego video alone. Replay and one-bit tamper
+  were rejected on all four cases that check them.
+- City CIF with magnitude carriers no longer fits: 300 frames hold 7 956
+  payload bytes, less than the 8 741-byte envelope.
+- With the larger envelope, T1 sign carriers packed into one segment are
+  detectable on Container as well as on Hall Monitor (min p 0.015 and
+  3.7e-05). Magnitude carriers stay at p >= 0.99.
+- Still open: the paper tables in `docs/paper/tables/` are generated from the
+  v1 results in `benchmark/results/q2/`.
+
 ### R6. No limit on outstanding sessions in the issuer (Low)
 
 `SessionChallengeStore.issue` inserts a row on every call. Expired rows are
@@ -412,9 +427,9 @@ CABAC fuzz, and the `repro.py` parameter-name fix.
 Also done on 2026-10-28: the hashed lock with `--require-hashes` in CI (R4)
 and the ffmpeg/ffprobe version check (R3).
 
-1. Re-run the evaluation with v3 and regenerate the result tables (R5).
-   `scripts/ops/rerun_v3_eval.sh` runs the paper's CIF and 4CIF main rows into
-   `benchmark/results/q2_v3`.
+1. Regenerate the paper tables from the v3 results (R5). The targeted v3
+   re-run is done (`benchmark/results/q2_v3`); `latticezk_q2_report` still
+   reads `benchmark/results/q2`.
 2. Run verification in a sandbox with CPU, memory and input-size limits (R3).
 3. Pin the CI actions by commit SHA and record the PQClean commit behind
    `pqcrypto` 1.0.0 (R4).
