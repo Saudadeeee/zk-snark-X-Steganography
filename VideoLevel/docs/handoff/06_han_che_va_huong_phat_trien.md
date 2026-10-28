@@ -30,7 +30,8 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
   chứa envelope; GOP>1 giảm dung lượng mạnh (xem `05_ket_qua.md` §6).
 - **Thách thức phiên tương tác (một-lần)**: chống phát lại cần verifier cấp và
   tiêu thụ thách thức qua `SessionChallengeStore`; stateless mode **không** chống
-  phát lại, và **không** chế độ nào chống relay. (QUESTIONS Q13)
+  phát lại (chỉ chạy với `allow_replay=True`), và **không** chế độ nào chống
+  relay. (QUESTIONS Q13)
 - **Phát hiện được bởi steganalysis học máy ở một số carrier**: magnitude khó
   phát hiện (P_E ~0.4–0.47), nhưng **t1-spread** dễ hơn (P_E ~0.27); khuếch đại
   biên độ làm lộ rõ. Số học máy hiện là **v1 và đang hoãn đo lại v2**. (ROADMAP

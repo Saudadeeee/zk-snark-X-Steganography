@@ -64,7 +64,7 @@ def _run(directory: Path, clip: str, params, *, registered: bool, frames_per_seg
     embed_seconds = time.perf_counter() - start
 
     def verify(path: Path, **overrides):
-        options = {"expected_session": SESSION, **overrides}
+        options = {"allow_replay": True, "expected_session": SESSION, **overrides}
         return pipeline.verify_video_proof(
             path, params=params, pins=pins, profile=profile, sync_key=KEY, credential=credential,
             allow_toy_parameters=toy, **options,

@@ -158,8 +158,8 @@ def test_unissued_or_differently_bound_session_is_rejected(tmp_path, pins) -> No
 
 def test_stateless_verification_requires_the_expected_challenge(tmp_path, pins) -> None:
     stego = _embed(tmp_path, pins, b"\x07" * 32)
-    assert _verify(stego, pins, expected_session=b"\x07" * 32).valid
-    assert not _verify(stego, pins, expected_session=b"\x08" * 32).valid
+    assert _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x08" * 32).valid
     with pytest.raises(ValueError):
         _verify(stego, pins)
 
@@ -169,7 +169,7 @@ def test_non_carrier_video_change_invalidates_the_proof(tmp_path, pins) -> None:
     mutated = bytearray(stego.read_bytes())
     mutated[10] ^= 0x01
     stego.write_bytes(bytes(mutated))
-    assert not _verify(stego, pins, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
 
 
 def test_carrier_change_or_missing_envelope_is_rejected(tmp_path, pins) -> None:
@@ -178,11 +178,11 @@ def test_carrier_change_or_missing_envelope_is_rejected(tmp_path, pins) -> None:
     mutated = bytearray(original)
     mutated[-100] ^= 0x01
     stego.write_bytes(bytes(mutated))
-    assert not _verify(stego, pins, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
     stego.write_bytes(original[:-1])
-    assert not _verify(stego, pins, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
     stego.write_bytes(original.partition(MARKER)[0])
-    assert not _verify(stego, pins, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
 
 
 def test_verifier_with_other_pins_rejects(tmp_path, pins) -> None:
@@ -191,11 +191,11 @@ def test_verifier_with_other_pins_rejects(tmp_path, pins) -> None:
         ("registry_root", b"\x02" * 32), ("registry_epoch", 4), ("carrier_profile_id", b"\x02" * 32),
     ):
         changed = dataclasses.replace(pins, **{field: value})
-        assert not _verify(stego, changed, expected_session=b"\x07" * 32).valid
+        assert not _verify(stego, changed, allow_replay=True, expected_session=b"\x07" * 32).valid
     # A relation id that is not this configuration's is verifier misconfiguration.
     with pytest.raises(ValueError, match="relation id"):
         _verify(stego, dataclasses.replace(pins, relation_id=b"\x02" * 32),
-                expected_session=b"\x07" * 32)
+                allow_replay=True, expected_session=b"\x07" * 32)
 
 
 def _embed_with_profile(tmp_path: Path, issuer, profile: pipeline.CarrierProfile):
@@ -216,7 +216,8 @@ def _embed_with_profile(tmp_path: Path, issuer, profile: pipeline.CarrierProfile
     def verify(video: Path) -> pipeline.VerifyResult:
         return pipeline.verify_video_proof(
             video, params=TOY, pins=profile_pins, profile=profile, sync_key=SYNC_KEY,
-            transport=FakeTransport(), expected_session=b"\x07" * 32, allow_toy_parameters=True,
+            transport=FakeTransport(),
+            allow_replay=True, expected_session=b"\x07" * 32, allow_toy_parameters=True,
         )
 
     return stego, verify
@@ -264,7 +265,8 @@ def test_transport_without_framed_chunks_is_rejected(tmp_path, pins) -> None:
     stego = _embed(tmp_path, pins, b"\x07" * 32)
     result = pipeline.verify_video_proof(
         stego, params=TOY, pins=pins, profile=PROFILE, sync_key=SYNC_KEY,
-        transport=ChunklessTransport(), expected_session=b"\x07" * 32, allow_toy_parameters=True,
+        transport=ChunklessTransport(),
+        allow_replay=True, expected_session=b"\x07" * 32, allow_toy_parameters=True,
     )
     assert not result.valid and "canonical chunking" in result.reason
 
@@ -277,7 +279,8 @@ def test_transport_failures_are_reported_as_rejection(tmp_path, pins) -> None:
     stego = _embed(tmp_path, pins, b"\x07" * 32)
     result = pipeline.verify_video_proof(
         stego, params=TOY, pins=pins, profile=PROFILE, sync_key=SYNC_KEY,
-        transport=BrokenTransport(), expected_session=b"\x07" * 32, allow_toy_parameters=True,
+        transport=BrokenTransport(),
+        allow_replay=True, expected_session=b"\x07" * 32, allow_toy_parameters=True,
     )
     assert not result.valid and "RuntimeError" in result.reason
 
@@ -329,7 +332,8 @@ def test_registered_credential_round_trip_authenticates_the_holder(tmp_path, iss
     verify = functools.partial(
         pipeline.verify_video_proof, stego, params=TOY, pins=pins, profile=REGISTERED_PROFILE,
         allow_toy_parameters=True,
-        sync_key=SYNC_KEY, transport=FakeTransport(), expected_session=b"\x07" * 32,
+        sync_key=SYNC_KEY, transport=FakeTransport(),
+        allow_replay=True, expected_session=b"\x07" * 32,
     )
     assert verify(credential=credential.commitment).valid
 
@@ -375,7 +379,7 @@ def test_verified_envelope_supports_later_linkage_and_disclosure(tmp_path, pins)
         cover, stego, b"device 42", params=TOY, pins=pins, profile=PROFILE,
         session_challenge=b"\x07" * 32, sync_key=SYNC_KEY, transport=FakeTransport(),
     )
-    verified = _verify(stego, pins, expected_session=b"\x07" * 32)
+    verified = _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32)
     assert verified.valid and verified.envelope is not None
     assert video_proof.self_check_opening(TOY, verified.envelope, embedded.opening)
     nonce = b"\x5a" * 32  # chosen by the recipient
@@ -395,7 +399,7 @@ def test_verified_envelope_supports_later_linkage_and_disclosure(tmp_path, pins)
         TOY, context, in_video, embedded.opening.randomness, credential, randomness
     )
     assert linkage.verify_linkage(TOY, context, in_video, credential, proof, allow_toy_parameters=True)
-    rejected = _verify(stego, pins, expected_session=b"\x08" * 32)
+    rejected = _verify(stego, pins, allow_replay=True, expected_session=b"\x08" * 32)
     assert rejected.envelope is None
 
 
@@ -424,7 +428,7 @@ def test_malformed_verifier_configuration_is_refused_loudly(tmp_path, pins, issu
     stego = _embed(tmp_path, pins, b"\x07" * 32)
     for session in (b"\x07" * 31, "07" * 32, bytearray(32)):
         with pytest.raises(ValueError):
-            _verify(stego, pins, expected_session=session)
+            _verify(stego, pins, allow_replay=True, expected_session=session)
     _, registered_pins, credential = _registered_setup(issuer)
     with pytest.raises(ValueError):  # D8: an unreduced commitment cannot be constructed
         dataclasses.replace(credential.commitment, t2=credential.commitment.t2 + TOY.modulus)
@@ -433,9 +437,19 @@ def test_malformed_verifier_configuration_is_refused_loudly(tmp_path, pins, issu
         with pytest.raises(ValueError):
             pipeline.verify_video_proof(
                 stego, params=TOY, pins=registered_pins, profile=REGISTERED_PROFILE,
-                sync_key=SYNC_KEY, transport=FakeTransport(), expected_session=b"\x07" * 32,
-                credential=pinned, allow_toy_parameters=True,
+                sync_key=SYNC_KEY, transport=FakeTransport(), allow_replay=True,
+                expected_session=b"\x07" * 32, credential=pinned, allow_toy_parameters=True,
             )
+
+
+def test_stateless_verify_needs_an_explicit_replay_opt_in(tmp_path, pins) -> None:
+    stego = _embed(tmp_path, pins, b"\x07" * 32)
+    for allow_replay in (False, 1, "yes"):
+        with pytest.raises(ValueError, match="replay protection"):
+            _verify(stego, pins, allow_replay=allow_replay, expected_session=b"\x07" * 32)
+    assert _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
+    # With the opt-in a copy verifies again; that is what the flag accepts.
+    assert _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid
 
 
 @pytest.mark.parametrize("field", ["positions_hash", "canonical_video_sha256"])
@@ -448,7 +462,7 @@ def test_malformed_transport_digests_reject_instead_of_raising(tmp_path, pins, f
 
     stego = _embed(tmp_path, pins, b"\x07" * 32)
     store = SessionChallengeStore(tmp_path / "sessions.sqlite3", ttl_seconds=60)
-    for options in ({"expected_session": b"\x07" * 32}, {"session_store": store}):
+    for options in ({"allow_replay": True, "expected_session": b"\x07" * 32}, {"session_store": store}):
         result = pipeline.verify_video_proof(
             stego, params=TOY, pins=pins, profile=PROFILE, sync_key=SYNC_KEY,
             transport=GarblingTransport(), allow_toy_parameters=True, **options,
@@ -478,7 +492,7 @@ def test_random_carrier_corruptions_never_verify(tmp_path, pins) -> None:
         mutated = bytearray(envelope)
         mutated[bit // 8] ^= 0x80 >> (bit % 8)
         stego.write_bytes(body + marker + bytes(mutated))
-        assert not _verify(stego, pins, expected_session=b"\x07" * 32).valid, index
+        assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x07" * 32).valid, index
 
 
 # -- pins must match the credential (D6) ---------------------------------- #
@@ -490,15 +504,18 @@ def test_in_band_and_registered_pins_are_not_interchangeable(tmp_path, pins, iss
     other.mkdir()
     registered = _embed_registered(other, registered_pins, credential, b"\x07" * 32)
     with pytest.raises(ValueError, match="relation id"):
-        _verify(in_band, registered_pins, expected_session=b"\x07" * 32)
+        _verify(in_band, registered_pins, allow_replay=True, expected_session=b"\x07" * 32)
     with pytest.raises(ValueError, match="relation id"):
         pipeline.verify_video_proof(
             registered, params=TOY, pins=pins, profile=REGISTERED_PROFILE, sync_key=SYNC_KEY,
-            transport=FakeTransport(), expected_session=b"\x07" * 32,
+            transport=FakeTransport(), allow_replay=True, expected_session=b"\x07" * 32,
             credential=credential.commitment, allow_toy_parameters=True,
         )
     with pytest.raises(ValueError):
-        _verify(in_band, (pins.relation_id, pins.registry_root), expected_session=b"\x07" * 32)
+        _verify(
+            in_band, (pins.relation_id, pins.registry_root),
+            allow_replay=True, expected_session=b"\x07" * 32,
+        )
 
 
 # -- holder identity in the registered descriptor (D2) -------------------- #
@@ -586,7 +603,8 @@ def test_holder_bound_video_verifies_only_with_its_holder_id(tmp_path, issuer) -
     verify = functools.partial(
         pipeline.verify_video_proof, stego, params=TOY, pins=pins, profile=REGISTERED_PROFILE,
         allow_toy_parameters=True,
-        sync_key=SYNC_KEY, transport=FakeTransport(), expected_session=b"\x07" * 32,
+        sync_key=SYNC_KEY, transport=FakeTransport(),
+        allow_replay=True, expected_session=b"\x07" * 32,
         credential=credential.commitment,
     )
     assert verify(holder_id="alice").valid

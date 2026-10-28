@@ -168,7 +168,8 @@ def run_case(clip: str, registered: bool, issuer, work: Path, frames: int | None
         started = time.perf_counter()
         result = robust.verify_robust_proof(
             path, params=params, pins=pins, profile=profile, sync_key=key,
-            expected_session=grant.challenge, credential=credential.commitment if credential else None,
+            allow_replay=True, expected_session=grant.challenge,
+            credential=credential.commitment if credential else None,
         )
         entry = {
             "expected": "reject" if label.startswith("tamper") else "accept",

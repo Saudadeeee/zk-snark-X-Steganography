@@ -22,8 +22,10 @@ mutated clips confirmed this rule for the CAVLC parser.
 
 The main risks are about deployment and evidence, not code:
 
-- The in-band (`ZKLB`) mode does not authenticate who made the proof.
-- The stateless verify mode has no replay protection.
+- The in-band (`ZKLB`) mode does not authenticate who made the proof
+  (the CLI now warns about this).
+- The stateless verify mode has no replay protection (it now needs
+  `allow_replay=True`).
 - The verifier runs ffmpeg on untrusted video.
 - The dependency lock has no hashes.
 - The published end-to-end result tables use parameter set v1, not the
@@ -123,8 +125,8 @@ Severity is the impact on a deployment that uses the system as documented.
 
 | ID | Severity | Finding | Location |
 |---|---|---|---|
-| R1 | Medium | In-band mode does not authenticate the prover | `src/lattice_zk/video_proof.py:389` |
-| R2 | Medium | Stateless verify mode has no replay protection | `src/lattice_zk/video_pipeline.py:602-603` |
+| R1 | Medium | In-band mode does not authenticate the prover (CLI now warns) | `src/lattice_zk/video_proof.py:389`, `src/lattice_zk/cli.py` |
+| R2 | Medium | Stateless verify mode has no replay protection (now opt-in) | `src/lattice_zk/video_pipeline.py` (`STATELESS_REPLAY_ERROR`) |
 | R3 | Medium | Verifier runs ffmpeg and ffprobe on untrusted input (version check, resource limits and input caps added; no OS sandbox) | `src/core/video_tools.py`, `src/transport/blind_sync_streaming.py` |
 | R4 | Medium | Dependency lock has no hashes (fixed, except action pins) | `requirements.lock` |
 | R5 | Medium | Video results and the size check in `repro.py` still use v1/v2 | `scripts/repro.py:37`, `benchmark/results/q2/e2e_*.json` |
@@ -150,17 +152,34 @@ The risk is a deployment that treats a valid `ZKLB` video as provenance.
 Recommendation: use registered mode (`ZKLR`) wherever the question is "who
 made this". Make the CLI print a warning when it verifies in-band.
 
+Status 2026-10-28: `cli verify` without `--credential` writes a warning to
+stderr (`cli.IN_BAND_WARNING`): the result shows only that the maker knew an
+opening, not who made the video. The JSON report has a new field
+`prover_authenticated` (`false` in-band, `true` registered). The library API is
+unchanged; in-band mode is still a valid mode for a payload commitment, not
+for provenance. Tested in `test_latticezk_cli.py`.
+
 ### R2. Stateless verify mode has no replay protection (Medium)
 
 When `session_store` is `None`, verify checks the proof against
-`expected_session` and consumes nothing
-(`src/lattice_zk/video_pipeline.py:602-603`). A copy of the same stego video
+`expected_session` and consumes nothing. A copy of the same stego video
 verifies again under the same challenge.
 
 This is a documented mode, but the name does not show the difference.
 
 Recommendation: require an explicit flag, such as `allow_replay=True`, for the
 stateless path, or rename it.
+
+Status 2026-10-28: fixed. `verify_video_proof` and `verify_robust_proof` take
+a keyword `allow_replay: bool = False`. A call with `expected_session` and
+without `allow_replay=True` raises `ValueError` (`STATELESS_REPLAY_ERROR`);
+only the value `True` is accepted, so `1` or `"yes"` also raise. The CLI never
+uses the stateless path. `verify_video_proof_offline` sets the flag itself,
+because its ledger gives the replay protection, and refuses `session_store`,
+`expected_session` and `allow_replay` from the caller. Tests and benchmarks
+that use the stateless path now pass the flag. Tested in
+`test_latticezk_video_pipeline.py::test_stateless_verify_needs_an_explicit_replay_opt_in`
+and `test_latticezk_pipeline_attach_offline.py`.
 
 ### R3. Verifier runs ffmpeg and ffprobe on untrusted input (Medium)
 

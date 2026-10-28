@@ -194,7 +194,7 @@ def stego_run(tmp_path_factory):
     def verify(path: Path) -> pipeline.VerifyResult:
         return pipeline.verify_video_proof(
             path, params=TOY, pins=pins, profile=profile, sync_key=KEY,
-            expected_session=SESSION, credential=commitment, allow_toy_parameters=True,
+            allow_replay=True, expected_session=SESSION, credential=commitment, allow_toy_parameters=True,
         )
 
     return {"stego": stego, "verify": verify, "directory": directory}

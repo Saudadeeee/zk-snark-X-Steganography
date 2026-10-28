@@ -61,7 +61,8 @@ nằm trong `src/lattice_zk/video_pipeline.py`.
 6. **Kiểm bằng chứng** — `verify_envelope` (in-band) /
    `verify_registered_envelope` (registered) → kết ở
    `opening_proof.verify(params, statement.to_bytes(), commitment, proof)`.
-7. **Tiêu thụ phiên** — stateless: `check(expected_session)`; một-lần:
+7. **Tiêu thụ phiên** — stateless: `check(expected_session)`, chỉ chạy khi
+   gọi kèm `allow_replay=True` (thiếu cờ này là `ValueError`); một-lần:
    `session_store.verify_and_consume(..., context_binding=session_binding(params, pins), ...)`.
 8. **Trả về** `VerifyResult(True, "ok", statement_id, carriers_used, payload)`
    hoặc chuỗi lý do từ chối.

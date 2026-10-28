@@ -111,7 +111,7 @@ def test_decode_budget_and_output_hygiene(short_cover, tmp_path, issuer) -> None
     profile = robust.RobustProfile.recommended(registered=False)
     pins = _pins(issuer, TOY, profile)
     channel = {"params": TOY, "pins": pins, "profile": profile, "sync_key": robust.public_sync_key(TOY, profile)}
-    common = {**channel, "expected_session": b"s" * 32, "allow_toy_parameters": True}
+    common = {**channel, "allow_replay": True, "expected_session": b"s" * 32, "allow_toy_parameters": True}
     with pytest.raises(FileExistsError):  # output must be fresh, checked before proving
         robust.embed_robust_proof(short_cover, short_cover, b"x", session_challenge=b"s" * 32, **channel)
     over_budget = robust.verify_robust_proof(short_cover, max_luma_samples=budget, **common)
@@ -152,8 +152,8 @@ def test_toy_in_band_round_trip_survives_recompression(short_cover, tmp_path, is
     assert accepted.statement_id == result.statement_id
     replay = verify(transcoded)
     assert not replay.valid and "session" in replay.reason
-    assert not verify(transcoded, session_store=None, expected_session=b"\x01" * 32).valid
-    assert not verify(stego, session_store=None, expected_session=b"x" * 32).valid
+    assert not verify(transcoded, session_store=None, allow_replay=True, expected_session=b"\x01" * 32).valid
+    assert not verify(stego, session_store=None, allow_replay=True, expected_session=b"x" * 32).valid
 
 
 @pytest.mark.needs_data(FOREMAN)
@@ -171,7 +171,8 @@ def test_toy_registered_profile_rejects_tampering(short_cover, tmp_path, issuer)
 
     def verify(path):
         return robust.verify_robust_proof(
-            path, params=TOY, pins=pins, profile=profile, sync_key=key, expected_session=session,
+            path, params=TOY, pins=pins, profile=profile, sync_key=key,
+            allow_replay=True, expected_session=session,
             credential=credential.commitment, allow_toy_parameters=True,
         )
 
@@ -218,7 +219,7 @@ def test_verifier_misconfiguration_raises(issuer) -> None:
     profile = robust.RobustProfile.recommended(registered=False)
     pins = _pins(issuer, TOY, profile)
     key = robust.public_sync_key(TOY, profile)
-    common = {"params": TOY, "sync_key": key, "expected_session": b"s" * 32}
+    common = {"params": TOY, "sync_key": key, "allow_replay": True, "expected_session": b"s" * 32}
     with pytest.raises(ValueError):  # toy parameters need an explicit opt-in
         robust.verify_robust_proof("missing.mp4", pins=pins, profile=profile, **common)
     with pytest.raises(ValueError):  # pins resolved for another profile
@@ -260,7 +261,7 @@ def test_production_registered_envelope_survives_x264_crf23(tmp_path, issuer) ->
     _ffmpeg("-i", str(stego), "-c:v", "libx264", "-crf", "23", str(transcoded))
     result = robust.verify_robust_proof(
         transcoded, params=BDLOP_OPEN_128, pins=pins, profile=profile, sync_key=key,
-        expected_session=session, credential=credential.commitment,
+        allow_replay=True, expected_session=session, credential=credential.commitment,
     )
     assert result.valid, result.reason
     assert result.statement_id == embedded.statement_id

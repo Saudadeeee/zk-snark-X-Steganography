@@ -74,7 +74,7 @@ def test_attached_envelope_round_trips_and_is_pinned(tmp_path, issuer) -> None:
     stego, embedded = _embed(tmp_path, pins, ATTACHED, b"\x07" * 32, payload)
     expected = video_proof.envelope_size(TOY, attachment=ATTACHED.attachment(TOY))
     assert embedded.envelope_bytes == expected and embedded.carriers_used == expected * 8
-    result = _verify(stego, pins, ATTACHED, expected_session=b"\x07" * 32)
+    result = _verify(stego, pins, ATTACHED, allow_replay=True, expected_session=b"\x07" * 32)
     assert result.valid and result.envelope is not None
     # The verified envelope discloses the (padded) payload; the recipient unpads.
     disclosure = video_proof.create_disclosure(
@@ -88,7 +88,9 @@ def test_attached_envelope_round_trips_and_is_pinned(tmp_path, issuer) -> None:
     assert video_proof.unpad_payload(video_proof.decode_disclosure(TOY, disclosure).payload) == b"hidden record"
     # A verifier pinned to another length, or to no attachment, rejects the same video.
     for profile in (PROFILE, dataclasses.replace(PROFILE, payload_range_length=LENGTH + 1)):
-        assert not _verify(stego, _pins(issuer, profile), profile, expected_session=b"\x07" * 32).valid
+        assert not _verify(
+            stego, _pins(issuer, profile), profile, allow_replay=True, expected_session=b"\x07" * 32
+        ).valid
 
 
 def test_attached_range_proof_tamper_is_rejected(tmp_path, issuer) -> None:
@@ -100,9 +102,9 @@ def test_attached_range_proof_tamper_is_rejected(tmp_path, issuer) -> None:
     mutated = bytearray(original)
     mutated[-1] ^= 0x01  # last byte of the carried envelope: inside the range proof
     stego.write_bytes(bytes(mutated))
-    assert not _verify(stego, pins, ATTACHED, expected_session=b"\x07" * 32).valid
+    assert not _verify(stego, pins, ATTACHED, allow_replay=True, expected_session=b"\x07" * 32).valid
     stego.write_bytes(original)
-    assert _verify(stego, pins, ATTACHED, expected_session=b"\x07" * 32).valid
+    assert _verify(stego, pins, ATTACHED, allow_replay=True, expected_session=b"\x07" * 32).valid
 
 
 def test_prover_refuses_a_wrong_length_under_an_attachment_profile(tmp_path, issuer) -> None:
@@ -171,11 +173,12 @@ def test_offline_verification_refuses_misuse(tmp_path, issuer) -> None:
         pipeline.verify_video_proof_offline(
             stego, beacon=beacon, issuer_public_key=issuer[0], ledger=object(), **common
         )
-    with pytest.raises(ValueError, match="session"):
-        pipeline.verify_video_proof_offline(
-            stego, beacon=beacon, issuer_public_key=issuer[0], ledger=ledger,
-            expected_session=beacon.challenge, **common,
-        )
+    for session_options in ({"expected_session": beacon.challenge}, {"allow_replay": True}):
+        with pytest.raises(ValueError, match="session"):
+            pipeline.verify_video_proof_offline(
+                stego, beacon=beacon, issuer_public_key=issuer[0], ledger=ledger,
+                **session_options, **common,
+            )
     # Misconfigured pins still raise, before the ledger records anything.
     with pytest.raises(ValueError, match="relation id"):
         pipeline.verify_video_proof_offline(

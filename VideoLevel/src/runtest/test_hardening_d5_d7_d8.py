@@ -338,7 +338,7 @@ def test_hand_built_toy_pins_are_refused_by_verify_video_proof(tmp_path) -> None
     with pytest.raises(ValueError, match="production strength"):
         pipeline.verify_video_proof(
             missing, params=TOY, pins=pins, profile=profile, sync_key=KEY,
-            expected_session=b"S" * 32,
+            allow_replay=True, expected_session=b"S" * 32,
         )
     with pytest.raises(ValueError, match="production strength"):
         pipeline.pins_from_registry(
@@ -397,7 +397,7 @@ def test_pins_with_another_codec_policy_are_refused(tmp_path) -> None:
     with pytest.raises(ValueError, match="codec policy"):
         pipeline.verify_video_proof(
             tmp_path / "never-read.h264", params=TOY, pins=pins, profile=new, sync_key=KEY,
-            expected_session=b"S" * 32, credential=commitment, allow_toy_parameters=True,
+            allow_replay=True, expected_session=b"S" * 32, credential=commitment, allow_toy_parameters=True,
         )
 
 
@@ -588,7 +588,7 @@ def stego_runs(tmp_path_factory):
         clear_video_analysis_cache()
 
         def verify(path: Path, *, profile=profile, pins=pins, session=session, **options):
-            arguments = {"expected_session": session} if not options else options
+            arguments = {"allow_replay": True, "expected_session": session} if not options else options
             return pipeline.verify_video_proof(
                 path, params=TOY, pins=pins, profile=profile, sync_key=KEY,
                 credential=commitment, allow_toy_parameters=True, **arguments,

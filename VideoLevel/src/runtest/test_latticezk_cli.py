@@ -59,8 +59,12 @@ def test_in_band_flow_across_roles(tmp_path, capsys) -> None:
     assert b"hidden record" not in stego.read_bytes()
     assert json.loads(opening.read_text())["payload"] == b"hidden record".hex()
 
-    code, verified = _run(capsys, "verify", "--video", stego, "--database", database, *verifier)
+    code = cli.main([str(item) for item in ("verify", "--video", stego, "--database", database, *verifier)])
+    captured = capsys.readouterr()
+    verified = json.loads(captured.out)
     assert code == 0 and verified["valid"] and verified["statement_id"] == embedded["statement_id"]
+    # In-band verification passes, but says it does not identify the maker.
+    assert not verified["prover_authenticated"] and captured.err == cli.IN_BAND_WARNING
     code, replay = _run(capsys, "verify", "--video", stego, "--database", database, *verifier)
     assert code == 1 and not replay["valid"]
 
@@ -95,8 +99,11 @@ def test_registered_flow_authenticates_only_the_registered_holder(tmp_path, caps
                    "--credential-private", credentials[1][1], *base)
     assert code == 2
 
-    code, verified = _run(capsys, "verify", "--video", stego, "--database", database, *verifier)
+    code = cli.main([str(item) for item in ("verify", "--video", stego, "--database", database, *verifier)])
+    captured = capsys.readouterr()
+    verified = json.loads(captured.out)
     assert code == 0 and verified["valid"] and verified["mode"] == "registered"
+    assert verified["prover_authenticated"] and captured.err == ""
 
 
 def test_cli_fails_closed_on_bad_configuration(tmp_path, capsys, monkeypatch) -> None:

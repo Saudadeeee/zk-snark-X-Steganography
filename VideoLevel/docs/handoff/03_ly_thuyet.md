@@ -93,7 +93,8 @@ hiện gửi **ngoài băng (out-of-band)**:
   bằng chứng ràng buộc video mà không phụ thuộc chính bit của nó. **Codec policy
   v2 (fix D5, opt-in)** băm toàn bộ RBSP của NAL IDR mang carrier (kể cả bit 0
   sau stop bit), gắn tag segment raw, và ghim phân đoạn đúng theo access-unit.
-- Phiên một-lần chống phát lại; stateless mode **không** chống phát lại.
+- Phiên một-lần chống phát lại; stateless mode **không** chống phát lại, nên
+  phải bật rõ bằng `allow_replay=True`.
 - SPEC §3.6, §4.7; QUESTIONS Q11, Q13.
 
 ## 8. Chọn carrier và STC

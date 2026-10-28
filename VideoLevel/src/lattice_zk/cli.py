@@ -332,6 +332,13 @@ def _session_issue(arguments: argparse.Namespace) -> dict[str, Any]:
     return grant.to_dict()
 
 
+IN_BAND_WARNING = (
+    "warning: in-band mode shows only that the maker knew an opening of the commitment "
+    "the video carries; anyone can make such a video. It does not say who made it. "
+    "Use registered mode (--credential) for provenance.\n"
+)
+
+
 def _verify(arguments: argparse.Namespace) -> dict[str, Any]:
     _require_absent(arguments.envelope_out)
     pins, profile, credential = _verifier_pins(arguments)
@@ -356,9 +363,12 @@ def _verify(arguments: argparse.Namespace) -> dict[str, Any]:
         )
     if result.valid and arguments.envelope_out is not None:
         _write_new(arguments.envelope_out, result.envelope)
+    if credential is None:
+        sys.stderr.write(IN_BAND_WARNING)
     return {"valid": result.valid, "reason": result.reason, "carriers_used": result.carriers_used,
             "statement_id": None if result.statement_id is None else result.statement_id.hex(),
             "mode": "registered" if credential is not None else "in-band",
+            "prover_authenticated": credential is not None,
             "holder_id": arguments.holder_id,
             "session_mode": "offline-epoch" if beacon is not None else "interactive"}
 

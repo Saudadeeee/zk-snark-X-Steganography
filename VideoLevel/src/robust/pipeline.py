@@ -43,7 +43,7 @@ import numpy as np
 
 from ..lattice_zk import bdlop, video_proof
 from ..lattice_zk.params import BdlopParams
-from ..lattice_zk.video_pipeline import Credential, holder_id_digest
+from ..lattice_zk.video_pipeline import STATELESS_REPLAY_ERROR, Credential, holder_id_digest
 from ..lattice_zk.video_proof import PayloadOpening, VerifierPins
 from ..registry.zkp_registry import (
     BDLOP_OPEN_ZKP_SUITE,
@@ -428,12 +428,15 @@ def _require_verifier_configuration(
     params: BdlopParams, pins: VerifierPins, profile: RobustProfile,
     session_store: SessionChallengeStore | None, expected_session: bytes | None,
     credential: bdlop.Commitment | None, holder_id: str | None, allow_toy_parameters: bool,
+    allow_replay: bool,
 ) -> None:
     video_proof.require_verifier_parameters(params, allow_toy_parameters=allow_toy_parameters)
     if (session_store is None) == (expected_session is None):
         raise ValueError("supply exactly one of session_store or expected_session")
     if expected_session is not None and (not isinstance(expected_session, bytes) or len(expected_session) != 32):
         raise ValueError("expected_session must be exactly 32 bytes")
+    if expected_session is not None and allow_replay is not True:
+        raise ValueError(STATELESS_REPLAY_ERROR)
     if profile.registered != (credential is not None):
         raise ValueError("a pinned credential is required exactly for registered profiles")
     if credential is not None and not (isinstance(credential, bdlop.Commitment) and credential.is_canonical(params)):
@@ -553,8 +556,13 @@ def verify_robust_proof(
     session_store: SessionChallengeStore | None = None, expected_session: bytes | None = None,
     credential: bdlop.Commitment | None = None, holder_id: str | None = None,
     allow_toy_parameters: bool = False, max_luma_samples: int = video_io.MAX_LUMA_SAMPLES,
+    allow_replay: bool = False,
 ) -> RobustVerifyResult:
     """Blind-decode the envelope and fingerprint, check content, then the proof.
+
+    As in :func:`~src.lattice_zk.video_pipeline.verify_video_proof`,
+    ``expected_session`` (stateless, no replay protection) needs
+    ``allow_replay=True``; ``session_store`` consumes the challenge.
 
     Verifier misconfiguration raises ``ValueError`` before the video is read.
     Anything derived from the video only yields ``valid=False``: that covers
@@ -563,7 +571,8 @@ def verify_robust_proof(
     message or envelope.  Session-store I/O errors still propagate.
     """
     _require_verifier_configuration(
-        params, pins, profile, session_store, expected_session, credential, holder_id, allow_toy_parameters
+        params, pins, profile, session_store, expected_session, credential, holder_id,
+        allow_toy_parameters, allow_replay,
     )
     recovered = _recover_fail_closed(video_path, params, profile, sync_key, max_luma_samples)
     if isinstance(recovered, RobustVerifyResult):

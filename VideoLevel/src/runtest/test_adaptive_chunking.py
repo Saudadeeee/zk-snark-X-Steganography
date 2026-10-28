@@ -502,6 +502,7 @@ def _embed(tmp_path, issuer, profile=PROFILE, session=b"\x07" * 32, channel=None
 
 def _verify(stego, pins, profile=PROFILE, channel=None, **options):
     options.setdefault("expected_session", b"\x07" * 32)
+    options.setdefault("allow_replay", options["expected_session"] is not None)
     options.setdefault("allow_toy_parameters", True)
     return pipeline.verify_video_proof(
         stego, params=TOY, pins=pins, profile=profile, sync_key=SYNC_KEY,
@@ -627,7 +628,7 @@ def test_capacity_reports_that_disagree_with_the_video_are_rejected(tmp_path, is
 
 def test_non_carrier_change_or_other_session_is_rejected(tmp_path, issuer) -> None:
     stego, pins, _ = _embed(tmp_path, issuer)
-    assert not _verify(stego, pins, expected_session=b"\x08" * 32).valid
+    assert not _verify(stego, pins, allow_replay=True, expected_session=b"\x08" * 32).valid
     data = bytearray(stego.read_bytes())
     data[3] ^= 1
     stego.write_bytes(bytes(data))

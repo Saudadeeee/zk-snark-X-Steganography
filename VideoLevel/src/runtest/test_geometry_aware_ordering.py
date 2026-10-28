@@ -413,7 +413,8 @@ def test_registered_proof_round_trip_on_multi_slice_720p(tmp_path) -> None:
     )
     clear_video_analysis_cache()
     result = pipeline.verify_video_proof(
-        stego, params=TOY, pins=pins, profile=profile, sync_key=KEY, expected_session=session,
+        stego, params=TOY, pins=pins, profile=profile, sync_key=KEY,
+        allow_replay=True, expected_session=session,
         credential=commitment, allow_toy_parameters=True,
     )
     assert result.valid, result.reason
@@ -423,7 +424,8 @@ def test_registered_proof_round_trip_on_multi_slice_720p(tmp_path) -> None:
     other = dataclasses.replace(profile, contract=CARRIER_CONTRACTS["magnitude"])
     with pytest.raises(ValueError):
         pipeline.verify_video_proof(
-            stego, params=TOY, pins=pins, profile=other, sync_key=KEY, expected_session=session,
+            stego, params=TOY, pins=pins, profile=other, sync_key=KEY,
+            allow_replay=True, expected_session=session,
             credential=commitment, allow_toy_parameters=True,
         )
     clear_video_analysis_cache()

@@ -491,11 +491,17 @@ def embed_video_proof(
     )
 
 
+STATELESS_REPLAY_ERROR = (
+    "expected_session verifies without replay protection: a copy of the video verifies "
+    "again under the same challenge; pass allow_replay=True to accept that, or use session_store"
+)
+
+
 def _require_verifier_configuration(
     params: BdlopParams, pins: VerifierPins, profile: CarrierProfile,
     session_store: SessionChallengeStore | None, expected_session: bytes | None,
     credential: bdlop.Commitment | None, holder_id: str | None,
-    allow_toy_parameters: bool = False,
+    allow_toy_parameters: bool = False, allow_replay: bool = False,
 ) -> None:
     """Reject verifier misconfiguration loudly; video content never reaches here."""
     # Q12: production strength is enforced here too, not only in pins_from_registry.
@@ -506,6 +512,8 @@ def _require_verifier_configuration(
         not isinstance(expected_session, bytes) or len(expected_session) != 32
     ):
         raise ValueError("expected_session must be exactly 32 bytes")
+    if expected_session is not None and allow_replay is not True:
+        raise ValueError(STATELESS_REPLAY_ERROR)
     if profile.registered != (credential is not None):
         raise ValueError("a pinned credential is required exactly for registered profiles")
     if credential is not None and not (
@@ -533,12 +541,15 @@ def verify_video_proof(
     session_store: SessionChallengeStore | None = None, expected_session: bytes | None = None,
     credential: bdlop.Commitment | None = None, holder_id: str | None = None,
     transport: Transport | None = None, progress_callback: ProgressCallback | None = None,
-    allow_toy_parameters: bool = False,
+    allow_toy_parameters: bool = False, allow_replay: bool = False,
 ) -> VerifyResult:
     """Blind-extract the envelope and verify it against a verifier-built statement.
 
     Exactly one of ``session_store`` (one-use, replay-protected) or
-    ``expected_session`` (stateless; no replay protection) must be supplied.
+    ``expected_session`` (stateless) must be supplied.  The stateless mode
+    consumes nothing, so a copy of the same video verifies again under the
+    same challenge; it raises ``ValueError`` unless ``allow_replay=True``
+    says the caller handles replay itself.
 
     Raises ``ValueError`` on verifier misconfiguration, before reading the
     video: in particular when ``pins.relation_id`` is not the relation of
@@ -554,7 +565,7 @@ def verify_video_proof(
     """
     _require_verifier_configuration(
         params, pins, profile, session_store, expected_session, credential, holder_id,
-        allow_toy_parameters,
+        allow_toy_parameters, allow_replay,
     )
     if transport is None:
         _require_video_tools()
@@ -651,12 +662,15 @@ def verify_video_proof_offline(
         raise TypeError("beacon must be an EpochChallenge")
     if not isinstance(ledger, OfflineReplayLedger):
         raise TypeError("ledger must be an OfflineReplayLedger")
-    if "session_store" in verify_arguments or "expected_session" in verify_arguments:
+    if {"session_store", "expected_session", "allow_replay"} & verify_arguments.keys():
         raise ValueError("offline verification takes its session from the epoch challenge")
     outcome: dict[str, VerifyResult] = {}
 
     def check(challenge: bytes) -> bytes | None:
-        result = verify_video_proof(video_path, expected_session=challenge, **verify_arguments)
+        # The ledger records the statement, so the stateless check is replay-safe here.
+        result = verify_video_proof(
+            video_path, expected_session=challenge, allow_replay=True, **verify_arguments
+        )
         outcome["result"] = result
         return result.statement_id if result.valid else None
 

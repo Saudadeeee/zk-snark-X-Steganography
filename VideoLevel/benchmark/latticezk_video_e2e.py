@@ -196,7 +196,7 @@ def _verify_tampered(output, data: bytes, params, pins, profile, sync_key, pinne
     try:
         result = pipeline.verify_video_proof(
             tampered, params=params, pins=pins, profile=profile, sync_key=sync_key,
-            expected_session=challenge, credential=pinned,
+            allow_replay=True, expected_session=challenge, credential=pinned,
             allow_toy_parameters=params.challenge_space_bits < 256,
         )
         return not result.valid, result.reason
@@ -257,7 +257,7 @@ def _adaptive_checks(output, embedded, params, pins, profile, sync_key, pinned, 
     )
     mismatch = pipeline.verify_video_proof(
         output, params=params, pins=other_pins, profile=other_profile, sync_key=sync_key,
-        expected_session=challenge, credential=pinned,
+        allow_replay=True, expected_session=challenge, credential=pinned,
         allow_toy_parameters=params.challenge_space_bits < 256,
     )
     return {

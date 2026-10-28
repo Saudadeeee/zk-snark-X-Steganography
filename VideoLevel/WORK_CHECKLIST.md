@@ -113,6 +113,9 @@ Legend: `[-]` skipped (reason given) · `[ ]` open · `[~]` in progress · `[x]`
       widest set 15 104), challenge space and soundness for every registered parameter set.
 - [x] R11: sidecar receipts, ML-KEM wrapper and SIS prototype moved to `src/legacy/lattice_receipts.py`;
       `src/registry/lattice_pq.py` holds only `LatticeSigner`.
+- [x] R1: `cli verify` in-band writes a stderr warning; the report has `prover_authenticated`.
+- [x] R2: stateless `expected_session` verify needs `allow_replay=True`, else `ValueError`
+      (`verify_video_proof`, `verify_robust_proof`); the offline path sets it itself.
 
 ### 2C. Error and unsafe-technique review
 - [x] Randomness: `os.urandom` / `secrets` everywhere secret material is drawn; no `random`.
