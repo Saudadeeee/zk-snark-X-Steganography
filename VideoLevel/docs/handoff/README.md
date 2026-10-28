@@ -6,7 +6,7 @@ cập nhật: 2026-10-22
 Bộ tài liệu này viết cho người **tiếp nhận và duy trì** hệ thống giấu tin
 lattice-ZK trong video H.264 (parameter set sản xuất `bdlop-open-128-v3`,
 mã nguồn trong `src/lattice_zk/`). Nó tóm tắt và liên kết tới các tài liệu kỹ
-thuật tiếng Anh đã có (`docs/LATTICE_ZK_BDLOP_SPEC.md`, `docs/paper/`,
+thuật tiếng Anh đã có (`docs/LATTICE_ZK_BDLOP_SPEC.md`, `docs/proofs/`,
 `docs/review/`), **không thay thế** chúng.
 
 ## Các tài liệu bàn giao

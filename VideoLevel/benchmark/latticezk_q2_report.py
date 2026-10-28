@@ -1,13 +1,14 @@
-"""Aggregate the lattice-ZK evaluation into paper tables and figures.
+"""Aggregate the lattice-ZK evaluation into summary tables and figures.
 
-Reads ``benchmark/results/q2/`` (E2E, steganalysis, learned steganalysis,
-capacity, baselines) and writes:
+Reads a results directory (default ``benchmark/results/q2/``: E2E,
+steganalysis, learned steganalysis, capacity, baselines) and writes into it:
 
-* ``benchmark/results/q2/SUMMARY.md``   -- human-readable tables;
-* ``docs/paper/tables/*.tex``           -- LaTeX tables for the manuscript;
-* ``docs/paper/figures/*.pdf``          -- capacity and quality figures.
+* ``SUMMARY.md``           -- human-readable tables;
+* ``report/tables/*.tex``  -- the same tables in LaTeX;
+* ``report/figures/*.pdf`` -- capacity and quality figures.
 
     python -m benchmark.latticezk_q2_report
+    python -m benchmark.latticezk_q2_report --results benchmark/results/q2_v3
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmark" / "results" / "q2"
-PAPER = ROOT / "docs" / "paper"
+REPORT = RESULTS / "report"
 
 
 def _load(pattern: str) -> dict[str, Any]:
@@ -301,9 +302,9 @@ def build() -> str:
         tables["baselines"] = _latex(headers, rows, "Comparison with baseline proof and signature schemes.",
                                      "tab:baselines")
 
-    (PAPER / "tables").mkdir(parents=True, exist_ok=True)
+    (REPORT / "tables").mkdir(parents=True, exist_ok=True)
     for name, tex in tables.items():
-        (PAPER / "tables" / f"{name}.tex").write_text(tex, encoding="utf-8")
+        (REPORT / "tables" / f"{name}.tex").write_text(tex, encoding="utf-8")
     _figures(e2e, capacity)
     summary = "\n".join(sections)
     (RESULTS / "SUMMARY.md").write_text(summary, encoding="utf-8")
@@ -316,7 +317,7 @@ def _figures(e2e: list[dict[str, Any]], capacity: list[dict[str, Any]]) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    (PAPER / "figures").mkdir(parents=True, exist_ok=True)
+    (REPORT / "figures").mkdir(parents=True, exist_ok=True)
     if capacity:
         ordered = sorted(capacity, key=lambda row: row["bits_per_100_frames_mean"])
         figure, axis = plt.subplots(figsize=(6, 3))
@@ -328,7 +329,7 @@ def _figures(e2e: list[dict[str, Any]], capacity: list[dict[str, Any]]) -> None:
         axis.set_xlabel("Carrier capacity (kbit per 100 frames)")
         axis.legend(fontsize=7, loc="lower right")
         figure.tight_layout()
-        figure.savefig(PAPER / "figures" / "capacity.pdf")
+        figure.savefig(REPORT / "figures" / "capacity.pdf")
         plt.close(figure)
     if e2e:
         figure, axis = plt.subplots(figsize=(6, 3))
@@ -339,12 +340,17 @@ def _figures(e2e: list[dict[str, Any]], capacity: list[dict[str, Any]]) -> None:
         axis.tick_params(axis="x", rotation=45, labelsize=7)
         axis.legend(fontsize=7)
         figure.tight_layout()
-        figure.savefig(PAPER / "figures" / "quality.pdf")
+        figure.savefig(REPORT / "figures" / "quality.pdf")
         plt.close(figure)
 
 
 def main() -> int:
-    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    global RESULTS, REPORT
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--results", type=Path, default=RESULTS, help="results directory to read and write")
+    arguments = parser.parse_args()
+    RESULTS = arguments.results.resolve()
+    REPORT = RESULTS / "report"
     sys.stdout.write(build())
     return 0
 

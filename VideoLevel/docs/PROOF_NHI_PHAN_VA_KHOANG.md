@@ -16,7 +16,7 @@ Trạng thái: cài đặt là `src/lattice_zk/binary_proof.py` (bộ sản xu�
 `bdlop-binary-128-v3` trên `bdlop-open-128-v3`; `bdlop-binary-128-v2` giữ lại để
 tái lập; `bdlop-binary-toy-v1` cho test), test trong
 `src/runtest/test_latticezk_binary_proof.py`, bản nháp định lý trong
-`docs/paper/sections/binary_proof.tex` (chưa nối vào `main.tex`).
+`docs/proofs/binary_proof.tex` (biên dịch cùng `docs/proofs/proofs.tex`).
 Mã nghiên cứu chưa audit; không constant time.
 
 ### 1. Cái gì được chứng minh
@@ -313,7 +313,7 @@ Trạng thái: cài đặt là `src/lattice_zk/payload_range_proof.py` (bộ s�
 trên `bdlop-open-128-v2` giữ lại để tái lập; `bdlop-payload-range-toy-v1` cho
 test), test trong
 `src/runtest/test_latticezk_payload_range_proof.py`, định lý trong
-`docs/paper/sections/binary_proof.tex` (`sec:payload-range`, `thm:pay`), benchmark
+`docs/proofs/binary_proof.tex` (`sec:payload-range`, `thm:pay`), benchmark
 `benchmark/latticezk_payload_range_proof_bench.py` →
 `benchmark/results/q2/payload_range_proof_bench.json`. Mã nghiên cứu chưa audit;
 không constant time. Không gì trong các bộ tham số nền, các chứng minh opening,
@@ -462,7 +462,7 @@ hạng M-SIS có mất mát forking căn bậc hai thường thấy (như với 
 opening, Bổ đề `lem:fork`). Các abort chỉ lặp vòng cuối; extraction fork chỉ
 oracle cuối (extractor Σ-protocol của AFK22, kỳ vọng `3 + 2Q` lượt chạy), và các
 vòng thống kê được chặn bằng một lập luận plurality đối với các message bị ràng
-buộc tính toán. Phác thảo trong `docs/paper/sections/binary_proof.tex` sau Định
+buộc tính toán. Phác thảo trong `docs/proofs/binary_proof.tex` sau Định
 lý `thm:bin-rbr`, với các khoảng trống còn lại liệt kê ở đó. Khi phép rút gọn cấy
 thể hiện M-SIS, nó phải đoán khóa (nền hoặc một trong tối đa 4 khóa phụ trợ, một
 cho mỗi `ℓ`), tức thừa số tối đa 5.

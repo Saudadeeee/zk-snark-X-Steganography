@@ -22,7 +22,7 @@ published papers and has not been audited (see `docs/LATTICE_ZK_BDLOP_SPEC.md`).
 | `benchmark/latticezk_*.py`, `benchmark/latticezk_q2_cases.json` | Evaluation drivers: capacity scan, E2E, sweep, steganalysis, simulations, baselines, reports |
 | `benchmark/results/q2/` | Results behind the paper (JSON, `SUMMARY.md`, `carrier_compare.md`) |
 | `benchmark/results/latticezk_*_2026101*.json` | Earlier E2E, steganalysis and crypto-benchmark runs (2026-10-12/19) |
-| `docs/paper/` | Manuscript; `tables/*.tex` and `figures/*.pdf` are generated |
+| `docs/proofs/` | Security model and proofs (LaTeX, `latexmk -pdf proofs.tex`) |
 | `scripts/` | Reproduction wrappers, `repro.py`, `data_manifest.json` (URLs and SHA-256 of all inputs) |
 | `conftest.py`, `pytest.ini` | Skip tests whose gitignored local data is missing |
 | `../.github/workflows/videolevel-latticezk.yml` | CI: the unit-test step on Ubuntu, Python 3.12 |
@@ -205,7 +205,7 @@ Compare the result with `research/bdlop_params/bdlop_open_128_v2.estimate.json`
 (M-SIS binding 140/127 bits classical/quantum, M-LWE primal 169/153 bits). The
 claimed hiding level, 164/150 bits, is the lattice-estimator's dual hybrid
 (`research/bdlop_params/CROSSCHECK.md`).
-`docs/paper/tables/params.tex` was transcribed by hand from that file. This
+The parameter table of the former manuscript was transcribed by hand from that file. This
 step was not rerun for the artifact because the build machine had no network
 access.
 
@@ -258,13 +258,14 @@ interrupted run resumes where it stopped:
 | Density simulation | same with `--densities 1 0.5 0.25 0.1 --output .../embedding_density_sim.json` | | < 1 h |
 | Baselines | `python -m benchmark.latticezk_baselines --output benchmark/results/q2/baselines_<date>.json` | BDLOP, ML-DSA-44/65, Groth16 (needs `node`/`snarkjs` and `legacy/circuits/build`, otherwise recorded as an error), ISW21 (recorded, not rerun) | minutes |
 | Crypto micro-benchmark | `python -m benchmark.latticezk_crypto_bench --runs 50 --output benchmark/results/latticezk_crypto_bench_<date>.json` | commit/prove/verify timings | minutes |
-| Reports | `python -m benchmark.latticezk_q2_report`; `python -m benchmark.latticezk_carrier_compare --output benchmark/results/q2/carrier_compare.md`; `python -m benchmark.latticezk_density_report --output benchmark/results/q2/density_report.json` | `SUMMARY.md`, `docs/paper/tables/*.tex`, `docs/paper/figures/*.pdf` | seconds to minutes |
+| Reports | `python -m benchmark.latticezk_q2_report`; `python -m benchmark.latticezk_carrier_compare --output benchmark/results/q2/carrier_compare.md`; `python -m benchmark.latticezk_density_report --output benchmark/results/q2/density_report.json` | `SUMMARY.md`, `report/tables/*.tex`, `report/figures/*.pdf` (under the results directory) | seconds to minutes |
 
 Resource limits: each E2E run uses 1-3 GB RAM. Run at most two or three
 workers on a 24 GB machine. `--fresh` first moves `benchmark/results/q2` and
 `tmp/q2` aside (to `*.bak-<timestamp>`; nothing is deleted) so that every step
 reruns. Without it, committed results are kept and only missing ones are
-produced. The report generators always read `benchmark/results/q2`.
+produced. The report generators read `benchmark/results/q2`;
+`latticezk_q2_report --results <dir>` reads another results directory.
 
 Each report records the SHA-256 of its input cover (`input_video_sha256`) and
 of the stego output. Comparing them with `scripts/data_manifest.json` shows
@@ -274,16 +275,20 @@ fresh sync key.
 
 ## 5. Paper tables and figures
 
+The manuscript was removed on 2026-10-28. The labels below name its tables.
+`latticezk_q2_report` now writes the tables and figures to
+`<results>/report/tables/` and `<results>/report/figures/`.
+
 | Paper element | Produced by | Result file(s) |
 |---|---|---|
-| Table `tab:params` (parameters, core-SVP) | `research/bdlop_params/estimate.py` (4.3), transcribed | `research/bdlop_params/bdlop_open_128.estimate.json` -> `docs/paper/tables/params.tex` |
+| Table `tab:params` (parameters, core-SVP) | `research/bdlop_params/estimate.py` (4.3), transcribed | `research/bdlop_params/bdlop_open_128.estimate.json` |
 | Table `tab:capacity`, Figure `figures/capacity.pdf` | capacity scans + sweep, then `latticezk_q2_report` | `benchmark/results/q2/capacity_*.json` -> `tables/capacity.tex` |
 | Table `tab:e2e`, Figure `figures/quality.pdf` | sweep (`latticezk_q2_sweep` -> `latticezk_video_e2e`), in-band step, then `latticezk_q2_report` | `benchmark/results/q2/e2e_*.json` -> `tables/e2e.tex` |
 | Table `tab:steg-classical` | sweep (`latticezk_steganalysis`), then `latticezk_q2_report` | `benchmark/results/q2/steg_*.json` -> `tables/steg_classical.tex` |
 | Table `tab:steg-ml` | sweep (`latticezk_ml_steganalysis features`), `... evaluate`, then `latticezk_q2_report` | `benchmark/results/q2/ml_eval.json` -> `tables/steg_ml.tex` |
 | Section "Carrier choice" (Sec. `sec:carrier`) | `_t1` / `_t1_spread` sweep cases, `latticezk_carrier_compare` | `benchmark/results/q2/carrier_compare.md`, `e2e_*_t1*.json`, `capacity_*_reg_t1.json` |
 | Section "Density" (Sec. `sec:density`), simulated | `latticezk_embedding_sim` | `benchmark/results/q2/embedding_density_sim.json`, `embedding_t1_vs_magnitude_sim.json` (`embedding_rule_sim.json` is the earlier two-arm run) |
-| Section "Density", measured on 4CIF ("reported in the artifact") | `_d50` / `_d25` sweep cases, `latticezk_density_report` | `benchmark/results/q2/density_report.json`, `docs/paper/figures/density.pdf` (generated once the 4CIF density cases have run) |
+| Section "Density", measured on 4CIF ("reported in the artifact") | `_d50` / `_d25` sweep cases, `latticezk_density_report` | `benchmark/results/q2/density_report.json`, `benchmark/results/q2/report/figures/density.pdf` (generated once the 4CIF density cases have run) |
 | Table `tab:baselines` | `latticezk_baselines`, then `latticezk_q2_report` | `benchmark/results/q2/baselines_20261019.json` -> `tables/baselines.tex` |
 | Prove/verify times in the text (0.12 s / 0.02 s, v1; v2 measurement pending) | `latticezk_crypto_bench` | `benchmark/results/latticezk_crypto_bench_20261012.json` |
 | KAT (reproducibility of commitments and proofs) | `research/bdlop_params/kat.py` | `research/bdlop_params/kat_v2.json` (v1: `kat_v1.json`) |

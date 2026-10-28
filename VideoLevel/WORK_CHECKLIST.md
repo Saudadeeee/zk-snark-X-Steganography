@@ -92,8 +92,10 @@ Legend: `[-]` skipped (reason given) · `[ ]` open · `[~]` in progress · `[x]`
       (min p 0.015). ML P_E 0.39-0.42, prove 98 ms, verify 18 ms. See `benchmark/results/q2_v3/README.md`.
 - [x] `rerun_v3_eval.sh`: also fetch the Crew source (`crew_4cif_q22_g1.h264` in `--only`);
       the first run needed a manual download.
-- [!] Point `latticezk_q2_report` at `q2_v3` and regenerate the paper tables. Needs a decision:
-      it overwrites the v1 tables and figures in `docs/paper/`.
+- [-] Regenerate the paper tables: the manuscript was removed (2026-10-28). The security
+      sections moved to `docs/proofs/` (builds as `proofs.tex`, 26 pages).
+- [x] `latticezk_q2_report --results DIR` writes `SUMMARY.md` and `report/` into DIR;
+      v3 summary generated in `benchmark/results/q2_v3/`.
 - [x] Fuzz of the CAVLC analysis: 123 mutated clips, only `RuntimeError` (becomes `valid=False`).
 - [x] CABAC + robust + blind-sync integration with ffmpeg and a stand-in Foreman: 126 passed, 0 skipped.
 - [x] Fuzz of the CABAC analysis: 124 cases, 19 parsed, 105 `ValueError`, no other exception type.

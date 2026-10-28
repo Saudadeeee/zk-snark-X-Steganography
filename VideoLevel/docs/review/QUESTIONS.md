@@ -2,7 +2,7 @@
 
 Các câu hỏi được xếp hạng theo mức độ lập luận an toàn sẽ đổ vỡ nếu câu trả
 lời là "không". Mỗi câu hỏi nêu tên tuyên bố mà nó liên quan, dùng các nhãn
-của `docs/paper/sections/security.tex` và `security_appendix.tex`, cùng mã
+của `docs/proofs/security.tex` và `security_appendix.tex`, cùng mã
 nguồn mà nó phụ thuộc vào. Số dòng ứng với commit `18c5123`. "Quan điểm của
 chúng tôi" đánh dấu điều mà các tác giả hiện tin là đúng, để người đánh giá
 có thể xác nhận hoặc bác bỏ nhanh.

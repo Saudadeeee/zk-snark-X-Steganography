@@ -24,8 +24,8 @@ minh. Roadmap chuẩn bị đầy đủ để việc đó nhanh, không thay th�
 | A1 | Rà soát và gia cố mã mật mã | `src/lattice_zk/`, registry, sessions, test tương ứng | Không còn phát hiện CRITICAL/HIGH/MEDIUM; độ phủ test `src/lattice_zk` ≥ 85 % |
 | A2 | Hiệu năng verify | transport blind, analysis cache, canonicalization | Verify nhanh ≥ 2× trên clip CIF chuẩn; vị trí carrier và digest giống hệt (test tương đương) |
 | A3 | Tái lập và CI | script tái lập, `ARTIFACT.md`, requirements, CI unit test | Một lệnh chạy lại toàn bộ unit test; một lệnh tái lập một E2E nhỏ; CI không cần dữ liệu lớn |
-| A4 | Hoàn thiện bản thảo | `docs/paper/` (trừ phần chứng minh) | Biên dịch PDF sạch; mọi trích dẫn đã xác minh; related work, threats to validity đầy đủ |
-| A5 | Mô hình và chứng minh bảo mật | `docs/paper/sections/security.tex` | Định nghĩa trò chơi cho soundness gắn video, hiding payload, chống replay, linkage; định lý + chứng minh quy về BDLOP/FS; đối chiếu với code |
+| A4 | Hoàn thiện bản thảo (bỏ: bản thảo đã xóa 2026-10-28) | `docs/paper/` (trừ phần chứng minh) | Biên dịch PDF sạch; mọi trích dẫn đã xác minh; related work, threats to validity đầy đủ |
+| A5 | Mô hình và chứng minh bảo mật | `docs/proofs/security.tex` (build `docs/proofs/proofs.tex`) | Định nghĩa trò chơi cho soundness gắn video, hiding payload, chống replay, linkage; định lý + chứng minh quy về BDLOP/FS; đối chiếu với code |
 | A6 | Steganalysis CNN | script CNN mới + test | Huấn luyện CNN (GPU) trên frame bị sửa, giao thức leave-one-clip-out; báo P_E cạnh bộ dò FLD |
 
 Điểm kiểm (Q2-ready): A0–A6 đạt; bản thảo có số đo cuối cùng; một commit

@@ -1,7 +1,7 @@
 # Các tuyên bố, hiện thực hóa của chúng trong mã, và các test
 
 Mỗi mục bao quát một định nghĩa, bổ đề hoặc định lý của
-`docs/paper/sections/security.tex` (các chứng minh trong `security_appendix.tex`). Nó
+`docs/proofs/security.tex` (các chứng minh trong `security_appendix.tex`). Nó
 đưa ra một phát biểu lại một dòng, các giả định mà nó dùng, mã nguồn hiện thực
 hóa các giả định đó, và các test kiểm tra phía mã. Các đường dẫn mã tương đối
 so với `VideoLevel/src/`, tại commit `18c5123`. Tên test có dạng

@@ -160,7 +160,7 @@ và với các IDR NAL unit mang carrier là các bit RBSP giữa các block car
 carrier được chuẩn hóa); với các segment khác `d_i` là SHA-256 của file
 segment. Vì `D` chuẩn hóa đúng các vị trí mang envelope, chứng minh có thể gắn
 video mà không phụ thuộc chính các bit của nó. Những gì `D` không gắn được liệt
-kê ở phần bảo mật của bài báo (`docs/paper/sections/security.tex`, integrity
+kê ở phần bảo mật của bài báo (`docs/proofs/security.tex`, integrity
 limits).
 
 **Codec policy v2 (D5).** Định nghĩa trên là codec policy
@@ -403,7 +403,7 @@ từng byte, nên các bit carrier là mã hóa duy nhất của envelope. Khôn
 tra này, một envelope đơn chunk để trống trường header `chunk_size` 16-bit
 (bất kỳ giá trị nào từ độ dài envelope đến 65 535);
 `test_rewritten_single_chunk_header_is_rejected` phủ nó. Chứng minh và chặn:
-`docs/paper/sections/security.tex`.
+`docs/proofs/security.tex`.
 
 ### 4.8 Chứng minh thiết lập điều gì
 

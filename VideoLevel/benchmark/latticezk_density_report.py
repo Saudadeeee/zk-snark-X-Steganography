@@ -2,7 +2,8 @@
 
 Groups the registered 4CIF runs by density (``_reg`` = 100 %, ``_reg_d50``,
 ``_reg_d25`` ...), evaluates learned steganalysis leave-one-clip-out within
-each density level, and writes a table plus ``docs/paper/figures/density.pdf``.
+each density level, and writes a table plus
+``benchmark/results/q2/report/figures/density.pdf``.
 
     python -m benchmark.latticezk_density_report --output benchmark/results/q2/density_report.json
 """
@@ -24,7 +25,7 @@ from benchmark import latticezk_ml_steganalysis as steg  # noqa: E402
 
 RESULTS = ROOT / "benchmark" / "results" / "q2"
 FEATURES = ROOT / "tmp" / "q2"
-PAPER = ROOT / "docs" / "paper"
+REPORT = RESULTS / "report"
 CASE = re.compile(r"^(?P<clip>[a-z]+)4cif_q22_reg(?:_d(?P<density>\d+))?$")
 
 
@@ -84,7 +85,7 @@ def figure(levels: dict[str, Any]) -> None:
     if len(points) < 2:
         return
     points.sort()
-    (PAPER / "figures").mkdir(parents=True, exist_ok=True)
+    (REPORT / "figures").mkdir(parents=True, exist_ok=True)
     figure_, axis = plt.subplots(figsize=(4.5, 3))
     for key, label in (("coefficient_fld", "coefficient features"), ("pixel_fld", "pixel features"),
                        ("combined_fld", "combined")):
@@ -94,7 +95,7 @@ def figure(levels: dict[str, Any]) -> None:
     axis.set_ylabel("Detection error $P_E$ (LOCO)")
     axis.legend(fontsize=7)
     figure_.tight_layout()
-    figure_.savefig(PAPER / "figures" / "density.pdf")
+    figure_.savefig(REPORT / "figures" / "density.pdf")
     plt.close(figure_)
 
 

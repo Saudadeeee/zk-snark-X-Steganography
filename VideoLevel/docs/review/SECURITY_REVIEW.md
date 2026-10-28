@@ -255,8 +255,8 @@ Status 2026-10-28, later (committed):
 - With the larger envelope, T1 sign carriers packed into one segment are
   detectable on Container as well as on Hall Monitor (min p 0.015 and
   3.7e-05). Magnitude carriers stay at p >= 0.99.
-- Still open: the paper tables in `docs/paper/tables/` are generated from the
-  v1 results in `benchmark/results/q2/`.
+- The manuscript was removed. `latticezk_q2_report --results
+  benchmark/results/q2_v3` writes the v3 `SUMMARY.md` and tables.
 
 ### R6. No limit on outstanding sessions in the issuer (Low)
 
@@ -427,13 +427,10 @@ CABAC fuzz, and the `repro.py` parameter-name fix.
 Also done on 2026-10-28: the hashed lock with `--require-hashes` in CI (R4)
 and the ffmpeg/ffprobe version check (R3).
 
-1. Regenerate the paper tables from the v3 results (R5). The targeted v3
-   re-run is done (`benchmark/results/q2_v3`); `latticezk_q2_report` still
-   reads `benchmark/results/q2`.
-2. Run verification in a sandbox with CPU, memory and input-size limits (R3).
-3. Pin the CI actions by commit SHA and record the PQClean commit behind
+1. Run verification in a sandbox with CPU, memory and input-size limits (R3).
+2. Pin the CI actions by commit SHA and record the PQClean commit behind
    `pqcrypto` 1.0.0 (R4).
-4. Fuzz the full `verify_video_proof` path, including ffmpeg segmentation.
-5. Publish or archive the Foreman source with a URL in
+3. Fuzz the full `verify_video_proof` path, including ffmpeg segmentation.
+4. Publish or archive the Foreman source with a URL in
    `scripts/data_manifest.json`, so the blind-sync integration test can run on
    a clean machine.

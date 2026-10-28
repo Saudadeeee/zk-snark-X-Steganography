@@ -4,7 +4,7 @@ Mục đích: tóm tắt nền tảng mật mã của hệ thống và liên k�
 cập nhật: 2026-10-22
 
 Tài liệu chính thức: `docs/LATTICE_ZK_BDLOP_SPEC.md` (đặc tả + lập luận bảo
-mật), `docs/paper/sections/security.tex` và `security_appendix.tex` (mô hình,
+mật), `docs/proofs/security.tex` và `security_appendix.tex` (mô hình,
 định lý, chứng minh), `docs/review/{CLAIMS,QUESTIONS,CHECKLIST}.md` (đối chiếu
 claim↔code↔test, câu hỏi mở cho reviewer). Phần dưới chỉ tóm tắt và dẫn chiếu.
 

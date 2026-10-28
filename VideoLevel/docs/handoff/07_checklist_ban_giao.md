@@ -34,8 +34,8 @@ cập nhật: 2026-10-22
 ## 2. Tài liệu chính thức ở đâu
 
 - Đặc tả + lập luận bảo mật: `docs/LATTICE_ZK_BDLOP_SPEC.md`.
-- Bài báo: `docs/paper/` (`sections/security.tex`, `security_appendix.tex`,
-  bảng/figure sinh tự động).
+- Mô hình an toàn và chứng minh: `docs/proofs/` (`security.tex`,
+  `security_appendix.tex`, `binary_proof.tex`; `latexmk -pdf proofs.tex`).
 - Gói review mật mã bên ngoài: `docs/review/` — `README.md` (phạm vi + bản đồ
   code), `CLAIMS.md` (claim↔code↔test), `QUESTIONS.md` (câu hỏi mở xếp theo
   mức độ), `CHECKLIST.md`.

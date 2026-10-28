@@ -1,7 +1,7 @@
 # Đánh giá nội bộ: knowledge soundness và hợp thành Fiat–Shamir-with-aborts của chứng minh nhị phân và chứng minh khoảng payload
 
 Người đánh giá đóng vai một nhà mật mã lưới bên ngoài, theo lối đối kháng. Phạm vi gồm
-`docs/paper/sections/binary_proof.tex` (`thm:bin-rbr`, `lem:bin-consistent`, `thm:bin-ks`,
+`docs/proofs/binary_proof.tex` (`thm:bin-rbr`, `lem:bin-consistent`, `thm:bin-ks`,
 `thm:bin-zk`, `thm:pay`, đoạn "Chứng minh không tương tác", danh sách khoảng trống sau
 `thm:bin-ks`), các quy ước của `security.tex` / `security_appendix.tex` (`lem:invertible`,
 `def:relaxed`, `lem:hvzk`, `lem:sim`, `thm:se`, `thm:binding`, `lem:fork`),

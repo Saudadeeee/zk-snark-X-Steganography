@@ -13,7 +13,7 @@ production set v2 is in [the v2 section](#bdlop-open-128-v2-m-lwe-rank-7).
 
 The module problems are flattened to plain LWE/SIS of dimension rank × N,
 exactly as in `estimate.py` and in the reductions of
-`docs/paper/sections/security.tex`:
+`docs/proofs/security.tex`:
 
 | Problem | Flattened instance |
 |---|---|
@@ -145,7 +145,8 @@ Estimator calls (see the script for details):
 ## Suggested text for the paper (v1)
 
 This replaces `\todo{cross-check M-SIS/M-LWE estimates with lattice-estimator}`
-in `docs/paper/main.tex`. It is not applied here.
+in `docs/paper/main.tex`. It is not applied here. (The manuscript was removed
+on 2026-10-28; this section is kept as a record.)
 
 > … an independent cross-check with the
 > lattice-estimator~\cite{ref:aps15,ref:latticeestimator} (commit
@@ -158,7 +159,7 @@ in `docs/paper/main.tex`. It is not applied here.
 > estimator's default cost model, every attack on either instance costs at
 > least $2^{161}$.
 
-If this text is adopted, the M-LWE row of `docs/paper/tables/params.tex`
+If this text is adopted, the M-LWE row of the manuscript's parameter table
 (and the comment above `BDLOP_OPEN_128` in `src/lattice_zk/params.py`) should
 read `135 / 123 bits` (dual-hybrid, β = 463). The alternative is to keep
 138/125 and state explicitly that it is the primal estimate.

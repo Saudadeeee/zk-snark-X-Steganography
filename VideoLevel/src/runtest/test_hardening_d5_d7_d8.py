@@ -1,4 +1,4 @@
-"""Code-check findings D5, D7, D8 and Q12 (docs/paper/sections/security_appendix.tex).
+"""Code-check findings D5, D7, D8 and Q12 (docs/proofs/security_appendix.tex).
 
 * D7: the hedged mask key is domain-separated per protocol and parameter set;
   ``bdlop-open-128-v1`` keeps the frozen untagged derivation (``kat_v1.json``);

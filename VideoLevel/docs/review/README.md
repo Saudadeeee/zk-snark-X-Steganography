@@ -53,7 +53,7 @@ Xếp hạng theo mức độ các tuyên bố an toàn phụ thuộc vào nó:
 5. **Ràng buộc statement và envelope** (`src/lattice_zk/video_proof.py`, và
    đường dẫn verification của `src/lattice_zk/video_pipeline.py`): liệu verifier
    có lấy bất kỳ trường statement nào từ prover hay không.
-6. **Mô hình an toàn và các chứng minh** (`docs/paper/sections/security.tex`,
+6. **Mô hình an toàn và các chứng minh** (`docs/proofs/security.tex`,
    `security_appendix.tex`): các định nghĩa game, mô phỏng ROM của aborting
    prover, forking, và ánh xạ M-LWE hiding.
 
@@ -153,9 +153,8 @@ Các tài liệu hỗ trợ:
 | Tập tin | Nội dung |
 |---|---|
 | `docs/LATTICE_ZK_BDLOP_SPEC.md` | Đặc tả giao thức (§3), lập luận an toàn phi hình thức (§4), các sai khác so với BDLOP (§6), các giới hạn (§7) |
-| `docs/paper/sections/security.tex` | Mô hình, các game, phát biểu định lý |
-| `docs/paper/sections/security_appendix.tex` | Các chứng minh đầy đủ; đối chiếu chéo đặc tả/mã; các khác biệt (discrepancies) D1–D11 |
-| `docs/paper/tables/params.tex` | Bảng tham số |
+| `docs/proofs/security.tex` | Mô hình, các game, phát biểu định lý |
+| `docs/proofs/security_appendix.tex` | Các chứng minh đầy đủ; đối chiếu chéo đặc tả/mã; các khác biệt (discrepancies) D1–D11 |
 | `research/bdlop_params/estimate.py`, `bdlop_open_128_v2.estimate.json` (v1: `bdlop_open_128.estimate.json`) | Ước lượng core-SVP (mô hình CRYSTALS security-estimates) |
 | `research/bdlop_params/lattice_estimator_crosscheck.py`, `.json`, `CROSSCHECK.md` | Đối chiếu chéo độc lập với lattice-estimator |
 | `research/bdlop_params/kat.py`, `kat_v2.json` (v1: `kat_v1.json`) | Bộ sinh KAT và các digest được pin (commitment, opening proof, equality proof, key) |

@@ -34,8 +34,8 @@ sh scripts/reproduce_all.sh         # full evaluation sweep (tens of hours)
 python -m src.lattice_zk.cli --help   # issuer-keygen, credential-new, registry-sign, session-issue, embed, verify, disclose, disclosure-verify
 python -m src.robust.cli --help       # semi-fragile, survive-transcode mode
 
-# Paper
-cd docs/paper && latexmk -pdf main.tex
+# Security model and proofs (the manuscript was removed)
+cd docs/proofs && latexmk -pdf proofs.tex
 ```
 
 Test conventions:

@@ -11,8 +11,7 @@ protocol (Baum et al., SCN 2018); **unaudited**, a research prototype.
 **Status (2026-10-26):** production parameter set `bdlop-open-128-v3`
 (binding 172/156, hiding 164/150 bit core-SVP). Unit suite **1217 passed /
 123 skipped**; full-system end-to-end check **8/8 modes** verify from the video
-and reject replay + tamper. The paper (`docs/paper/main.pdf`, 28 pp.) builds
-clean. Code: `src/lattice_zk/`, `src/transport/`, `src/registry/`.
+and reject replay + tamper. Code: `src/lattice_zk/`, `src/transport/`, `src/registry/`.
 
 **Runtime:** Python 3.12, `ffmpeg` 8.x, packages in `requirements.lock`.
 
@@ -39,7 +38,7 @@ In order, shortest path first:
    Main/High), [`docs/ROBUST_MODE.md`](docs/ROBUST_MODE.md) (semi-fragile
    survive-transcode mode), [`docs/PROOF_NHI_PHAN_VA_KHOANG.md`](docs/PROOF_NHI_PHAN_VA_KHOANG.md)
    (binary / payload-range proofs).
-4. [`docs/paper/main.pdf`](docs/paper/main.tex) — the write-up; the external
+4. [`docs/proofs/`](docs/proofs/proofs.tex) — security model and proofs; the external
    cryptographer review package is [`docs/review/`](docs/review/README.md).
 5. Decision records (optional):
    [`docs/LATTICE_ZK_BDLOP_PLAN.md`](docs/LATTICE_ZK_BDLOP_PLAN.md),
@@ -234,7 +233,7 @@ VideoLevel/
 |-- research/bdlop_params/  core-SVP parameter estimates, KAT v1/v2, cross-checks
 |-- scripts/             repro.py and its .sh/.ps1 wrappers; ops/ operational run scripts
 |-- legacy/              circuits/ (Groth16), native/ (x264 fork + C relay), lazer/ (container)
-|-- docs/                design docs, paper/, review/; legacy/ for old root docs
+|-- docs/                design docs, proofs/, review/; legacy/ for old root docs
 |-- data/                local raw/encoded/output trees (gitignored)
 |-- ARTIFACT.md
 `-- README.md
