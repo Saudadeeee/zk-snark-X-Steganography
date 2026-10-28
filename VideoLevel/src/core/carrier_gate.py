@@ -18,12 +18,12 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-import subprocess
 from bisect import bisect_right
 from typing import Any, Sequence
 
 from ..bitstream.bitstream_ops import BitstreamPatcher
 from ..exceptions import UnsupportedStreamError
+from .video_tools import RAW_H264_INPUT, run_video_tool
 
 
 def canonical_json_bytes(data: dict[str, Any]) -> bytes:
@@ -48,20 +48,19 @@ def strict_validate_h264_decode(video_path: str) -> None:
     if ffmpeg is None:
         raise RuntimeError("ffmpeg is required to validate reconstructed H.264 output")
 
-    result = subprocess.run(
+    result = run_video_tool(
         [
             ffmpeg,
             "-hide_banner",
+            "-nostdin",
             "-v", "error",
             "-xerror",
             "-err_detect", "explode",
+            *RAW_H264_INPUT,
             "-i", video_path,
             "-map", "0:v:0",
             "-f", "null", "-",
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
+        ]
     )
     if result.returncode != 0 or result.stderr.strip():
         raise UnsupportedStreamError(

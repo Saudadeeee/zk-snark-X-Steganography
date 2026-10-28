@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
 import math
 import os
 import re
@@ -27,6 +28,7 @@ from .blind_payload_chunks import (
     pack_payload_chunks,
     payload_chunk_count,
 )
+from ..core import video_tools
 from ..core.analysis_cache import (
     clear_video_analysis_cache,
     load_or_build_reconstruction_context,
@@ -97,17 +99,9 @@ def _positive_int(name: str, value: int) -> int:
     return value
 
 
-def _run(command: list[str], *, timeout_seconds: int = 1800) -> subprocess.CompletedProcess[str]:
-    try:
-        completed = subprocess.run(
-            command,
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=timeout_seconds,
-        )
-    except FileNotFoundError as error:
-        raise RuntimeError(f"required video tool not found: {command[0]}") from error
+def _run(command: list[str], *, timeout_seconds: int | None = None) -> subprocess.CompletedProcess[str]:
+    """Run a video tool under :mod:`src.core.video_tools` limits; fail on a non-zero exit."""
+    completed = video_tools.run_video_tool(command, timeout_seconds=timeout_seconds)
     if completed.returncode:
         detail = completed.stderr.strip() or completed.stdout.strip()
         raise RuntimeError(f"command failed ({completed.returncode}): {detail[-2000:]}")
@@ -148,21 +142,27 @@ def require_supported_video_tools(
 
 
 def _probe_frame_count(video_path: Path, ffprobe: str) -> int:
+    """Decoded frame count; the frame size and count must be within the limits."""
     result = _run(
         [
             ffprobe,
             "-v", "error",
+            *video_tools.RAW_H264_INPUT,
             "-select_streams", "v:0",
             "-count_frames",
-            "-show_entries", "stream=nb_read_frames",
-            "-of", "default=nokey=1:noprint_wrappers=1",
+            "-show_entries", "stream=width,height,nb_read_frames",
+            "-of", "json",
             str(video_path),
         ]
     )
     try:
-        return _positive_int("decoded frame count", int(result.stdout.strip()))
-    except ValueError as error:
+        stream = json.loads(result.stdout)["streams"][0]
+        width, height, frames = (int(stream[key]) for key in ("width", "height", "nb_read_frames"))
+        _positive_int("decoded frame count", frames)
+    except (ValueError, KeyError, IndexError, TypeError) as error:
         raise ValueError(f"could not determine decoded frame count for {video_path}") from error
+    video_tools.require_stream_shape(width, height, frames)
+    return frames
 
 
 def _split_video_into_segments(
@@ -185,6 +185,7 @@ def _split_video_into_segments(
     source = Path(video_path).resolve(strict=True)
     directory = Path(temp_dir).resolve(strict=True)
     frames_per_segment = _positive_int("frames_per_segment", frames_per_segment)
+    video_tools.require_input_size(source)
     _emit_progress(progress_callback, "extract", "source_probe_started")
     total_frames = _probe_frame_count(source, ffprobe)
     _emit_progress(
@@ -210,7 +211,7 @@ def _split_video_into_segments(
     command = [
         ffmpeg,
         "-hide_banner", "-loglevel", "error", "-nostdin", "-y",
-        "-i", str(source), "-map", "0:v:0", "-c:v", "copy",
+        *video_tools.RAW_H264_INPUT, "-i", str(source), "-map", "0:v:0", "-c:v", "copy",
     ]
     command.extend(["-f", "segment", "-segment_frames", ",".join(map(str, cuts))])
     command.extend(["-reset_timestamps", "0", pattern])

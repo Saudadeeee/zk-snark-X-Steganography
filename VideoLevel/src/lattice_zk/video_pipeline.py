@@ -352,10 +352,16 @@ def public_sync_key(params: BdlopParams, profile: CarrierProfile) -> bytes:
 
 
 def _require_video_tools() -> None:
-    """The default transports run ffmpeg/ffprobe; refuse untested versions."""
+    """The default transports run ffmpeg/ffprobe; refuse untested versions.
+
+    Also parses the resource-limit settings (:mod:`src.core.video_tools`), so a
+    malformed one raises ``ValueError`` before any video is read.
+    """
+    from ..core import video_tools
     from ..transport import blind_sync_streaming
 
     blind_sync_streaming.require_supported_video_tools()
+    video_tools.current_limits()
 
 
 def _default_transport(profile: CarrierProfile | None = None) -> Transport:
@@ -541,8 +547,10 @@ def verify_video_proof(
     profile and vice versa, and for a parameter set below production strength
     (challenge space < 2^256) unless ``allow_toy_parameters=True``.  With the
     default transport it also raises ``ValueError`` when ffmpeg or ffprobe is
-    missing or reports no release version of at least ``MIN_FFMPEG_MAJOR``.
-    Video content only ever yields ``valid=False``.
+    missing or reports no release version of at least ``MIN_FFMPEG_MAJOR``,
+    or when a ``ZKSTEGO_VIDEO_*`` limit setting is malformed.  Video content
+    only ever yields ``valid=False``, including a video above the size, frame,
+    resolution, time or memory limits of :mod:`src.core.video_tools`.
     """
     _require_verifier_configuration(
         params, pins, profile, session_store, expected_session, credential, holder_id,
