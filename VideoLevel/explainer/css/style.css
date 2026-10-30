@@ -319,3 +319,17 @@ svg .muted-text { fill: var(--ink-3); }
 .bar-label { position: relative; padding: 0 8px; font-size: 0.82rem; line-height: 22px; font-family: var(--mono); color: var(--ink); white-space: nowrap; }
 .badge.live { background: var(--accent-soft); color: var(--accent); }
 canvas.plot { max-width: 100%; display: block; border-radius: 6px; background: var(--panel-2); }
+.badge.prior { background: var(--accent-soft); color: var(--ink-2); border: 1px solid var(--line); }
+.badge.cited { background: var(--panel-2); color: var(--ink-2); border: 1px dashed var(--line); }
+.scorecard .value { font-size: 1.35rem; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 0.85rem; color: var(--ink-2); margin: 6px 0 10px; }
+.cmp-group { margin: 14px 0 4px; font-weight: 650; }
+.cmp-row { display: grid; grid-template-columns: minmax(150px, 34%) 1fr; gap: 4px 12px; align-items: center; }
+.cmp-row .name { font-size: 0.86rem; }
+.cmp-row.ours .name { font-weight: 700; }
+@media (max-width: 640px) { .cmp-row { grid-template-columns: 1fr; } }
+.ok-cell { color: var(--good); font-weight: 650; }
+.bad-cell { color: var(--bad); font-weight: 650; }
+.bar-fill.muted { background: var(--ink-3); }
+pre.cmd { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; margin: 6px 0 12px; }
+.big-number { font-family: var(--mono); font-size: 1.25rem; font-weight: 650; }

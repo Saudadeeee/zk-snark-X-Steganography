@@ -8,6 +8,7 @@ export const PARTS = [
   { title: "III. The lattice proof", chapters: [8, 9, 10, 11] },
   { title: "IV. Binding to the video", chapters: [12, 13, 14, 15] },
   { title: "V. Results and limits", chapters: [16, 17, 18, 19, 20] },
+  { title: "VI. Benchmark and testing", chapters: [21, 22] },
 ];
 
 export const CHAPTERS = [
@@ -32,4 +33,6 @@ export const CHAPTERS = [
   { n: 18, slug: "groth16", title: "Groth16 vs lattice", file: "ch18_groth16.js" },
   { n: 19, slug: "reading", title: "Further reading", file: "ch19_reading.js" },
   { n: 20, slug: "glossary", title: "Glossary", file: "ch20_glossary.js" },
+  { n: 21, slug: "benchmark", title: "Benchmark in plain numbers", file: "ch21_benchmark.js" },
+  { n: 22, slug: "testing", title: "How it is tested", file: "ch22_testing.js" },
 ];

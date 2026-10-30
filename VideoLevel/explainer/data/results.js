@@ -1731,5 +1731,3300 @@ export default {
     "dual_classical_bits": 169
    }
   }
+ },
+ "v3": {
+  "tables": {
+   "End-to-end runs": {
+    "header": [
+     "Case",
+     "Mode",
+     "Envelope (B)",
+     "Carriers",
+     "Verified",
+     "Replay rej.",
+     "Tamper rej.",
+     "PSNR mod. (dB)",
+     "Worst (dB)",
+     "Frames mod.",
+     "SSIM",
+     "Embed (s)",
+     "Verify (s)"
+    ],
+    "rows": [
+     [
+      "city4cif_q18_reg",
+      "registered",
+      "8741",
+      "70224",
+      "yes",
+      "--",
+      "--",
+      "46.55",
+      "40.93",
+      "100/600",
+      "0.99997",
+      "231",
+      "212"
+     ],
+     [
+      "city4cif_q22_reg",
+      "registered",
+      "8741",
+      "70520",
+      "yes",
+      "yes",
+      "yes",
+      "45.98",
+      "39.39",
+      "200/600",
+      "0.99994",
+      "577",
+      "274"
+     ],
+     [
+      "city_cif_q22_reg_t1",
+      "registered",
+      "8741",
+      "70224",
+      "yes",
+      "--",
+      "--",
+      "43.46",
+      "39.80",
+      "100/300",
+      "0.99928",
+      "146",
+      "129"
+     ],
+     [
+      "coastguard3000f_q22_inband_link",
+      "in-band",
+      "16421",
+      "135512",
+      "yes",
+      "yes",
+      "yes",
+      "44.96",
+      "32.23",
+      "1399/3000",
+      "0.99990",
+      "1157",
+      "552"
+     ],
+     [
+      "coastguard3000f_q22_reg",
+      "registered",
+      "8741",
+      "72000",
+      "yes",
+      "--",
+      "--",
+      "44.45",
+      "35.33",
+      "700/3000",
+      "0.99995",
+      "587",
+      "278"
+     ],
+     [
+      "coastguard_cif_q22_reg",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "41.11",
+      "34.48",
+      "300/300",
+      "0.99952",
+      "257",
+      "120"
+     ],
+     [
+      "coastguard_cif_q22_reg_t1",
+      "registered",
+      "8741",
+      "70224",
+      "yes",
+      "--",
+      "--",
+      "40.16",
+      "34.51",
+      "100/300",
+      "0.99860",
+      "152",
+      "136"
+     ],
+     [
+      "coastguard_cif_q22_reg_t1_spread",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "44.65",
+      "37.12",
+      "300/300",
+      "0.99764",
+      "528",
+      "388"
+     ],
+     [
+      "container_cif_q18_inband",
+      "in-band",
+      "16421",
+      "132256",
+      "yes",
+      "--",
+      "--",
+      "45.09",
+      "36.53",
+      "300/300",
+      "0.99978",
+      "280",
+      "120"
+     ],
+     [
+      "container_cif_q18_reg",
+      "registered",
+      "8741",
+      "70520",
+      "yes",
+      "--",
+      "--",
+      "46.16",
+      "37.22",
+      "200/300",
+      "0.99987",
+      "176",
+      "82"
+     ],
+     [
+      "container_cif_q22_inband",
+      "in-band",
+      "16421",
+      "132256",
+      "yes",
+      "yes",
+      "yes",
+      "39.10",
+      "29.27",
+      "300/300",
+      "0.99939",
+      "212",
+      "93"
+     ],
+     [
+      "container_cif_q22_reg",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "yes",
+      "yes",
+      "43.99",
+      "35.53",
+      "300/300",
+      "0.99975",
+      "228",
+      "98"
+     ],
+     [
+      "container_cif_q22_reg_t1",
+      "registered",
+      "8741",
+      "70224",
+      "yes",
+      "--",
+      "--",
+      "41.67",
+      "38.39",
+      "100/300",
+      "0.99835",
+      "121",
+      "103"
+     ],
+     [
+      "container_cif_q22_reg_t1_spread",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "46.53",
+      "40.73",
+      "300/300",
+      "0.99819",
+      "420",
+      "305"
+     ],
+     [
+      "container_cif_q22_reg_t1v2_spread",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "46.48",
+      "41.51",
+      "300/300",
+      "0.99821",
+      "426",
+      "306"
+     ],
+     [
+      "crew4cif_q18_reg",
+      "registered",
+      "8741",
+      "71112",
+      "yes",
+      "--",
+      "--",
+      "47.48",
+      "33.97",
+      "400/600",
+      "0.99988",
+      "865",
+      "420"
+     ],
+     [
+      "deadline_cif_q22_reg",
+      "registered",
+      "8741",
+      "72000",
+      "yes",
+      "--",
+      "--",
+      "44.34",
+      "33.07",
+      "700/1000",
+      "0.99981",
+      "469",
+      "227"
+     ],
+     [
+      "hall_cif_q22_reg",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "40.87",
+      "33.90",
+      "300/300",
+      "0.99901",
+      "156",
+      "70"
+     ],
+     [
+      "hall_cif_q22_reg_t1_spread",
+      "registered",
+      "8741",
+      "70816",
+      "yes",
+      "--",
+      "--",
+      "46.73",
+      "41.31",
+      "300/300",
+      "0.99721",
+      "357",
+      "252"
+     ],
+     [
+      "hall_monitor_cif_q22_reg_t1",
+      "registered",
+      "8741",
+      "70224",
+      "yes",
+      "--",
+      "--",
+      "41.81",
+      "36.40",
+      "100/300",
+      "0.99757",
+      "101",
+      "84"
+     ],
+     [
+      "harbour4cif_q22_inband",
+      "in-band",
+      "16421",
+      "132256",
+      "yes",
+      "--",
+      "--",
+      "40.42",
+      "32.51",
+      "300/600",
+      "0.99985",
+      "860",
+      "412"
+     ],
+     [
+      "harbour4cif_q22_reg",
+      "registered",
+      "8741",
+      "70520",
+      "yes",
+      "--",
+      "--",
+      "41.84",
+      "31.46",
+      "200/600",
+      "0.99992",
+      "563",
+      "269"
+     ],
+     [
+      "soccer4cif_q22_reg_s2",
+      "registered",
+      "8741",
+      "70520",
+      "yes",
+      "--",
+      "--",
+      "43.93",
+      "36.54",
+      "200/600",
+      "0.99990",
+      "493",
+      "237"
+     ]
+    ]
+   },
+   "Carrier capacity": {
+    "header": [
+     "Video",
+     "Frames",
+     "Min bits/100 fr.",
+     "Mean bits/100 fr.",
+     "Total bits",
+     "Registered fits",
+     "In-band fits"
+    ],
+    "rows": [
+     [
+      "city_4cif_q18_g1.h264",
+      "600",
+      "208761",
+      "248063",
+      "744190",
+      "yes",
+      "yes"
+     ],
+     [
+      "city_4cif_q22_g1.h264",
+      "600",
+      "68084",
+      "82265",
+      "246794",
+      "yes",
+      "yes"
+     ],
+     [
+      "city_cif_q22_g1.h264",
+      "300",
+      "537034",
+      "537034",
+      "537034",
+      "yes",
+      "yes"
+     ],
+     [
+      "city_cif_q22_g1.h264",
+      "300",
+      "21697",
+      "23836",
+      "71508",
+      "no",
+      "no"
+     ],
+     [
+      "coastguard_cif_q22_g1.h264",
+      "300",
+      "549737",
+      "549737",
+      "549737",
+      "yes",
+      "yes"
+     ],
+     [
+      "container_cif_q22_g1.h264",
+      "300",
+      "467583",
+      "467583",
+      "467583",
+      "yes",
+      "yes"
+     ],
+     [
+      "crew_4cif_q18_g1.h264",
+      "600",
+      "19605",
+      "34710",
+      "208259",
+      "yes",
+      "yes"
+     ],
+     [
+      "hall_monitor_cif_q22_g1.h264",
+      "300",
+      "468519",
+      "468519",
+      "468519",
+      "yes",
+      "yes"
+     ],
+     [
+      "harbour_4cif_q22_g1.h264",
+      "600",
+      "48816",
+      "49976",
+      "199905",
+      "yes",
+      "yes"
+     ],
+     [
+      "harbour_4cif_q22_g1.h264",
+      "600",
+      "48816",
+      "49357",
+      "148072",
+      "yes",
+      "yes"
+     ],
+     [
+      "soccer_4cif_q22_g1.h264",
+      "600",
+      "38552",
+      "43264",
+      "86529",
+      "yes",
+      "no"
+     ]
+    ]
+   },
+   "Targeted classical steganalysis": {
+    "header": [
+     "Case",
+     "PoV P(embed) cover",
+     "PoV P(embed) stego",
+     "Magnitude hist. p",
+     "T1 sign p",
+     "SPA cover",
+     "SPA stego"
+    ],
+    "rows": [
+     [
+      "city4cif_q18_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.41693",
+      "0.41697"
+     ],
+     [
+      "city4cif_q22_reg",
+      "0.000",
+      "0.000",
+      "0.998",
+      "1.000",
+      "0.39448",
+      "0.39460"
+     ],
+     [
+      "city_cif_q22_reg_t1",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.123",
+      "0.40765",
+      "0.40870"
+     ],
+     [
+      "coastguard3000f_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.40661",
+      "0.40673"
+     ],
+     [
+      "coastguard_cif_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.40661",
+      "0.40678"
+     ],
+     [
+      "coastguard_cif_q22_reg_t1",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.204",
+      "0.40661",
+      "0.40711"
+     ],
+     [
+      "coastguard_cif_q22_reg_t1_spread",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.571",
+      "0.40661",
+      "0.40686"
+     ],
+     [
+      "container_cif_q18_inband",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.33144",
+      "0.33172"
+     ],
+     [
+      "container_cif_q18_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.33144",
+      "0.33160"
+     ],
+     [
+      "container_cif_q22_inband",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.27711",
+      "0.27746"
+     ],
+     [
+      "container_cif_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.27711",
+      "0.27728"
+     ],
+     [
+      "container_cif_q22_reg_t1",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.015",
+      "0.27711",
+      "0.27799"
+     ],
+     [
+      "container_cif_q22_reg_t1_spread",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.159",
+      "0.27711",
+      "0.27755"
+     ],
+     [
+      "container_cif_q22_reg_t1v2_spread",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.143",
+      "0.27711",
+      "0.27753"
+     ],
+     [
+      "crew4cif_q18_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.31194",
+      "0.31196"
+     ],
+     [
+      "deadline_cif_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.28793",
+      "0.28823"
+     ],
+     [
+      "hall_cif_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.25033",
+      "0.25122"
+     ],
+     [
+      "hall_cif_q22_reg_t1_spread",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.260",
+      "0.25033",
+      "0.25211"
+     ],
+     [
+      "hall_monitor_cif_q22_reg_t1",
+      "0.000",
+      "0.000",
+      "1.000",
+      "0.020",
+      "0.25033",
+      "0.25442"
+     ],
+     [
+      "harbour4cif_q22_inband",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.42423",
+      "0.42435"
+     ],
+     [
+      "harbour4cif_q22_reg",
+      "0.000",
+      "0.000",
+      "1.000",
+      "1.000",
+      "0.42423",
+      "0.42426"
+     ],
+     [
+      "soccer4cif_q22_reg_s2",
+      "0.000",
+      "0.000",
+      "0.998",
+      "1.000",
+      "0.30408",
+      "0.30415"
+     ]
+    ]
+   },
+   "Learned steganalysis (1200 frame pairs, clips: coastguard, container, deadline, hall_monitor)": {
+    "header": [
+     "Protocol",
+     "Features / detector",
+     "P_E",
+     "AUC"
+    ],
+    "rows": [
+     [
+      "paired_half_split",
+      "coefficient/logistic",
+      "0.423",
+      "0.603"
+     ],
+     [
+      "paired_half_split",
+      "coefficient/fld_ensemble",
+      "0.412",
+      "0.623"
+     ],
+     [
+      "paired_half_split",
+      "pixel/logistic",
+      "0.403",
+      "0.629"
+     ],
+     [
+      "paired_half_split",
+      "pixel/fld_ensemble",
+      "0.397",
+      "0.646"
+     ],
+     [
+      "paired_half_split",
+      "combined/logistic",
+      "0.388",
+      "0.637"
+     ],
+     [
+      "paired_half_split",
+      "combined/fld_ensemble",
+      "0.362",
+      "0.683"
+     ],
+     [
+      "leave_one_clip_out",
+      "coefficient/logistic",
+      "0.448",
+      "0.559"
+     ],
+     [
+      "leave_one_clip_out",
+      "coefficient/fld_ensemble",
+      "0.426",
+      "0.590"
+     ],
+     [
+      "leave_one_clip_out",
+      "pixel/logistic",
+      "0.453",
+      "0.544"
+     ],
+     [
+      "leave_one_clip_out",
+      "pixel/fld_ensemble",
+      "0.438",
+      "0.555"
+     ],
+     [
+      "leave_one_clip_out",
+      "combined/logistic",
+      "0.447",
+      "0.555"
+     ],
+     [
+      "leave_one_clip_out",
+      "combined/fld_ensemble",
+      "0.424",
+      "0.587"
+     ]
+    ]
+   },
+   "Baselines": {
+    "header": [
+     "Scheme",
+     "PQ",
+     "ZK",
+     "In-video bytes",
+     "Prove (ms)",
+     "Verify (ms)",
+     "Setup"
+    ],
+    "rows": [
+     [
+      "BDLOP (this work, registered)",
+      "yes",
+      "yes",
+      "8741",
+      "98",
+      "18.4",
+      "transparent"
+     ],
+     [
+      "BDLOP (this work, in-band)",
+      "yes",
+      "yes",
+      "16421",
+      "98",
+      "18.4",
+      "transparent"
+     ],
+     [
+      "Groth16 (BN128)",
+      "no",
+      "yes",
+      "--",
+      "--",
+      "--",
+      "trusted, per circuit"
+     ],
+     [
+      "ML-DSA-44 (signature)",
+      "yes",
+      "no",
+      "2420",
+      "5.8",
+      "0.10",
+      "none"
+     ],
+     [
+      "ISW21 (recorded)",
+      "broken KS assumption",
+      "stat. 2^-40",
+      "23907",
+      "328",
+      "0.6",
+      "trusted, designated verifier"
+     ]
+    ]
+   }
+  },
+  "cases": {
+   "city4cif_q18_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "city4cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": true,
+    "tamper_rejected": true,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "city_cif_q22_reg": {
+    "skipped": true,
+    "reason": "envelope does not fit the scanned capacity"
+   },
+   "city_cif_q22_reg_t1": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "coastguard3000f_q22_inband_link": {
+    "verified": true,
+    "replay_rejected": true,
+    "tamper_rejected": true,
+    "carrier": "magnitude",
+    "mode": "in-band-commitment"
+   },
+   "coastguard3000f_q22_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "coastguard_cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "coastguard_cif_q22_reg_t1": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "coastguard_cif_q22_reg_t1_spread": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "container_cif_q18_inband": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "in-band-commitment"
+   },
+   "container_cif_q18_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "container_cif_q22_inband": {
+    "verified": true,
+    "replay_rejected": true,
+    "tamper_rejected": true,
+    "carrier": "magnitude",
+    "mode": "in-band-commitment"
+   },
+   "container_cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": true,
+    "tamper_rejected": true,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "container_cif_q22_reg_t1": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "container_cif_q22_reg_t1_spread": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "container_cif_q22_reg_t1v2_spread": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "crew4cif_q18_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "deadline_cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "hall_cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "hall_cif_q22_reg_t1_spread": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "hall_monitor_cif_q22_reg_t1": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "t1",
+    "mode": "registered-commitment"
+   },
+   "harbour4cif_q22_inband": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "in-band-commitment"
+   },
+   "harbour4cif_q22_reg": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   },
+   "soccer4cif_q22_reg_s2": {
+    "verified": true,
+    "replay_rejected": null,
+    "tamper_rejected": null,
+    "carrier": "magnitude",
+    "mode": "registered-commitment"
+   }
+  },
+  "capacity_scans": [
+   {
+    "scan": "city4cif_q18_reg",
+    "video": "city_4cif_q18_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   },
+   {
+    "scan": "city4cif_q22_reg",
+    "video": "city_4cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   },
+   {
+    "scan": "city_cif_q22_reg_t1",
+    "video": "city_cif_q22_g1.h264",
+    "carrier": "t1",
+    "frames": 300
+   },
+   {
+    "scan": "city_q22",
+    "video": "city_cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 300
+   },
+   {
+    "scan": "coastguard_cif_q22_reg_t1",
+    "video": "coastguard_cif_q22_g1.h264",
+    "carrier": "t1",
+    "frames": 300
+   },
+   {
+    "scan": "container_cif_q22_reg_t1",
+    "video": "container_cif_q22_g1.h264",
+    "carrier": "t1",
+    "frames": 300
+   },
+   {
+    "scan": "crew4cif_q18_reg",
+    "video": "crew_4cif_q18_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   },
+   {
+    "scan": "hall_monitor_cif_q22_reg_t1",
+    "video": "hall_monitor_cif_q22_g1.h264",
+    "carrier": "t1",
+    "frames": 300
+   },
+   {
+    "scan": "harbour4cif_q22_inband",
+    "video": "harbour_4cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   },
+   {
+    "scan": "harbour4cif_q22_reg",
+    "video": "harbour_4cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   },
+   {
+    "scan": "soccer4cif_q22_reg_s2",
+    "video": "soccer_4cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 600
+   }
+  ],
+  "lay_metrics": {
+   "driver": "benchmark.latticezk_lay_metrics",
+   "vmaf_model": "libvmaf default (vmaf_v0.6.1)",
+   "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+   "elapsed_s": 62.1,
+   "cases": [
+    {
+     "case": "city4cif_q18_reg",
+     "cover": "city_4cif_q18_g1.h264",
+     "source": "city_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70224,
+     "cover_bytes": 88561168,
+     "stego_bytes": 88561168,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 70848.93,
+     "stego_bitrate_kbps": 70848.93,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 56.089013,
+     "ssim_all": 0.999971,
+     "luma_psnr_modified_frames_db": 46.547,
+     "luma_psnr_worst_frame_db": 40.929,
+     "frames_modified": 100,
+     "embed_s": 231.189,
+     "verify_s": 212.107,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9938,
+      "vmaf_min": 96.3039,
+      "vmaf_harmonic_mean": 99.9936,
+      "seconds": 2.3
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.9893,
+      "vmaf_min": 96.6655,
+      "vmaf_harmonic_mean": 99.9891,
+      "seconds": 2.5
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.9874,
+      "vmaf_min": 95.5273,
+      "vmaf_harmonic_mean": 99.987,
+      "seconds": 2.2
+     }
+    },
+    {
+     "case": "city4cif_q22_reg",
+     "cover": "city_4cif_q22_g1.h264",
+     "source": "city_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70520,
+     "cover_bytes": 65494868,
+     "stego_bytes": 65494868,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 52395.89,
+     "stego_bitrate_kbps": 52395.89,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 52.50971,
+     "ssim_all": 0.99994,
+     "luma_psnr_modified_frames_db": 45.978,
+     "luma_psnr_worst_frame_db": 39.386,
+     "frames_modified": 200,
+     "embed_s": 577.298,
+     "verify_s": 274.006,
+     "replay_rejected": true,
+     "tamper_rejected": true,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9906,
+      "vmaf_min": 95.7387,
+      "vmaf_harmonic_mean": 99.9903,
+      "seconds": 2.6
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.9509,
+      "vmaf_min": 95.7863,
+      "vmaf_harmonic_mean": 99.9502,
+      "seconds": 2.3
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.932,
+      "vmaf_min": 94.083,
+      "vmaf_harmonic_mean": 99.9308,
+      "seconds": 2.2
+     }
+    },
+    {
+     "case": "city_cif_q22_reg_t1",
+     "cover": "city_cif_q22_g1.h264",
+     "source": "city_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30/1",
+     "frames": 300,
+     "duration_s": 10.0,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70224,
+     "cover_bytes": 9418052,
+     "stego_bytes": 9418052,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 7534.44,
+     "stego_bitrate_kbps": 7534.44,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 49.988907,
+     "ssim_all": 0.999281,
+     "luma_psnr_modified_frames_db": 43.456,
+     "luma_psnr_worst_frame_db": 39.799,
+     "frames_modified": 100,
+     "embed_s": 146.243,
+     "verify_s": 128.678,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 99.9145,
+      "vmaf_min": 95.0521,
+      "vmaf_harmonic_mean": 99.9126,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.9117,
+      "vmaf_min": 95.6105,
+      "vmaf_harmonic_mean": 99.9103,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.5321,
+      "vmaf_min": 93.4537,
+      "vmaf_harmonic_mean": 99.5225,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "coastguard3000f_q22_inband_link",
+     "cover": "coastguard_cif_q22_g1_3000f.h264",
+     "source": "coastguard_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 3000,
+     "duration_s": 100.1,
+     "carrier": "magnitude",
+     "mode": "in-band-commitment",
+     "envelope_bytes": 16421,
+     "carriers_used": 135512,
+     "cover_bytes": 98479704,
+     "stego_bytes": 98479703,
+     "size_delta_bytes": -1,
+     "size_delta_percent": -0.0,
+     "cover_bitrate_kbps": 7870.51,
+     "stego_bitrate_kbps": 7870.51,
+     "envelope_bits_per_second": 1312.4,
+     "psnr_average_db": 50.032319,
+     "ssim_all": 0.999902,
+     "luma_psnr_modified_frames_db": 44.958,
+     "luma_psnr_worst_frame_db": 32.234,
+     "frames_modified": 1399,
+     "embed_s": 1156.796,
+     "verify_s": 551.644,
+     "replay_rejected": true,
+     "tamper_rejected": true,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 3000,
+      "vmaf_mean": 99.9914,
+      "vmaf_min": 95.7323,
+      "vmaf_harmonic_mean": 99.9913,
+      "seconds": 3.4
+     }
+    },
+    {
+     "case": "coastguard3000f_q22_reg",
+     "cover": "coastguard_cif_q22_g1_3000f.h264",
+     "source": "coastguard_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 3000,
+     "duration_s": 100.1,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 72000,
+     "cover_bytes": 98479704,
+     "stego_bytes": 98479702,
+     "size_delta_bytes": -2,
+     "size_delta_percent": -0.0,
+     "cover_bitrate_kbps": 7870.51,
+     "stego_bitrate_kbps": 7870.51,
+     "envelope_bits_per_second": 698.6,
+     "psnr_average_db": 52.527078,
+     "ssim_all": 0.999948,
+     "luma_psnr_modified_frames_db": 44.446,
+     "luma_psnr_worst_frame_db": 35.332,
+     "frames_modified": 700,
+     "embed_s": 587.301,
+     "verify_s": 277.838,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 3000,
+      "vmaf_mean": 99.9924,
+      "vmaf_min": 94.4798,
+      "vmaf_harmonic_mean": 99.9923,
+      "seconds": 3.4
+     }
+    },
+    {
+     "case": "coastguard_cif_q22_reg",
+     "cover": "coastguard_cif_q22_g1.h264",
+     "source": "coastguard_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 9848478,
+     "stego_bytes": 9848477,
+     "size_delta_bytes": -1,
+     "size_delta_percent": -0.0,
+     "cover_bitrate_kbps": 7870.91,
+     "stego_bitrate_kbps": 7870.91,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 42.869621,
+     "ssim_all": 0.999522,
+     "luma_psnr_modified_frames_db": 41.109,
+     "luma_psnr_worst_frame_db": 34.485,
+     "frames_modified": 300,
+     "embed_s": 256.654,
+     "verify_s": 119.667,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 99.6473,
+      "vmaf_min": 93.0625,
+      "vmaf_harmonic_mean": 99.641,
+      "seconds": 0.5
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.9784,
+      "vmaf_min": 95.7055,
+      "vmaf_harmonic_mean": 99.9777,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.0716,
+      "vmaf_min": 91.5935,
+      "vmaf_harmonic_mean": 99.0559,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "coastguard_cif_q22_reg_t1",
+     "cover": "coastguard_cif_q22_g1.h264",
+     "source": "coastguard_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70224,
+     "cover_bytes": 9848478,
+     "stego_bytes": 9848478,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 7870.91,
+     "stego_bitrate_kbps": 7870.91,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 46.69365,
+     "ssim_all": 0.998603,
+     "luma_psnr_modified_frames_db": 40.161,
+     "luma_psnr_worst_frame_db": 34.506,
+     "frames_modified": 100,
+     "embed_s": 152.081,
+     "verify_s": 136.345,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 99.886,
+      "vmaf_min": 94.574,
+      "vmaf_harmonic_mean": 99.8841,
+      "seconds": 0.5
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.9784,
+      "vmaf_min": 95.7055,
+      "vmaf_harmonic_mean": 99.9777,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.6188,
+      "vmaf_min": 93.0672,
+      "vmaf_harmonic_mean": 99.611,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "coastguard_cif_q22_reg_t1_spread",
+     "cover": "coastguard_cif_q22_g1.h264",
+     "source": "coastguard_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 9848478,
+     "stego_bytes": 9848478,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 7870.91,
+     "stego_bitrate_kbps": 7870.91,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 46.411097,
+     "ssim_all": 0.997643,
+     "luma_psnr_modified_frames_db": 44.65,
+     "luma_psnr_worst_frame_db": 37.12,
+     "frames_modified": 300,
+     "embed_s": 527.813,
+     "verify_s": 387.578,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 99.9687,
+      "vmaf_min": 96.1224,
+      "vmaf_harmonic_mean": 99.968,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.9784,
+      "vmaf_min": 95.7055,
+      "vmaf_harmonic_mean": 99.9777,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 99.8379,
+      "vmaf_min": 94.4686,
+      "vmaf_harmonic_mean": 99.8347,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q18_inband",
+     "cover": "container_cif_q18_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "in-band-commitment",
+     "envelope_bytes": 16421,
+     "carriers_used": 132256,
+     "cover_bytes": 10589611,
+     "stego_bytes": 10589611,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 8463.23,
+     "stego_bitrate_kbps": 8463.23,
+     "envelope_bits_per_second": 13123.7,
+     "psnr_average_db": 46.846164,
+     "ssim_all": 0.999777,
+     "luma_psnr_modified_frames_db": 45.085,
+     "luma_psnr_worst_frame_db": 36.529,
+     "frames_modified": 300,
+     "embed_s": 279.67,
+     "verify_s": 120.388,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 96.9092,
+      "vmaf_min": 93.3118,
+      "vmaf_harmonic_mean": 96.8941,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.7032,
+      "vmaf_min": 96.8777,
+      "vmaf_harmonic_mean": 97.703,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 96.2074,
+      "vmaf_min": 92.5002,
+      "vmaf_harmonic_mean": 96.1923,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q18_reg",
+     "cover": "container_cif_q18_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70520,
+     "cover_bytes": 10589611,
+     "stego_bytes": 10589611,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 8463.23,
+     "stego_bitrate_kbps": 8463.23,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 49.686555,
+     "ssim_all": 0.999868,
+     "luma_psnr_modified_frames_db": 46.164,
+     "luma_psnr_worst_frame_db": 37.218,
+     "frames_modified": 200,
+     "embed_s": 175.871,
+     "verify_s": 81.832,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 97.5551,
+      "vmaf_min": 92.3031,
+      "vmaf_harmonic_mean": 97.5369,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.7032,
+      "vmaf_min": 96.8777,
+      "vmaf_harmonic_mean": 97.703,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 96.8491,
+      "vmaf_min": 91.6377,
+      "vmaf_harmonic_mean": 96.8308,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q22_inband",
+     "cover": "container_cif_q22_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "in-band-commitment",
+     "envelope_bytes": 16421,
+     "carriers_used": 132256,
+     "cover_bytes": 7822863,
+     "stego_bytes": 7822863,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6252.04,
+     "stego_bitrate_kbps": 6252.04,
+     "envelope_bits_per_second": 13123.7,
+     "psnr_average_db": 40.866034,
+     "ssim_all": 0.999391,
+     "luma_psnr_modified_frames_db": 39.105,
+     "luma_psnr_worst_frame_db": 29.275,
+     "frames_modified": 300,
+     "embed_s": 212.012,
+     "verify_s": 92.62,
+     "replay_rejected": true,
+     "tamper_rejected": true,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 95.2008,
+      "vmaf_min": 90.6355,
+      "vmaf_harmonic_mean": 95.1859,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.1746,
+      "vmaf_min": 96.3713,
+      "vmaf_harmonic_mean": 97.1744,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 93.9075,
+      "vmaf_min": 89.2863,
+      "vmaf_harmonic_mean": 93.8929,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q22_reg",
+     "cover": "container_cif_q22_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 7822863,
+     "stego_bytes": 7822863,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6252.04,
+     "stego_bitrate_kbps": 6252.04,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 45.75321,
+     "ssim_all": 0.999754,
+     "luma_psnr_modified_frames_db": 43.993,
+     "luma_psnr_worst_frame_db": 35.532,
+     "frames_modified": 300,
+     "embed_s": 228.099,
+     "verify_s": 98.033,
+     "replay_rejected": true,
+     "tamper_rejected": true,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 97.0405,
+      "vmaf_min": 93.622,
+      "vmaf_harmonic_mean": 97.0269,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.1746,
+      "vmaf_min": 96.3713,
+      "vmaf_harmonic_mean": 97.1744,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 95.7048,
+      "vmaf_min": 92.4846,
+      "vmaf_harmonic_mean": 95.6915,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q22_reg_t1",
+     "cover": "container_cif_q22_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70224,
+     "cover_bytes": 7822863,
+     "stego_bytes": 7822863,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6252.04,
+     "stego_bitrate_kbps": 6252.04,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 48.199291,
+     "ssim_all": 0.998345,
+     "luma_psnr_modified_frames_db": 41.668,
+     "luma_psnr_worst_frame_db": 38.386,
+     "frames_modified": 100,
+     "embed_s": 121.034,
+     "verify_s": 103.057,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 97.1361,
+      "vmaf_min": 91.4334,
+      "vmaf_harmonic_mean": 97.0915,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.1746,
+      "vmaf_min": 96.3713,
+      "vmaf_harmonic_mean": 97.1744,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 95.8182,
+      "vmaf_min": 90.5762,
+      "vmaf_harmonic_mean": 95.7757,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q22_reg_t1_spread",
+     "cover": "container_cif_q22_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 7822863,
+     "stego_bytes": 7822863,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6252.04,
+     "stego_bitrate_kbps": 6252.04,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 48.29308,
+     "ssim_all": 0.998187,
+     "luma_psnr_modified_frames_db": 46.532,
+     "luma_psnr_worst_frame_db": 40.727,
+     "frames_modified": 300,
+     "embed_s": 420.124,
+     "verify_s": 304.88,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 96.7752,
+      "vmaf_min": 94.0264,
+      "vmaf_harmonic_mean": 96.7666,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.1746,
+      "vmaf_min": 96.3713,
+      "vmaf_harmonic_mean": 97.1744,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 95.476,
+      "vmaf_min": 92.8758,
+      "vmaf_harmonic_mean": 95.4675,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "container_cif_q22_reg_t1v2_spread",
+     "cover": "container_cif_q22_g1.h264",
+     "source": "container_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 7822863,
+     "stego_bytes": 7822863,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6252.04,
+     "stego_bitrate_kbps": 6252.04,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 48.23792,
+     "ssim_all": 0.998211,
+     "luma_psnr_modified_frames_db": 46.477,
+     "luma_psnr_worst_frame_db": 41.513,
+     "frames_modified": 300,
+     "embed_s": 426.456,
+     "verify_s": 305.577,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 96.7875,
+      "vmaf_min": 94.304,
+      "vmaf_harmonic_mean": 96.7781,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.1746,
+      "vmaf_min": 96.3713,
+      "vmaf_harmonic_mean": 97.1744,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 95.4923,
+      "vmaf_min": 93.1676,
+      "vmaf_harmonic_mean": 95.4831,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "crew4cif_q18_reg",
+     "cover": "crew_4cif_q18_g1.h264",
+     "source": "crew_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 71112,
+     "cover_bytes": 66861744,
+     "stego_bytes": 66861744,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 53489.4,
+     "stego_bitrate_kbps": 53489.4,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 51.003883,
+     "ssim_all": 0.99988,
+     "luma_psnr_modified_frames_db": 47.483,
+     "luma_psnr_worst_frame_db": 33.971,
+     "frames_modified": 400,
+     "embed_s": 865.137,
+     "verify_s": 419.647,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9642,
+      "vmaf_min": 97.7292,
+      "vmaf_harmonic_mean": 99.9639,
+      "seconds": 2.5
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.9108,
+      "vmaf_min": 96.4481,
+      "vmaf_harmonic_mean": 99.9099,
+      "seconds": 2.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.8338,
+      "vmaf_min": 96.7712,
+      "vmaf_harmonic_mean": 99.8317,
+      "seconds": 2.5
+     }
+    },
+    {
+     "case": "deadline_cif_q22_reg",
+     "cover": "deadline_cif_q22_g1_1000f.h264",
+     "source": "deadline_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 1000,
+     "duration_s": 33.367,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 72000,
+     "cover_bytes": 28076202,
+     "stego_bytes": 28076202,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 6731.56,
+     "stego_bitrate_kbps": 6731.56,
+     "envelope_bits_per_second": 2095.7,
+     "psnr_average_db": 47.649439,
+     "ssim_all": 0.999806,
+     "luma_psnr_modified_frames_db": 44.34,
+     "luma_psnr_worst_frame_db": 33.067,
+     "frames_modified": 700,
+     "embed_s": 469.132,
+     "verify_s": 226.533,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 1000,
+      "vmaf_mean": 98.8965,
+      "vmaf_min": 96.6656,
+      "vmaf_harmonic_mean": 98.8894,
+      "seconds": 1.2
+     }
+    },
+    {
+     "case": "hall_cif_q22_reg",
+     "cover": "hall_monitor_cif_q22_g1.h264",
+     "source": "hall_monitor_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 6315946,
+     "stego_bytes": 6315947,
+     "size_delta_bytes": 1,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 5047.71,
+     "stego_bitrate_kbps": 5047.71,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 42.634735,
+     "ssim_all": 0.999009,
+     "luma_psnr_modified_frames_db": 40.874,
+     "luma_psnr_worst_frame_db": 33.903,
+     "frames_modified": 300,
+     "embed_s": 156.476,
+     "verify_s": 69.787,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 96.5151,
+      "vmaf_min": 93.251,
+      "vmaf_harmonic_mean": 96.5037,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 98.1953,
+      "vmaf_min": 96.4223,
+      "vmaf_harmonic_mean": 98.1944,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 95.4813,
+      "vmaf_min": 92.4174,
+      "vmaf_harmonic_mean": 95.4704,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "hall_cif_q22_reg_t1_spread",
+     "cover": "hall_monitor_cif_q22_g1.h264",
+     "source": "hall_monitor_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70816,
+     "cover_bytes": 6315946,
+     "stego_bytes": 6315946,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 5047.71,
+     "stego_bitrate_kbps": 5047.71,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 48.495597,
+     "ssim_all": 0.997211,
+     "luma_psnr_modified_frames_db": 46.734,
+     "luma_psnr_worst_frame_db": 41.309,
+     "frames_modified": 300,
+     "embed_s": 356.767,
+     "verify_s": 252.128,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 98.5276,
+      "vmaf_min": 97.0058,
+      "vmaf_harmonic_mean": 98.5263,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 98.1953,
+      "vmaf_min": 96.4223,
+      "vmaf_harmonic_mean": 98.1944,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.4648,
+      "vmaf_min": 96.0292,
+      "vmaf_harmonic_mean": 97.4634,
+      "seconds": 0.4
+     }
+    },
+    {
+     "case": "hall_monitor_cif_q22_reg_t1",
+     "cover": "hall_monitor_cif_q22_g1.h264",
+     "source": "hall_monitor_cif.y4m",
+     "resolution": "352x288",
+     "fps": "30000/1001",
+     "frames": 300,
+     "duration_s": 10.01,
+     "carrier": "t1",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70224,
+     "cover_bytes": 6315946,
+     "stego_bytes": 6315946,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 5047.71,
+     "stego_bitrate_kbps": 5047.71,
+     "envelope_bits_per_second": 6985.8,
+     "psnr_average_db": 48.338355,
+     "ssim_all": 0.997566,
+     "luma_psnr_modified_frames_db": 41.806,
+     "luma_psnr_worst_frame_db": 36.399,
+     "frames_modified": 100,
+     "embed_s": 101.271,
+     "verify_s": 83.611,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 300,
+      "vmaf_mean": 98.6658,
+      "vmaf_min": 95.3122,
+      "vmaf_harmonic_mean": 98.6581,
+      "seconds": 0.4
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 98.1953,
+      "vmaf_min": 96.4223,
+      "vmaf_harmonic_mean": 98.1944,
+      "seconds": 0.4
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 300,
+      "vmaf_mean": 97.5851,
+      "vmaf_min": 94.4327,
+      "vmaf_harmonic_mean": 97.5776,
+      "seconds": 0.3
+     }
+    },
+    {
+     "case": "harbour4cif_q22_inband",
+     "cover": "harbour_4cif_q22_g1.h264",
+     "source": "harbour_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "in-band-commitment",
+     "envelope_bytes": 16421,
+     "carriers_used": 132256,
+     "cover_bytes": 67160630,
+     "stego_bytes": 67160632,
+     "size_delta_bytes": 2,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 53728.5,
+     "stego_bitrate_kbps": 53728.51,
+     "envelope_bits_per_second": 13136.8,
+     "psnr_average_db": 45.193811,
+     "ssim_all": 0.999848,
+     "luma_psnr_modified_frames_db": 40.423,
+     "luma_psnr_worst_frame_db": 32.514,
+     "frames_modified": 300,
+     "embed_s": 859.542,
+     "verify_s": 411.992,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9547,
+      "vmaf_min": 96.3655,
+      "vmaf_harmonic_mean": 99.9543,
+      "seconds": 2.5
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.776,
+      "vmaf_min": 96.2186,
+      "vmaf_harmonic_mean": 99.7751,
+      "seconds": 2.5
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.4369,
+      "vmaf_min": 95.1359,
+      "vmaf_harmonic_mean": 99.4334,
+      "seconds": 2.3
+     }
+    },
+    {
+     "case": "harbour4cif_q22_reg",
+     "cover": "harbour_4cif_q22_g1.h264",
+     "source": "harbour_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70520,
+     "cover_bytes": 67160630,
+     "stego_bytes": 67160633,
+     "size_delta_bytes": 3,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 53728.5,
+     "stego_bitrate_kbps": 53728.51,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 48.367069,
+     "ssim_all": 0.999922,
+     "luma_psnr_modified_frames_db": 41.835,
+     "luma_psnr_worst_frame_db": 31.458,
+     "frames_modified": 200,
+     "embed_s": 562.617,
+     "verify_s": 268.941,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9901,
+      "vmaf_min": 95.8291,
+      "vmaf_harmonic_mean": 99.9898,
+      "seconds": 2.6
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.776,
+      "vmaf_min": 96.2186,
+      "vmaf_harmonic_mean": 99.7751,
+      "seconds": 2.5
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.6746,
+      "vmaf_min": 94.6422,
+      "vmaf_harmonic_mean": 99.6731,
+      "seconds": 2.4
+     }
+    },
+    {
+     "case": "soccer4cif_q22_reg_s2",
+     "cover": "soccer_4cif_q22_g1.h264",
+     "source": "soccer_4cif.y4m",
+     "resolution": "704x576",
+     "fps": "60/1",
+     "frames": 600,
+     "duration_s": 10.0,
+     "carrier": "magnitude",
+     "mode": "registered-commitment",
+     "envelope_bytes": 8741,
+     "carriers_used": 70520,
+     "cover_bytes": 49427512,
+     "stego_bytes": 49427512,
+     "size_delta_bytes": 0,
+     "size_delta_percent": 0.0,
+     "cover_bitrate_kbps": 39542.01,
+     "stego_bitrate_kbps": 39542.01,
+     "envelope_bits_per_second": 6992.8,
+     "psnr_average_db": 50.460035,
+     "ssim_all": 0.999902,
+     "luma_psnr_modified_frames_db": 43.927,
+     "luma_psnr_worst_frame_db": 36.544,
+     "frames_modified": 200,
+     "embed_s": 493.004,
+     "verify_s": 237.148,
+     "replay_rejected": null,
+     "tamper_rejected": null,
+     "verify_reason": "ok",
+     "vmaf_stego_vs_cover": {
+      "frames": 600,
+      "vmaf_mean": 99.9875,
+      "vmaf_min": 94.6374,
+      "vmaf_harmonic_mean": 99.987,
+      "seconds": 2.8
+     },
+     "vmaf_cover_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.9844,
+      "vmaf_min": 95.7291,
+      "vmaf_harmonic_mean": 99.9841,
+      "seconds": 2.3
+     },
+     "vmaf_stego_vs_source": {
+      "frames": 600,
+      "vmaf_mean": 99.8948,
+      "vmaf_min": 93.0259,
+      "vmaf_harmonic_mean": 99.8928,
+      "seconds": 2.4
+     }
+    }
+   ]
+  },
+  "baselines": {
+   "host_note": "Windows 11, Intel i7-12700H; single-threaded; BDLOP is pure Python",
+   "bdlop_open_128": {
+    "proof_bytes": 8672,
+    "commitment_bytes": 7680,
+    "in_video_envelope_bytes": {
+     "registered": 8741,
+     "in_band": 16421
+    },
+    "timings_ms": {
+     "commit": {
+      "mean": 18.23,
+      "median": 17.92,
+      "p95": 20.98,
+      "max": 22.65
+     },
+     "prove": {
+      "mean": 133.61,
+      "median": 98.07,
+      "p95": 320.38,
+      "max": 448.7
+     },
+     "verify": {
+      "mean": 18.64,
+      "median": 18.37,
+      "p95": 19.81,
+      "max": 25.51
+     },
+     "equality_prove": {
+      "mean": 1490.8,
+      "median": 1105.62,
+      "p95": 3430.5,
+      "max": 5858.59
+     },
+     "equality_verify": {
+      "mean": 39.28,
+      "median": 38.74,
+      "p95": 43.48,
+      "max": 44.35
+     }
+    },
+    "mean_attempts": {
+     "prove": 5.64,
+     "equality_prove": 33.54
+    }
+   },
+   "ml_dsa": {
+    "ml_dsa_44": {
+     "signature_bytes": 2420,
+     "public_key_bytes": 1312,
+     "keygen": {
+      "median_ms": 0.105,
+      "p95_ms": 0.169
+     },
+     "sign": {
+      "median_ms": 5.774,
+      "p95_ms": 6.8
+     },
+     "verify": {
+      "median_ms": 0.098,
+      "p95_ms": 0.224
+     }
+    },
+    "ml_dsa_65": {
+     "signature_bytes": 3309,
+     "public_key_bytes": 1952,
+     "keygen": {
+      "median_ms": 0.181,
+      "p95_ms": 0.208
+     },
+     "sign": {
+      "median_ms": 7.957,
+      "p95_ms": 8.251
+     },
+     "verify": {
+      "median_ms": 0.157,
+      "p95_ms": 0.178
+     }
+    }
+   },
+   "groth16_bn128": {
+    "error": "FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\\\_poodlenoodle\\\\Code\\\\University\\\\StegoLatticeZKP_Video\\\\zk-snark-X-Steganography\\\\VideoLevel\\\\legacy\\\\circuits\\\\build\\\\zkp_witness_n21aurvl'"
+   },
+   "isw21_recorded": {
+    "source": "repository run 2026-10-01, Ubuntu 24.04 container on the same i7-12700H; docs/lattice_zk_backend_candidate_isw21_20261001.md at commit 07c02d9; not re-run here",
+    "proof_bytes": 21331,
+    "in_video_envelope_bytes": 23907,
+    "verifier_key_bytes": 2419872,
+    "setup_ms": 9026,
+    "prove_ms": 328,
+    "verify_ms": 0.6,
+    "peak_rss_mib": 470
+   },
+   "properties": {
+    "bdlop_open_128_registered": {
+     "post_quantum_assumption": "M-SIS / M-LWE",
+     "zero_knowledge": true,
+     "setup": "transparent (seeded key)",
+     "verifier": "public key material only",
+     "binds_video_statement_here": true,
+     "hides_payload": true
+    },
+    "groth16_bn128": {
+     "post_quantum_assumption": "none (pairings; broken by Shor)",
+     "zero_knowledge": true,
+     "setup": "circuit-specific trusted setup",
+     "verifier": "public",
+     "binds_video_statement_here": false,
+     "hides_payload": false
+    },
+    "ml_dsa_44": {
+     "post_quantum_assumption": "M-SIS / M-LWE (FIPS 204)",
+     "zero_knowledge": false,
+     "setup": "none",
+     "verifier": "public",
+     "binds_video_statement_here": "if the signed message includes it",
+     "hides_payload": false
+    },
+    "isw21": {
+     "post_quantum_assumption": "LWE; knowledge assumption broken by quantum oblivious sampling",
+     "zero_knowledge": "statistical, 2^-40",
+     "setup": "trusted, designated verifier",
+     "verifier": "designated (secret key)",
+     "binds_video_statement_here": "toy context only",
+     "hides_payload": true
+    }
+   }
+  }
+ },
+ "robust": [
+  {
+   "clip": "container_cif",
+   "mode": "registered",
+   "frames": 300,
+   "stego_psnr_db": 36.35,
+   "stego_ssim": 0.9379,
+   "embed_s": 3.5,
+   "verify_s": 7.2,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": false,
+     "as_expected": false
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  },
+  {
+   "clip": "container_cif",
+   "mode": "in-band",
+   "frames": 300,
+   "stego_psnr_db": 34.58,
+   "stego_ssim": 0.914,
+   "embed_s": 3.3,
+   "verify_s": 4.5,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": false,
+     "as_expected": false
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  },
+  {
+   "clip": "foreman_cif_300f",
+   "mode": "registered",
+   "frames": 300,
+   "stego_psnr_db": 36.83,
+   "stego_ssim": 0.9208,
+   "embed_s": 3.0,
+   "verify_s": 4.1,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  },
+  {
+   "clip": "foreman_cif_300f",
+   "mode": "in-band",
+   "frames": 300,
+   "stego_psnr_db": 34.91,
+   "stego_ssim": 0.8864,
+   "embed_s": 3.1,
+   "verify_s": 8.4,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  },
+  {
+   "clip": "akiyo_cif",
+   "mode": "registered",
+   "frames": 300,
+   "stego_psnr_db": 36.52,
+   "stego_ssim": 0.9227,
+   "embed_s": 3.7,
+   "verify_s": 6.1,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": false,
+     "as_expected": false
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  },
+  {
+   "clip": "akiyo_cif",
+   "mode": "in-band",
+   "frames": 300,
+   "stego_psnr_db": 34.69,
+   "stego_ssim": 0.892,
+   "embed_s": 5.0,
+   "verify_s": 17.5,
+   "cases": {
+    "stego": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf18": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_crf28": {
+     "expected": "accept",
+     "valid": false,
+     "as_expected": false
+    },
+    "x265_crf23": {
+     "expected": "accept",
+     "valid": true,
+     "as_expected": true
+    },
+    "x264_main_cabac_crf23": {
+     "expected": "accept",
+     "valid": false,
+     "as_expected": false
+    },
+    "tamper_patch_48x48": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_drop_frame": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_swap_frames": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_recolour_u+16": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    },
+    "tamper_downscale_half": {
+     "expected": "reject",
+     "valid": false,
+     "as_expected": true
+    }
+   }
+  }
+ ],
+ "prior_groth16": {
+  "source": "earlier Groth16 project, StegoZKP_Video/VideoLevel/benchmark/results, runs 20261004T141215Z_cbd529 (proof), 20261004T142215Z_6d009e (end to end) and 20261004T142448Z_1db00a (media); same host; not re-run here",
+  "message_bytes": 71,
+  "payload_bytes": "201-204",
+  "circuit_constraints": 8737,
+  "groth16": {
+   "proof_bytes": 129,
+   "proof_json_bytes": 808,
+   "prove_ms": 1552,
+   "verify_ms": 928,
+   "prove_peak_rss_mb": 729,
+   "proving_key_mb": 4.2
+  },
+  "plonk": {
+   "proof_json_bytes": 2254,
+   "prove_ms": 21981,
+   "verify_ms": 918,
+   "prove_peak_rss_mb": 907,
+   "proving_key_mb": 30.1
+  },
+  "e2e_foreman_cif_300f": {
+   "sender_s": 2.78,
+   "receiver_s": 1.99,
+   "prove_s": 1.77,
+   "verify_s": 1.45,
+   "embed_peak_rss_mb": 14.7,
+   "size_change_bytes": 0,
+   "bits_per_idr_cap": 64
+  },
+  "quality_akiyo_cif_30f": {
+   "psnr_cover_to_stego_db": 57.27,
+   "psnr_worst_frame_db": 51.07,
+   "ssim": 0.9995
+  },
+  "checks": {
+   "media_cases": "27/27",
+   "e2e_trials": "5/5",
+   "attacks": "11/11"
+  },
+  "other_primitives": {
+   "ed25519": {
+    "sign_ms": 0.057,
+    "verify_ms": 0.158,
+    "signature_bytes": 64
+   },
+   "rsa_pss_2048": {
+    "sign_ms": 2.97,
+    "verify_ms": 0.19,
+    "signature_bytes": 256
+   }
+  }
+ },
+ "security_references": [
+  {
+   "name": "RSA-2048",
+   "classical": 112,
+   "quantum": null,
+   "family": "signature",
+   "source": "NIST SP 800-57 Part 1 Rev. 5, Table 2"
+  },
+  {
+   "name": "ECDSA P-256 / Ed25519",
+   "classical": 128,
+   "quantum": null,
+   "family": "signature",
+   "source": "NIST SP 800-57 Part 1 Rev. 5, Table 2"
+  },
+  {
+   "name": "ML-DSA-44",
+   "classical": 123,
+   "quantum": 112,
+   "family": "signature",
+   "source": "CRYSTALS-Dilithium round-3 specification, core-SVP"
+  },
+  {
+   "name": "ML-DSA-65",
+   "classical": 182,
+   "quantum": 165,
+   "family": "signature",
+   "source": "CRYSTALS-Dilithium round-3 specification, core-SVP"
+  },
+  {
+   "name": "Groth16 on BN254 (earlier project)",
+   "classical": 100,
+   "quantum": null,
+   "family": "proof",
+   "source": "about 100-110 bits after the exTNFS attack (Kim and Barbulescu, CRYPTO 2016; Barbulescu and Duquesne, J. Cryptology 2019)"
+  },
+  {
+   "name": "Pedersen commitment, 256-bit curve",
+   "classical": 128,
+   "quantum": null,
+   "family": "commitment",
+   "source": "discrete logarithm, Pollard rho"
+  },
+  {
+   "name": "AES-128 key",
+   "classical": 128,
+   "quantum": 64,
+   "family": "key",
+   "source": "exhaustive key search; Grover halves the exponent"
+  },
+  {
+   "name": "AES-256 key",
+   "classical": 256,
+   "quantum": 128,
+   "family": "key",
+   "source": "exhaustive key search; Grover halves the exponent"
+  },
+  {
+   "name": "SHA-256 collision",
+   "classical": 128,
+   "quantum": 85,
+   "family": "hash",
+   "source": "birthday bound; Brassard-Hoyer-Tapp is 2^85 but needs 2^85 quantum memory"
+  },
+  {
+   "name": "SHA-1 collision (broken)",
+   "classical": 63,
+   "quantum": null,
+   "family": "hash",
+   "source": "SHAttered, Stevens et al., CRYPTO 2017: about 2^63 SHA-1 computations"
+  }
+ ],
+ "unit_tests": {
+  "groups": {
+   "LATTICE_ZK_PYTEST": [
+    "test_latticezk_ring.py",
+    "test_latticezk_bdlop.py",
+    "test_latticezk_equality.py",
+    "test_latticezk_kat.py",
+    "test_latticezk_numeric_margins.py",
+    "test_latticezk_video_proof.py",
+    "test_latticezk_video_pipeline.py",
+    "test_latticezk_linkage.py",
+    "test_latticezk_cli.py",
+    "test_latticezk_ml_steganalysis.py",
+    "test_latticezk_q2_sweep.py",
+    "test_hardening_d5_d7_d8.py"
+   ],
+   "TOUCHED_MODULE_PYTEST": [
+    "test_non_cif_carrier_capacity.py",
+    "test_signbit_fast_analysis.py",
+    "test_analysis_cache_bounded.py",
+    "test_phase20_analysis_cache_patchability_context.py",
+    "test_safe_position_ordering.py",
+    "test_rbsp_patch.py",
+    "test_blind_payload_chunks.py",
+    "test_adaptive_chunking.py",
+    "test_blind_payload_envelope.py",
+    "test_blind_sync_streaming.py",
+    "test_video_tool_limits.py",
+    "test_gop_and_hd_support.py",
+    "test_geometry_aware_ordering.py",
+    "test_blind_stable_analysis.py",
+    "test_video_only_blind_sync_integration.py",
+    "test_zkp_sessions.py",
+    "test_zkp_session_http.py"
+   ],
+   "SCRIPT_SUITES": [
+    "test_lattice_pq_stack.py",
+    "test_zkp_registry.py",
+    "legacy/test_video_zkp_contract.py",
+    "legacy/test_video_zkp_context_relation.py",
+    "legacy/test_lattice_zkp.py"
+   ]
+  },
+  "files": [
+   {
+    "file": "test_latticezk_ring.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Ring arithmetic and deterministic sampling for the BDLOP lattice-ZK backend.",
+    "tests": 18
+   },
+   {
+    "file": "test_latticezk_bdlop.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "BDLOP commitment and Fiat-Shamir opening proof: correctness and rejection.",
+    "tests": 44
+   },
+   {
+    "file": "test_latticezk_equality.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Equality (linear-relation) proof between two BDLOP commitments.",
+    "tests": 17
+   },
+   {
+    "file": "test_latticezk_kat.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Known-answer vectors pin the exact BDLOP wire format and derivations.",
+    "tests": 3
+   },
+   {
+    "file": "test_latticezk_numeric_margins.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Numeric limits every registered parameter set must stay inside.",
+    "tests": 7
+   },
+   {
+    "file": "test_latticezk_video_proof.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Video statement binding and fixed-size envelope for the BDLOP backend.",
+    "tests": 24
+   },
+   {
+    "file": "test_latticezk_video_pipeline.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Orchestration of the BDLOP video proof over a stand-in carrier channel.",
+    "tests": 28
+   },
+   {
+    "file": "test_latticezk_linkage.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Linkage proofs between commitments carried by verified videos.",
+    "tests": 5
+   },
+   {
+    "file": "test_latticezk_cli.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Role-separated CLI for the BDLOP video proof, over the stand-in channel.",
+    "tests": 13
+   },
+   {
+    "file": "test_latticezk_ml_steganalysis.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Sanity of the learned-steganalysis features and evaluation protocol.",
+    "tests": 6
+   },
+   {
+    "file": "test_latticezk_q2_sweep.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Automatic chunk sizing of the evaluation sweep from measured capacity.",
+    "tests": 5
+   },
+   {
+    "file": "test_hardening_d5_d7_d8.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Code-check findings D5, D7, D8 and Q12 (docs/proofs/security_appendix.tex).",
+    "tests": 26
+   },
+   {
+    "file": "test_non_cif_carrier_capacity.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Stable carriers must be found across the whole frame at non-CIF resolutions.",
+    "tests": 1
+   },
+   {
+    "file": "test_signbit_fast_analysis.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "The fast trailing-one sign analysis must select exactly the checked positions.",
+    "tests": 3
+   },
+   {
+    "file": "test_analysis_cache_bounded.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 2
+   },
+   {
+    "file": "test_phase20_analysis_cache_patchability_context.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Regression tests for using exact NAL-derived patchability context.",
+    "tests": 3
+   },
+   {
+    "file": "test_safe_position_ordering.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 1
+   },
+   {
+    "file": "test_rbsp_patch.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Fail-closed RBSP surgery needed to finalize a CAVLC proof after encoding.",
+    "tests": 4
+   },
+   {
+    "file": "test_blind_payload_chunks.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Tests for versioned, ordered framing of proof payload pieces.",
+    "tests": 6
+   },
+   {
+    "file": "test_adaptive_chunking.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Capacity-adaptive chunking (ZKBC v2): plan, framing, transport and pipeline.",
+    "tests": 29
+   },
+   {
+    "file": "test_blind_payload_envelope.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Tests for self-framing payload bytes recovered from blind carriers.",
+    "tests": 3
+   },
+   {
+    "file": "test_blind_sync_streaming.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Tests for blind extraction of payloads split across H.264 segments.",
+    "tests": 7
+   },
+   {
+    "file": "test_video_tool_limits.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Resource limits on the video tools and a fuzz of the full verifier (R3).",
+    "tests": 13
+   },
+   {
+    "file": "test_gop_and_hd_support.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "GOP > 1 (IDR + P slices) and HD (720p/1080p, multi-slice) support.",
+    "tests": 21
+   },
+   {
+    "file": "test_geometry_aware_ordering.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Resolution-aware carrier order (``src.core.carrier_order``) and compatibility.",
+    "tests": 17
+   },
+   {
+    "file": "test_blind_stable_analysis.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 2
+   },
+   {
+    "file": "test_video_only_blind_sync_integration.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Real-video test for re-deriving payload carriers from the stego video alone.",
+    "tests": 4
+   },
+   {
+    "file": "test_zkp_sessions.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Tests for verifier-issued one-use session challenges.",
+    "tests": 14
+   },
+   {
+    "file": "test_zkp_session_http.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Loopback HTTP tests for verifier-issued ZK session challenges.",
+    "tests": 8
+   },
+   {
+    "file": "test_lattice_pq_stack.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Contracts for the lattice-based cryptographic path.",
+    "tests": 0
+   },
+   {
+    "file": "test_zkp_registry.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Contracts for the signed relation registry that gates future ZKP statements.",
+    "tests": 0
+   },
+   {
+    "file": "legacy/test_video_zkp_contract.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Contracts for the future reviewed post-quantum video-ZKP statement.",
+    "tests": 0
+   },
+   {
+    "file": "legacy/test_video_zkp_context_relation.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Experimental algebraic context-binding contract for the pinned LaZer API.",
+    "tests": 0
+   },
+   {
+    "file": "legacy/test_lattice_zkp.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Contracts for a disabled, research-only SIS proof prototype receipt.",
+    "tests": 0
+   }
+  ],
+  "last_run": {
+   "timestamp": "2026-10-30T11:35:01.522302+07:00",
+   "seconds": 596.5,
+   "tests": 485,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 2,
+   "per_file": {
+    "test_latticezk_ring.py": {
+     "passed": 23,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_bdlop.py": {
+     "passed": 62,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_equality.py": {
+     "passed": 18,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_kat.py": {
+     "passed": 15,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_numeric_margins.py": {
+     "passed": 17,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_video_proof.py": {
+     "passed": 38,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_video_pipeline.py": {
+     "passed": 35,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_linkage.py": {
+     "passed": 5,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_cli.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 1,
+     "error": 0,
+     "messages": [
+      "POSIX permission bits; Windows uses ACLs"
+     ]
+    },
+    "test_latticezk_ml_steganalysis.py": {
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_q2_sweep.py": {
+     "passed": 5,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_hardening_d5_d7_d8.py": {
+     "passed": 26,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_non_cif_carrier_capacity.py": {
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_signbit_fast_analysis.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_analysis_cache_bounded.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_phase20_analysis_cache_patchability_context.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_safe_position_ordering.py": {
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_rbsp_patch.py": {
+     "passed": 11,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_payload_chunks.py": {
+     "passed": 10,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_adaptive_chunking.py": {
+     "passed": 45,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_payload_envelope.py": {
+     "passed": 10,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_sync_streaming.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_video_tool_limits.py": {
+     "passed": 15,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_gop_and_hd_support.py": {
+     "passed": 40,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_geometry_aware_ordering.py": {
+     "passed": 37,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_stable_analysis.py": {
+     "passed": 2,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_video_only_blind_sync_integration.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 1,
+     "error": 0,
+     "messages": [
+      "local data not present: data/encoded/foreman_cif_g8_300f_b800k.h264"
+     ]
+    },
+    "test_zkp_sessions.py": {
+     "passed": 14,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_zkp_session_http.py": {
+     "passed": 11,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    }
+   }
+  }
  }
 };

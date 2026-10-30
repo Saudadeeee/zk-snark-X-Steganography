@@ -10,6 +10,7 @@ const whereNode = document.getElementById("where");
 const progressNode = document.getElementById("progress");
 const byNumber = new Map(CHAPTERS.map((c) => [c.n, c]));
 const GLOSSARY_N = 20;
+const LAST_N = Math.max(...CHAPTERS.map((c) => c.n));
 let current = -1;
 let renderToken = 0;
 
@@ -68,8 +69,8 @@ async function renderChapter(n) {
     a.classList.toggle("active", k === n);
     a.classList.toggle("seen", seen.has(k));
   }
-  whereNode.textContent = n === GLOSSARY_N ? "Glossary" : `Chapter ${n} of ${CHAPTERS.length - 2} · ${chapter.title}`;
-  progressNode.style.width = `${(n / (CHAPTERS.length - 1)) * 100}%`;
+  whereNode.textContent = n === GLOSSARY_N ? "Glossary" : `Chapter ${n} of ${LAST_N} · ${chapter.title}`;
+  progressNode.style.width = `${(n / LAST_N) * 100}%`;
   document.title = `${chapter.title} · Lattice Proofs in H.264`;
 
   const body = el("div", {});

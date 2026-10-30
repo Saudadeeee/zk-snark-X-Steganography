@@ -11,6 +11,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!explainer/js/lib/
 lib64/
 parts/
 sdist/
