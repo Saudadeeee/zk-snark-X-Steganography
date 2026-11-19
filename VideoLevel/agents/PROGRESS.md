@@ -59,4 +59,5 @@ Update this file when a step finishes. Times are local (UTC+7).
 5. Real export; replace the dev `explainer/data/results.js` (never commit the dev export).
 6. Page checks on the real export: `run_tests.mjs`, `check_pages.mjs` (vi, en, CLICK=1), in batches.
 7. CABAC and robust tests by hand.
-8. Commit results (force-add `benchmark/results/v3/*`), then the one-page Vietnamese talking-points note.
+8. Commit results (force-add `benchmark/results/v3/*`). Talking points drafted in `docs/TALKING_POINTS_vi.md`;
+   fill the ⟨v3⟩ placeholders (case count, VMAF, unit count, Groth16 prove).

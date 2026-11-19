@@ -35,7 +35,7 @@ const carrierName = (c) => (c === "t1" ? t("T1 sign", "dấu T1") : "magnitude")
 // Security of each layer of this system, in bits (log2 of the attack cost).
 const LAYERS = [
   { part: "proof", name: t("BDLOP binding (M-SIS): change the committed payload", "Ràng buộc BDLOP (M-SIS): đổi payload đã cam kết"), classical: est.msis_binding.classical_bits, quantum: est.msis_binding.quantum_bits,
-    note: t(`core-SVP, block size ${est.msis_binding.block_size}, research/bdlop_params/estimate_v3.json`, `core-SVP, kích thước khối ${est.msis_binding.block_size}, research/bdlop_params/estimate_v3.json`) },
+    note: t(`core-SVP, block size ${est.msis_binding.block_size}, research/bdlop_params/bdlop_open_128_v3.estimate.json`, `core-SVP, kích thước khối ${est.msis_binding.block_size}, research/bdlop_params/bdlop_open_128_v3.estimate.json`) },
   { part: "proof", name: t("BDLOP hiding (M-LWE): read the payload from the commitment", "Che giấu BDLOP (M-LWE): đọc payload từ cam kết"), classical: Math.floor(cross.mlwe_dual_hybrid.classical), quantum: Math.floor(cross.mlwe_dual_hybrid.quantum),
     note: t(`dual hybrid attack, the lowest of the estimators in research/bdlop_params/CROSSCHECK.md (primal gives ${Math.floor(cross.mlwe_primal_usvp.classical)}/${Math.floor(cross.mlwe_primal_usvp.quantum)})`,
       `tấn công dual hybrid, thấp nhất trong các bộ ước lượng ở research/bdlop_params/CROSSCHECK.md (primal cho ${Math.floor(cross.mlwe_primal_usvp.classical)}/${Math.floor(cross.mlwe_primal_usvp.quantum)})`) },
