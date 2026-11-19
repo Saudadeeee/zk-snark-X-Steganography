@@ -41,13 +41,13 @@ In order, shortest path first:
 4. [`docs/proofs/`](docs/proofs/proofs.tex) — security model and proofs; the external
    cryptographer review package is [`docs/review/`](docs/review/README.md).
 5. Decision records (optional):
-   [`docs/LATTICE_ZK_BDLOP_PLAN.md`](docs/LATTICE_ZK_BDLOP_PLAN.md),
    [`docs/LATTICE_BACKEND_SURVEY.md`](docs/LATTICE_BACKEND_SURVEY.md),
-   [`docs/ROADMAP.md`](docs/ROADMAP.md).
+   [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/review/ALTERNATIVES.md`](docs/review/ALTERNATIVES.md)
+   (comparison with deployed and research alternatives).
 
-Two browser aids: [`site/`](site/README.md) is a multi-page explainer for
-non-technical readers; [`webdemo/`](webdemo/README.md) runs the real lattice
-math in the browser.
+[`explainer/`](explainer/README.md) is a static site (Vietnamese and English) that explains
+the system for non-specialists and presents the v3 results as an acceptance report; it reads
+its numbers from `benchmark/results/v3/` through `explainer/tools/export_data.py`.
 
 ## Quick start (current CLI)
 
@@ -230,7 +230,8 @@ VideoLevel/
 |   |-- runtest/         current tests; runtest/legacy/ for legacy-module tests
 |   `-- exceptions.py
 |-- benchmark/           latticezk_* drivers + case files + results/; legacy/ holds the old SEC1-SEC10 suite
-|-- research/bdlop_params/  core-SVP parameter estimates, KAT v1/v2, cross-checks
+|-- research/bdlop_params/  core-SVP parameter estimates, KAT v1/v2/v3, cross-checks
+|-- explainer/           static explainer and acceptance-report site
 |-- scripts/             repro.py and its .sh/.ps1 wrappers; ops/ operational run scripts
 |-- legacy/              circuits/ (Groth16), native/ (x264 fork + C relay), lazer/ (container)
 |-- docs/                design docs, proofs/, review/; legacy/ for old root docs
@@ -605,7 +606,6 @@ npm run verify-artifacts
 ## Documentation
 
 ### Project Documentation
-- [`docs/LATTICE_ZK_BDLOP_PLAN.md`](docs/LATTICE_ZK_BDLOP_PLAN.md) - Lattice-ZK plan, status and measurements
 - [`docs/LATTICE_ZK_BDLOP_SPEC.md`](docs/LATTICE_ZK_BDLOP_SPEC.md) - Lattice-ZK protocol specification
 - [`docs/LATTICE_BACKEND_SURVEY.md`](docs/LATTICE_BACKEND_SURVEY.md) - Lattice backend survey
 - [`ARTIFACT.md`](ARTIFACT.md) - Reproduction guide for the lattice-ZK evaluation

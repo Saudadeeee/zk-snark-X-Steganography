@@ -2,7 +2,7 @@
 
 Self-implemented from the published protocol; unaudited and not constant time.
 Entry points for the video path are :func:`embed_video_proof` and
-:func:`verify_video_proof`; see ``docs/LATTICE_ZK_BDLOP_PLAN.md``.
+:func:`verify_video_proof`; see ``docs/LATTICE_ZK_BDLOP_SPEC.md``.
 """
 
 from .params import BDLOP_OPEN_128, BdlopParams

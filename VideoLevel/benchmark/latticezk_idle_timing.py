@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "benchmark" / "results" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
 WORK = ROOT / "tmp" / "idle_timing"
 
 

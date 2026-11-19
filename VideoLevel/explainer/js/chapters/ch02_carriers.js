@@ -88,21 +88,28 @@ export default {
       html(withTerms(t(`<h2>Changing fewer carriers: STC</h2>
       <p>Writing bits one by one changes about half the carriers (a random bit already matches half the time). A [[stc|syndrome-trellis code]] chooses <em>which</em> carriers to change so the same message needs fewer changes: about 0.37 changes per bit instead of 0.50 in the measurements. It is optional.</p>
       <h2>How much fits</h2>
-      <p>The registered envelope is 7,589 B with v1 parameters and 8,741 B with v3: about 61–70 kbit. The [[capacity]] per 100 frames depends on the clip and the [[qp|QP]]:</p>`,
+      <p>The registered envelope is 8,741 B (about 70 kbit); the in-band one is 16,421 B (about 131 kbit). The [[capacity]] per 100 frames depends on the clip and the [[qp|QP]]:</p>`,
       `<h2>Đổi ít carrier hơn: STC</h2>
       <p>Ghi từng bit một sẽ đổi khoảng một nửa số carrier (một bit ngẫu nhiên đã trùng sẵn một nửa số lần). [[stc|Syndrome-trellis code]] chọn <em>những</em> carrier nào cần đổi để cùng một thông điệp cần ít thay đổi hơn: khoảng 0,37 lần đổi mỗi bit thay vì 0,50 trong các phép đo. Đây là tùy chọn.</p>
       <h2>Chứa được bao nhiêu</h2>
-      <p>Envelope registered dài 7 589 B với tham số v1 và 8 741 B với v3: khoảng 61–70 kbit. [[capacity|Dung lượng]] mỗi 100 khung tùy vào clip và [[qp|QP]]:</p>`))),
+      <p>Envelope registered dài 8 741 B (khoảng 70 kbit); envelope in-band dài 16 421 B (khoảng 131 kbit). [[capacity|Dung lượng]] mỗi 100 khung tùy vào clip và [[qp|QP]]:</p>`))),
     );
-    const cap = data.tables["Carrier capacity"];
-    root.append(widget(el("span", {}, t("Carrier capacity, measured in the first sweep ", "Dung lượng carrier, đo trong đợt chạy đầu "), badge("real")),
+    const cap = data.v3.tables["Carrier capacity"];
+    root.append(widget(el("span", {}, t("Carrier capacity, measured in the v3 sweep ", "Dung lượng carrier, đo trong đợt chạy v3 "), badge("real")),
       dataTable(cap.header, cap.rows, { num: [1, 2, 3, 4], hl: (r) => r[5] === "no" }),
-      el("p", { class: "small muted" }, t("Highlighted rows: the registered envelope does not fit. This table is from the first (v1) sweep, which covered more clips and QP values; rows with about 470–550 thousand bits use the T1 sign carrier, the rest magnitude-LSB. 'fits' was computed for the v1 envelope (7,589 B). The v3 envelope is 8,741 B, so borderline rows can flip: city CIF with magnitude fits with v1 but not with v3. Chapter 21 shows the v3 table.",
-        "Dòng được tô: envelope registered không vừa. Bảng này từ đợt chạy đầu (v1), phủ nhiều clip và giá trị QP hơn; các dòng khoảng 470–550 nghìn bit dùng carrier dấu T1, còn lại là magnitude-LSB. Cột 'fits' được tính cho envelope v1 (7 589 B). Envelope v3 dài 8 741 B, nên các dòng sát ngưỡng có thể đổi kết quả: city CIF với magnitude vừa với v1 nhưng không vừa với v3. Chương 21 có bảng v3."))));
+      el("p", { class: "small muted" }, t("Highlighted rows: the registered envelope (8,741 B) does not fit. Rows with about 470–550 thousand bits use the T1 sign carrier, the rest magnitude-LSB. City CIF with magnitude is too small for the envelope; the same clip with T1 fits easily.",
+        "Dòng được tô: envelope registered (8 741 B) không vừa. Các dòng khoảng 470–550 nghìn bit dùng carrier dấu T1, còn lại là magnitude-LSB. City CIF với magnitude quá nhỏ cho envelope; cùng clip đó với T1 thì vừa thoải mái."))));
 
+    // Quality range over all v3 runs (lay_metrics.json).
+    const lay = (data.v3.lay_metrics && data.v3.lay_metrics.cases) || [];
+    const psnr = lay.map((c) => c.luma_psnr_modified_frames_db).filter(Number.isFinite);
+    const ssim = lay.map((c) => c.ssim_all).filter(Number.isFinite);
+    const vmaf = lay.map((c) => c.vmaf_stego_vs_cover && c.vmaf_stego_vs_cover.vmaf_mean).filter(Number.isFinite);
+    const fx = (x, d) => t(x.toFixed(d), x.toFixed(d).replace(".", ","));
+    const span = (xs, d) => `${fx(Math.min(...xs), d)}–${fx(Math.max(...xs), d)}`;
     root.append(
-      callout("note", withTerms(t("Quality: the measured [[psnr|PSNR]] of modified frames is about 39–63 dB and [[ssim|SSIM]] about 0.9999 (chapter 16), so the change is invisible.",
-        "Chất lượng: [[psnr|PSNR]] đo được trên các khung bị sửa khoảng 39–63 dB và [[ssim|SSIM]] khoảng 0,9999 (chương 16), nên mắt không thấy thay đổi."))),
+      psnr.length ? callout("note", withTerms(t(`Quality over ${lay.length} runs: [[psnr|PSNR]] of modified frames ${span(psnr, 1)} dB, [[ssim|SSIM]] at least ${fx(Math.min(...ssim), 4)}${vmaf.length ? `, VMAF at least ${fx(Math.min(...vmaf), 2)} of 100` : ""} (chapter 21). The change is invisible.`,
+        `Chất lượng qua ${lay.length} lần chạy: [[psnr|PSNR]] trên các khung bị sửa ${span(psnr, 1)} dB, [[ssim|SSIM]] thấp nhất ${fx(Math.min(...ssim), 4)}${vmaf.length ? `, VMAF thấp nhất ${fx(Math.min(...vmaf), 2)}/100` : ""} (chương 21). Mắt không thấy thay đổi.`))) : "",
       codeRef([
         { file: "src/core/stego.py", line: 118, what: t("<code>stable_blind_candidate_index</code>: the magnitude-LSB rule", "<code>stable_blind_candidate_index</code>: quy tắc magnitude-LSB") },
         { file: "src/core/stego.py", line: 132, what: t("<code>select_rederivable_stable_candidate</code>: checks that the verifier finds the same position", "<code>select_rederivable_stable_candidate</code>: kiểm tra người xác minh tìm được đúng vị trí đó") },

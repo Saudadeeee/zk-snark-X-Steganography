@@ -15,7 +15,7 @@ bitstream is not rebuilt, so this isolates the statistical effect; the real
 E2E comparison is ``latticezk_adaptive_e2e``.
 
     python -m benchmark.latticezk_adaptive_sim --videos a_200.h264 b_200.h264 \\
-        --work tmp/adaptive_sim --output benchmark/results/q2/adaptive_sim.json
+        --work tmp/adaptive_sim --output benchmark/results/v3/adaptive_sim.json
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from src.core import adaptive_carriers as ac  # noqa: E402
 
 SEED = 20261021
 MACROBLOCKS = 396
-REGISTERED_ENVELOPE_CHUNK = 4200  # two chunks of the 8 165-byte v2 envelope
+REGISTERED_ENVELOPE_CHUNK = 4500  # two chunks of the 8 741-byte v3 envelope
 
 
 def _segment_bits(envelope_bytes: int, chunk_bytes: int) -> list[int]:

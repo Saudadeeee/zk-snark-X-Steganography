@@ -1,5 +1,5 @@
 {
-  "description": "Raw sources and encoded covers of the lattice-ZK evaluation. Hashes were taken from the tree that produced benchmark/results/q2 (2026-10-21).",
+  "description": "Raw sources and encoded covers of the lattice-ZK evaluation. Cover hashes are those of the files behind benchmark/results/v3 (encoded 2026-10-21 and 2026-10-28 with the encoder below); each v3 report repeats its cover hash as input_video_sha256.",
   "derf_base_url": "https://media.xiph.org/video/derf/y4m/",
   "encoder": {
     "ffmpeg": "8.0.1 (gyan.dev essentials build)",
@@ -41,8 +41,9 @@
      "note": "Reference file of unknown provenance: re-encoding foreman_cif_300f.y4m with this command gives different pixels. Only capacity_seg0_foreman_q22.json depends on it."},
     {"name": "hall_monitor_cif_q22_g1.h264", "source": "hall_monitor_cif.y4m", "qp": 22, "threads": 9, "sha256": "dc4b0d1f971cf859657f288fc5a46693ed63cfba1db8e5b83f6bc06f8bf63333"},
     {"name": "city_4cif_q22_g1.h264", "source": "city_4cif.y4m", "qp": 22, "threads": 18, "sha256": "6fa56d1d3a64eb76baf5c8fdc6c2b1df794f62aa32daf06ae774212a7741d2a1"},
-    {"name": "city_4cif_q18_g1.h264", "source": "city_4cif.y4m", "qp": 18, "threads": 18, "sha256": null},
+    {"name": "city_4cif_q18_g1.h264", "source": "city_4cif.y4m", "qp": 18, "threads": 18, "sha256": "ba8402a10782d202f731e51535ad964e5a0c43a2601cb60ea89b2ac2b33648af"},
     {"name": "city_4cif_q28_g1.h264", "source": "city_4cif.y4m", "qp": 28, "threads": 18, "sha256": null},
+    {"name": "crew_4cif_q18_g1.h264", "source": "crew_4cif.y4m", "qp": 18, "threads": 18, "sha256": "df8bd0a829203c6c8b0bed8f87471690e5931eba394d748c88cfc3ccbbd47c6f"},
     {"name": "crew_4cif_q22_g1.h264", "source": "crew_4cif.y4m", "qp": 22, "threads": 18, "sha256": "065d15c332cf47a6b0b8948c28089610563ee18f4ed8f80ab8ea61f104e1b673"},
     {"name": "harbour_4cif_q22_g1.h264", "source": "harbour_4cif.y4m", "qp": 22, "threads": 18, "sha256": "89cb21e912cac144e5d8236eef4d75ea4984847023e362662e5e50a246953faf"},
     {"name": "soccer_4cif_q22_g1.h264", "source": "soccer_4cif.y4m", "qp": 22, "threads": 18, "sha256": "ca7903a496d9dbfe1b43a333b3cad47785be0a005e629e3bf23576a70fc15a07"}

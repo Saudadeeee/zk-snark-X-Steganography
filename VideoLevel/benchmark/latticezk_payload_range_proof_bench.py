@@ -1,7 +1,7 @@
 """Size and timing benchmark for the BDLOP payload range proof (stream C3).
 
     python -m benchmark.latticezk_payload_range_proof_bench --runs 10 --lengths 32,64 \
-        --output benchmark/results/q2/payload_range_proof_bench.json
+        --output benchmark/results/v3/payload_range_proof_bench.json
 
 Every run draws a fresh random payload, commitment randomness and prover
 entropy, so the attempt count (and with it the prover time) follows the

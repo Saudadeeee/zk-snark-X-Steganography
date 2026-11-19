@@ -1,5 +1,9 @@
 # Engineering security review (2026-10-27)
 
+> Note (2026-11-20): `benchmark/results/q2/` and `benchmark/results/q2_v3/`, cited below, were
+> replaced by one full re-run under `bdlop-open-128-v3` in `benchmark/results/v3/` (see
+> `ARTIFACT.md`). This record keeps its original paths.
+
 This review covers the code and tests on branch `feature/lattice-pq-stack` at
 commit `861bc54`. It looks for implementation errors and unsafe techniques. It
 is not a review of the security proofs: those are covered by

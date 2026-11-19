@@ -27,7 +27,7 @@ from the same encoder settings and knows which frames carry bits.
 
     python -m benchmark.latticezk_cnn_steganalysis dataset --set magnitude
     python -m benchmark.latticezk_cnn_steganalysis train --set magnitude --protocol loco \\
-        --output benchmark/results/q2/cnn_magnitude_loco.json
+        --output benchmark/results/v3/cnn_magnitude_loco.json
 """
 
 from __future__ import annotations
@@ -562,8 +562,8 @@ def _paths(arguments) -> tuple[Path, Path, Path, Path]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--encoded-dir", type=Path, default=ROOT / "data" / "encoded")
-    parser.add_argument("--stego-dir", type=Path, default=ROOT / "tmp" / "q2")
-    parser.add_argument("--reports-dir", type=Path, default=ROOT / "benchmark" / "results" / "q2")
+    parser.add_argument("--stego-dir", type=Path, default=ROOT / "tmp" / "v3")
+    parser.add_argument("--reports-dir", type=Path, default=ROOT / "benchmark" / "results" / "v3")
     parser.add_argument("--cache-dir", type=Path, default=ROOT / "tmp" / "cnn_cache")
     commands = parser.add_subparsers(dest="command", required=True)
     dataset = commands.add_parser("dataset")

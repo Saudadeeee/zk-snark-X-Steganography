@@ -1,7 +1,7 @@
 """Capacity-planning dry run: fixed (ZKBC v1) versus adaptive (ZKBC v2) chunking.
 
 Replays the measured per-segment capacities of the capacity scans
-(``benchmark/results/q2/capacity_*.json``) for the sweep cases that were
+(``benchmark/results/v3/capacity_*.json``) for the sweep cases that were
 skipped with "envelope does not fit the scanned capacity", and reports whether
 the registered envelope fits under
 
@@ -12,7 +12,7 @@ the registered envelope fits under
 with the segments the adaptive plan uses.  No video is touched.
 
     python -m benchmark.latticezk_adaptive_chunk_plan \
-        --output benchmark/results/q2/adaptive_chunk_plan_4cif.json
+        --output benchmark/results/v3/adaptive_chunk_plan_4cif.json
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from src.transport.blind_payload_chunks import MAX_CHUNK_BYTES as V1_MAX_CHUNK_B
 from src.lattice_zk import video_proof  # noqa: E402
 from src.lattice_zk.params import BDLOP_OPEN_128_V1, BDLOP_OPEN_128_V2, BDLOP_OPEN_128_V3  # noqa: E402
 
-RESULTS = ROOT / "benchmark" / "results" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
 V1_FRAMING_BYTES = 14 + V1_CHUNK_HEADER.size  # ZKVP envelope header + ZKBC v1 header
 SWEEP_CHUNK_MARGIN = 0.97  # latticezk_q2_sweep.CHUNK_MARGIN
 # Skipped sweep cases (and reference cases), each with its most complete scan.

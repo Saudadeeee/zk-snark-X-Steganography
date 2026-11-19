@@ -38,8 +38,8 @@ if str(ROOT) not in sys.path:
 
 from benchmark import latticezk_ml_steganalysis as steg  # noqa: E402
 
-RESULTS = ROOT / "benchmark" / "results" / "q2"
-CASES_FILE = ROOT / "benchmark" / "latticezk_q2_cases.json"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
+CASES_FILE = ROOT / "benchmark" / "latticezk_v3_cases.json"
 CARRIER_MIN = 4
 SEED = 20261019
 

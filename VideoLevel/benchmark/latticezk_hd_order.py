@@ -11,7 +11,7 @@ carriers a prefix uses, which is what the quality depends on.
 
     python -m benchmark.latticezk_hd_order --video tmp/hd/park_joy_720p_q22_10f.h264 \
         --frames-per-segment 5 --carriers magnitude magnitude-geo --fill 0.25 0.5 0.9 \
-        --output benchmark/results/q2/hd_order_parkjoy720p.json
+        --output benchmark/results/hd_v2/hd_order_parkjoy720p.json
 """
 
 from __future__ import annotations

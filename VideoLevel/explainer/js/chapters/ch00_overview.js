@@ -5,6 +5,10 @@ import {
 } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
 import data from "../../data/results.js";
+
+// Median proof timings of the v3 crypto benchmark, for the text below.
+const PROVE_MS = Math.round(data.crypto_v3.timings_ms.prove.median), VERIFY_MS = Math.round(data.crypto_v3.timings_ms.verify.median);
+const secs = (ms) => { const s = (ms / 1000).toFixed(2); return t(s, s.replace(".", ",")); };
 import * as L from "../lib/lattice.js";
 
 // One box per pipeline step; `n` is the chapter that explains it.
@@ -35,7 +39,7 @@ const VERIFY = [
   { title: t("Recompute", "Tính lại"), n: 12, text: t("Digest, positions hash, statement.", "Digest, positions hash, statement."),
     more: t("It recomputes the [[canonical digest]] and the [[positions hash]] from the stego video it holds, and builds the statement itself from its own pinned values.",
       "Người xác minh tính lại [[canonical digest|digest chuẩn hóa]] và [[positions hash]] từ video stego đang có, và tự dựng statement từ các giá trị đã ghim của mình.") },
-  { title: t("Verify proof", "Kiểm tra bằng chứng"), n: 8, text: t("Lattice check, ~18 ms.", "Kiểm tra lattice, ~18 ms."),
+  { title: t("Verify proof", "Kiểm tra bằng chứng"), n: 8, text: t(`Lattice check, ~${VERIFY_MS} ms.`, `Kiểm tra lattice, ~${VERIFY_MS} ms.`),
     more: t("It checks the opening proof against that statement. One changed pixel outside the carriers changes the digest, so the statement differs and the proof fails.",
       "Người xác minh kiểm tra opening proof với statement đó. Chỉ một điểm ảnh bị đổi ngoài carrier cũng làm đổi digest, nên statement khác đi và bằng chứng không qua.") },
   { title: t("Consume session", "Tiêu thụ phiên"), n: 14, text: t("Each challenge works once.", "Mỗi challenge chỉ dùng được một lần."),
@@ -99,7 +103,7 @@ export default {
           stat(t("In-band envelope", "Envelope in-band"), `${fmtInt(c.sizes_bytes.in_band_envelope)} B`, t("commitment + proof + header", "cam kết + bằng chứng + header")),
           stat(t("Prove (median)", "Tạo bằng chứng (trung vị)"), `${c.timings_ms.prove.median.toFixed(0)} ms`, t(`about ${c.mean_attempts.prove} tries (rejection sampling)`, `khoảng ${c.mean_attempts.prove} lần thử (rejection sampling)`)),
           stat(t("Verify (median)", "Kiểm tra (trung vị)"), `${c.timings_ms.verify.median.toFixed(0)} ms`, t("pure Python, one thread", "Python thuần, một luồng")),
-          stat(t("Groth16 proof, for scale", "Bằng chứng Groth16, để so sánh"), `${data.groth16.proof_size_bytes} B`, t("small, but not post-quantum", "nhỏ, nhưng không hậu lượng tử"))),
+          stat(t("Groth16 proof, for scale", "Bằng chứng Groth16, để so sánh"), `${(data.groth16 && data.groth16.groth16 && data.groth16.groth16.compact_proof_bytes) || c.sizes_bytes.baseline_groth16_proof} B`, t("small, but not post-quantum", "nhỏ, nhưng không hậu lượng tử"))),
         callout("warn", withTerms(t(`<b>Big, not tiny.</b> A lattice proof is about 60 times larger than a Groth16 proof. That is the price of post-quantum security without a [[trusted setup]]. A 100-frame CIF clip offers 10–550 kbit of carriers, so the proof still fits (chapter 2).`,
           `<b>Lớn, không nhỏ.</b> Bằng chứng lattice lớn hơn bằng chứng Groth16 khoảng 60 lần. Đó là cái giá của an toàn hậu lượng tử mà không cần [[trusted setup]]. Một clip CIF 100 khung có 10–550 kbit carrier, nên bằng chứng vẫn vừa (chương 2).`)))),
     );
@@ -128,7 +132,7 @@ export default {
           <li>Mỗi widget đều ghi rõ con số lấy từ đâu:</li>
         </ul>`))),
         el("ul", { style: { listStyle: "none", paddingLeft: "1.4em" } },
-          el("li", {}, badge("real"), t(" measured by the project's Python benchmarks on real video (benchmark/results/q2).", " đo bằng các benchmark Python của dự án trên video thật (benchmark/results/q2).")),
+          el("li", {}, badge("real"), t(" measured by the project's Python benchmarks on real video (benchmark/results/v3).", " đo bằng các benchmark Python của dự án trên video thật (benchmark/results/v3).")),
           el("li", {}, badge("live"), t(" real lattice cryptography running in your browser. The code reproduces the Python known-answer tests byte for byte.", " mật mã lattice thật chạy trong trình duyệt của bạn. Code tái tạo đúng từng byte các known-answer test của bản Python.")),
           el("li", {}, badge("model"), t(" toy numbers that show the idea; not the real sizes.", " số nhỏ minh họa ý tưởng; không phải kích thước thật."))),
         html(withTerms(t(`<ul>

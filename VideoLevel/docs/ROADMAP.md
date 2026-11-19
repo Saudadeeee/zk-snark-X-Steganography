@@ -107,7 +107,7 @@ gộp trên nhánh.
   protocol file, verify fail-closed; sống qua x264 CRF 18/23 và x265
   CRF 23 (31/36 lượt), 30/30 sửa đổi bị bắt kèm định vị (gồm đổi màu); PSNR 35–37 dB, không
   che giấu (`docs/ROBUST_MODE.md`, `benchmark/results/robust/`). (8) E2E toàn hệ
-  dưới v3: **8/8 kịch bản đạt** (`benchmark/results/q2/system_e2e_check_20261026.json`,
+  dưới v3: **8/8 kịch bản đạt** (`system_e2e_check_20261026.json`, nay thay bằng lần chạy lại `benchmark/results/v3/system_e2e_check.json`,
   gồm `inband_range32` 63 094 B trên 3 000 khung và `reg_codec_v1`); full test
   suite 1 196 pass. Còn chờ: đo lại steganalysis học máy, sweep HD.
 - 2026-10-26 (tiếp): CABAC nay gọi được từ CLI sản xuất (`--codec-policy cabac`,

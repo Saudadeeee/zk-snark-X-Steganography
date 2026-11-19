@@ -1,11 +1,11 @@
 """Side-by-side comparison of the magnitude-LSB and trailing-one-sign carriers.
 
-Pairs every ``<case>`` with ``<case>_t1`` from ``benchmark/results/q2`` and
+Pairs every ``<case>`` with ``<case>_t1`` from ``benchmark/results/v3`` and
 reports capacity, frames used, decoded quality, timing, classical
 steganalysis and learned steganalysis (leave-one-clip-out over the paired
 clips, same detector and features for both carriers).
 
-    python -m benchmark.latticezk_carrier_compare --output benchmark/results/q2/carrier_compare.md
+    python -m benchmark.latticezk_carrier_compare --output benchmark/results/v3/carrier_compare.md
 """
 
 from __future__ import annotations
@@ -22,8 +22,8 @@ if str(ROOT) not in sys.path:
 
 from benchmark import latticezk_ml_steganalysis as steg  # noqa: E402
 
-RESULTS = ROOT / "benchmark" / "results" / "q2"
-FEATURES = ROOT / "tmp" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
+FEATURES = ROOT / "tmp" / "v3"
 CARRIERS = (("magnitude", ""), ("t1", "_t1"), ("t1-spread", "_t1_spread"))
 RENAMED = {  # variant case names that differ from "<magnitude case><suffix>"
     ("hall_cif_q22_reg", "_t1"): "hall_monitor_cif_q22_reg_t1",

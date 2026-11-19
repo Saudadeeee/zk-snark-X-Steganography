@@ -3,9 +3,9 @@
 Groups the registered 4CIF runs by density (``_reg`` = 100 %, ``_reg_d50``,
 ``_reg_d25`` ...), evaluates learned steganalysis leave-one-clip-out within
 each density level, and writes a table plus
-``benchmark/results/q2/report/figures/density.pdf``.
+``benchmark/results/v3/report/figures/density.pdf``.
 
-    python -m benchmark.latticezk_density_report --output benchmark/results/q2/density_report.json
+    python -m benchmark.latticezk_density_report --output benchmark/results/v3/density_report.json
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ if str(ROOT) not in sys.path:
 
 from benchmark import latticezk_ml_steganalysis as steg  # noqa: E402
 
-RESULTS = ROOT / "benchmark" / "results" / "q2"
-FEATURES = ROOT / "tmp" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
+FEATURES = ROOT / "tmp" / "v3"
 REPORT = RESULTS / "report"
 CASE = re.compile(r"^(?P<clip>[a-z]+)4cif_q22_reg(?:_d(?P<density>\d+))?$")
 

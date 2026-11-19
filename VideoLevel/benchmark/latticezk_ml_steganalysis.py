@@ -21,8 +21,8 @@ the main protocol is leave-one-clip-out.  The attacker is strong: it trains on
 exact pairs from the same encoder settings and knows which frames carry bits.
 
     python -m benchmark.latticezk_ml_steganalysis features --cover c.h264 --stego s.h264 \\
-        --label coastguard --output tmp/q2/features_coastguard.npz
-    python -m benchmark.latticezk_ml_steganalysis evaluate tmp/q2/features_*.npz
+        --label coastguard --output tmp/v3/features_coastguard.npz
+    python -m benchmark.latticezk_ml_steganalysis evaluate tmp/v3/features_*.npz
 """
 
 from __future__ import annotations

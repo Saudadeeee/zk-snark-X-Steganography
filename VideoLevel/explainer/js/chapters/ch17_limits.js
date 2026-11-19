@@ -5,9 +5,6 @@ import { el, html, chapterHeader, idea, takeaway, callout, widget, badge, codeRe
 import { t } from "../lib/i18n.js";
 import data from "../../data/results.js";
 
-// Lower end of a "0.142-0.168" range, or the single value.
-const low = (s) => Number(String(s).split("-")[0]);
-
 export default {
   async render(root) {
     root.append(
@@ -22,25 +19,43 @@ export default {
       <p>Bộ phát hiện nhìn một khung hình và đoán "cover" hay "stego". Tỉ lệ lỗi [[p_e|P<sub>E</sub>]] là trung bình của báo nhầm và bỏ sót. P<sub>E</sub> = 0,5 là tung đồng xu (giấu hoàn hảo); P<sub>E</sub> = 0 là phát hiện hoàn hảo.</p>`))),
     );
 
-    const cnn = data.tables["CNN steganalysis"].rows.filter((r) => r[2] === "real");
-    const learned = data.tables["Learned steganalysis (1300 frame pairs, clips: city, coastguard, container, deadline, hall_monitor)"].rows;
-    const bestLearned = Math.min(...learned.map((r) => Number(r[2])));
-    const meters = [
-      [t("Classical LSB tests (PoV, SPA)", "Kiểm định LSB cổ điển (PoV, SPA)"), 0.5, t("no signal: p-values ≈ 1", "không có tín hiệu: p-value ≈ 1")],
-      [t(`Hand-made features + classifier (best of ${learned.length})`, `Đặc trưng thủ công + bộ phân loại (tốt nhất trong ${learned.length})`), bestLearned, t("weak signal", "tín hiệu yếu")],
-      ...cnn.map((r) => [`CNN, ${r[0]}, ${r[1]}`, low(r[5]), `P_E ${r[5]}, AUC ${r[6]}`]),
+    const learnedName = Object.keys(data.v3.tables).find((n) => n.startsWith("Learned steganalysis"));
+    const learned = learnedName ? data.v3.tables[learnedName].rows : [];
+    const bestLearned = learned.length ? Math.min(...learned.map((r) => Number(r[2]))) : null;
+    const meter = (label, pe, note) => [
+      el("div", { class: "small" }, `${label}: ${note}`),
+      pe == null ? el("p", { class: "small muted" }, t("not measured", "chưa đo"))
+        : bar(pe / 0.5, { kind: pe >= 0.4 ? "good" : pe >= 0.3 ? "warn" : "bad", label: `P_E ${pe.toFixed(3)}` }),
     ];
-    root.append(widget(el("span", {}, t("How well detectors do (frame level, real embedding strength) ", "Bộ phát hiện làm tốt đến đâu (mức khung, cường độ nhúng thật) "), badge("real")),
-      ...meters.flatMap(([label, pe, note]) => [
-        el("div", { class: "small" }, `${label}: ${note}`),
-        bar(pe / 0.5, { kind: pe >= 0.4 ? "good" : pe >= 0.3 ? "warn" : "bad", label: `P_E ${pe.toFixed(3)}` }),
-      ]),
+    root.append(widget(el("span", {}, t("How well detectors do on v3 videos (frame level, real embedding strength) ", "Bộ phát hiện làm tốt đến đâu trên video v3 (mức khung, cường độ nhúng thật) "), badge("real")),
+      ...meter(t("Classical LSB tests (PoV, SPA)", "Kiểm định LSB cổ điển (PoV, SPA)"), 0.5, t("no signal: p-values ≈ 1", "không có tín hiệu: p-value ≈ 1")),
+      ...meter(t(`Hand-made features + classifier (best of ${learned.length})`, `Đặc trưng thủ công + bộ phân loại (tốt nhất trong ${learned.length})`), bestLearned, t("weak signal", "tín hiệu yếu")),
       el("p", { class: "small muted" }, t("Full bar = P_E 0.5 (detector is guessing). Paired split = the detector saw frames of the same clips in training, which is the attacker's best case.",
         "Thanh đầy = P_E 0,5 (bộ phát hiện đang đoán mò). Paired split = bộ phát hiện đã thấy khung của cùng các clip khi huấn luyện, là trường hợp có lợi nhất cho kẻ tấn công."))));
 
+    // CNN runs need a CUDA GPU; they were made in the v1 sweep and are labelled as such.
+    const cnn = (data.cnn_v1 || []).filter((r) => r.amplify === 1 && (r.carrier === "magnitude" || r.carrier === "t1_spread"));
+    const groups = new Map();
+    for (const r of cnn) {
+      const key = `${r.carrier}|${r.protocol}`;
+      groups.set(key, [...(groups.get(key) || []), r]);
+    }
+    if (groups.size) {
+      root.append(widget(el("span", {}, t("CNN detector (earlier v1 sweep, GPU) ", "Bộ phát hiện CNN (đợt chạy v1 trước, GPU) "), badge("prior", t("v1 sweep", "đợt v1"))),
+        ...[...groups.entries()].flatMap(([key, runs]) => {
+          const [carrier, protocol] = key.split("|");
+          const pes = runs.map((r) => r.frame_p_e), aucs = runs.map((r) => r.frame_auc);
+          const range = (xs) => xs.length > 1 ? `${Math.min(...xs).toFixed(3)}–${Math.max(...xs).toFixed(3)}` : xs[0].toFixed(3);
+          return meter(`CNN, ${carrier === "t1_spread" ? "T1-spread" : "magnitude"}, ${protocol}`, Math.min(...pes),
+            `P_E ${range(pes)}, AUC ${range(aucs)} (${runs.length} seed${runs.length > 1 ? "s" : ""})`);
+        }),
+        el("p", { class: "small muted" }, t("Measured on an RTX 3060 GPU with the v1 envelope (7,589 B). The carriers and embedding code are the same in v3, but the v3 envelope is 15 % longer, so v3 changes about 15 % more carriers and can only be slightly easier to detect. Not re-run: the v3 host has no CUDA GPU (benchmark/results/cnn_v1/README.md).",
+          "Đo trên GPU RTX 3060 với envelope v1 (7 589 B). Carrier và mã nhúng ở v3 giống hệt, nhưng envelope v3 dài hơn 15 %, nên v3 đổi nhiều hơn khoảng 15 % carrier và chỉ có thể dễ phát hiện hơn một chút. Chưa chạy lại: máy v3 không có GPU CUDA (benchmark/results/cnn_v1/README.md)."))));
+    }
+
     root.append(
-      callout("bad", withTerms(t("<b>T1-sign carriers are detectable.</b> A CNN reaches P<sub>E</sub> 0.14–0.28 on T1-spread, and near 0 on whole segments. Use the default magnitude carrier when hiding matters, and treat T1 as a capacity option only.",
-        "<b>Carrier T1-sign bị phát hiện được.</b> CNN đạt P<sub>E</sub> 0,14–0,28 với T1-spread, và gần 0 khi xét cả segment. Khi cần che giấu, hãy dùng carrier magnitude mặc định, và chỉ coi T1 là lựa chọn để tăng dung lượng."))),
+      callout("bad", withTerms(t("<b>T1-sign carriers are detectable.</b> In the v1 sweep a CNN reached P<sub>E</sub> 0.14–0.28 on T1-spread, and near 0 on whole segments. Use the default magnitude carrier when hiding matters, and treat T1 as a capacity option only.",
+        "<b>Carrier T1-sign bị phát hiện được.</b> Trong đợt v1, CNN đạt P<sub>E</sub> 0,14–0,28 với T1-spread, và gần 0 khi xét cả segment. Khi cần che giấu, hãy dùng carrier magnitude mặc định, và chỉ coi T1 là lựa chọn để tăng dung lượng."))),
     );
 
     // Which inputs the pipeline refuses or cannot fit; the reasons come from the parsers
@@ -107,7 +122,8 @@ export default {
         <li>Biết được r hoặc thông điệp credential từ bằng chứng: zero-knowledge, với [[hiding]] dựa trên [[mlwe|Module-LWE]].</li>
       </ul>`))),
       codeRef([
-        { file: "benchmark/results/q2/SUMMARY.md", what: t("steganalysis tables", "các bảng steganalysis") },
+        { file: "benchmark/results/v3/SUMMARY.md", what: t("steganalysis tables", "các bảng steganalysis") },
+        { file: "benchmark/results/cnn_v1/README.md", what: t("CNN runs of the v1 sweep", "các lần chạy CNN của đợt v1") },
         { file: "docs/LATTICE_ZK_BDLOP_SPEC.md", what: t("security claims and their assumptions", "các khẳng định an toàn và giả định của chúng") },
         { file: "docs/CABAC_SUPPORT.md", what: t("which CABAC streams are supported", "những luồng CABAC nào được hỗ trợ") },
         { file: "docs/GOP_HD_SUPPORT.md", what: t("GOP and HD rules (IDR carriers, segment alignment)", "quy tắc GOP và HD (carrier IDR, căn segment)") },

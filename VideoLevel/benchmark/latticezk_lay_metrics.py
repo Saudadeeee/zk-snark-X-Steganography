@@ -8,8 +8,8 @@ against the raw Y4M source when the frame counts match, which separates the loss
 from compression from the loss from embedding. PSNR, SSIM and timings are copied
 from the E2E report so one file holds every per-case figure.
 
-    python -m benchmark.latticezk_lay_metrics --results benchmark/results/q2_v3 \
-        --stego-dir tmp/q2_v3 --output benchmark/results/q2_v3/lay_metrics_v3.json
+    python -m benchmark.latticezk_lay_metrics --results benchmark/results/v3 \
+        --stego-dir tmp/v3 --output benchmark/results/v3/lay_metrics.json
 """
 
 from __future__ import annotations

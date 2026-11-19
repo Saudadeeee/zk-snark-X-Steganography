@@ -57,7 +57,10 @@ run reg_gop8           $GOP8 --registered --gop-policy idr-carriers-inter-raw-v1
 # spreads the envelope over ~17 segments of the 3 000-frame clip.
 run inband_range32     data/encoded/coastguard_cif_q22_g1_3000f.h264 --adaptive-chunks --payload-range-bytes 32
 
-say "start unit_tests"
-$PY -B scripts/repro.py unit-tests > "$W/unit_tests.log" 2>&1
-say "end   unit_tests exit=$?"
+# SKIP_UNIT_TESTS=1 when the caller runs the unit tests itself (scripts/ops/run_v3_extras.sh).
+if [ -z "${SKIP_UNIT_TESTS:-}" ]; then
+  say "start unit_tests"
+  $PY -B scripts/repro.py unit-tests > "$W/unit_tests.log" 2>&1
+  say "end   unit_tests exit=$?"
+fi
 say "ALL DONE"

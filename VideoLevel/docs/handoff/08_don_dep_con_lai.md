@@ -27,7 +27,8 @@ Không file nào được giữ import hay đọc chúng.
 
 ## 2. Giữ có chủ đích
 
-- `benchmark/results/q2/**`, các kết quả `latticezk_*` (hệ thống hiện tại).
+- `benchmark/results/v3/**` (kết quả hiện tại), `cnn_v1/**` và `hd_v2/**` (không chạy lại
+  được trên máy v3; mỗi thư mục có README), `robust/**`.
 - `sec1_quality_data.json` (đọc bởi `test_phase7_regression_cases`).
 - `sec45_trust_evidence_data.json` và `trust_corpus_validation.json` (đọc bởi
   `src.legacy.trust.product_readiness` trong `test_future_trust_architecture`).

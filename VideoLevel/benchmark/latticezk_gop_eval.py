@@ -244,7 +244,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", type=Path, required=True)
     parser.add_argument("--work", type=Path, default=ROOT / "tmp" / "gop")
-    parser.add_argument("--results", type=Path, default=ROOT / "benchmark" / "results" / "q2")
+    parser.add_argument("--results", type=Path, default=ROOT / "benchmark" / "results" / "v3")
     parser.add_argument("--only", nargs="*", help="run only these case names")
     parser.add_argument("--data-root", type=Path, default=ROOT,
                         help="directory that holds the cases' data/raw/*.y4m sources")

@@ -44,7 +44,7 @@ báo cho:
   (`docs/LATTICE_ZK_BDLOP_SPEC.md`, Mục 4);
 - mã Python thuần, di động, chạy trên host mục tiêu;
 - một proof 7 520 byte (`bdlop-open-128-v1`; 8 096 byte với v2) đã được mang qua
-  H.264 và verify chỉ từ video (`docs/LATTICE_ZK_BDLOP_PLAN.md`, Mục 7).
+  H.264 và verify chỉ từ video (kết quả v3: `benchmark/results/v3/`).
 
 Cái giá là mã tự cài đặt và chưa audit, và soundness là relaxed thay vì chính
 xác.

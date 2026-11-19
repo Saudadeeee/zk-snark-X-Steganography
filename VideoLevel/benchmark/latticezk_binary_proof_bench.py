@@ -1,7 +1,7 @@
 """Size and timing benchmark for the BDLOP binary-message proof (roadmap B2).
 
     python -m benchmark.latticezk_binary_proof_bench --runs 20 \
-        --output benchmark/results/q2/binary_proof_bench.json
+        --output benchmark/results/v3/binary_proof_bench.json
 
 Every run draws a fresh random 256-bit message, commitment randomness and
 prover entropy, so the attempt count (and with it the prover time) follows the

@@ -1,5 +1,5 @@
 # Direct Python dependencies of the lattice-ZK evaluation, pinned to the
-# Python 3.12.10 environment that produced benchmark/results/q2 (2026-10-21).
+# environment that produced benchmark/results/v3 (Python 3.12.13, 2026-11-19).
 # requirements.lock is compiled from this file with hashes; see its header.
 # scikit-learn: learned steganalysis (benchmark/latticezk_ml_steganalysis.py).
 # pytest: test runner for scripts/run_unit_tests and CI.

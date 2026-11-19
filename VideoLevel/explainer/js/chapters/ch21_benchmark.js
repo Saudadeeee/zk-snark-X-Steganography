@@ -5,9 +5,16 @@ import { el, html, chapterHeader, idea, takeaway, callout, widget, badge, codeRe
 import { t } from "../lib/i18n.js";
 import data from "../../data/results.js";
 
+// Median proof timings of the v3 crypto benchmark, for the text below.
+const PROVE_MS = Math.round(data.crypto_v3.timings_ms.prove.median), VERIFY_MS = Math.round(data.crypto_v3.timings_ms.verify.median);
+const secs = (ms) => { const s = (ms / 1000).toFixed(2); return t(s, s.replace(".", ",")); };
+
 const v3 = data.v3;
 const cases = v3.lay_metrics.cases;
 const prior = data.prior_groth16;
+// Groth16 and PLONK re-run on the v3 host (benchmark/latticezk_groth16_rerun.py); null until it runs.
+const rerun = data.groth16 && data.groth16.groth16 ? data.groth16 : null;
+const cross = data.crosscheck_v3;
 const base = v3.baselines;
 const est = data.estimates["bdlop-open-128-v3"];
 
@@ -18,15 +25,20 @@ const range = (xs, digits = 1) => `${dec(Math.min(...xs), digits)}–${dec(Math.
 const signed = (n) => (n > 0 ? `+${n}` : String(n));
 const label = (c) => t(`${c.case} (${c.resolution}, ${c.frames} frames, ${c.carrier}, ${c.mode.startsWith("in-band") ? "in-band" : "registered"})`,
   `${c.case} (${c.resolution}, ${c.frames} khung, ${c.carrier}, ${c.mode.startsWith("in-band") ? "in-band" : "registered"})`);
+// Ranges quoted in the takeaway: VMAF of stego against cover, and minutes per clip for embed + verify.
+const vmafs = cases.map((c) => (c.vmaf_stego_vs_cover ? c.vmaf_stego_vs_cover.vmaf_mean : null)).filter((x) => x !== null);
+const VMAF_RANGE = vmafs.length ? range(vmafs, 2) : "?";
+const runMinutes = cases.filter((c) => typeof c.embed_s === "number" && typeof c.verify_s === "number").map((c) => (c.embed_s + c.verify_s) / 60);
+const RUN_MIN = runMinutes.length ? `${Math.max(1, Math.floor(Math.min(...runMinutes)))}–${Math.ceil(Math.max(...runMinutes))}` : "?";
 const carrierName = (c) => (c === "t1" ? t("T1 sign", "dấu T1") : "magnitude");
 
 // Security of each layer of this system, in bits (log2 of the attack cost).
 const LAYERS = [
   { part: "proof", name: t("BDLOP binding (M-SIS): change the committed payload", "Ràng buộc BDLOP (M-SIS): đổi payload đã cam kết"), classical: est.msis_binding.classical_bits, quantum: est.msis_binding.quantum_bits,
     note: t(`core-SVP, block size ${est.msis_binding.block_size}, research/bdlop_params/estimate_v3.json`, `core-SVP, kích thước khối ${est.msis_binding.block_size}, research/bdlop_params/estimate_v3.json`) },
-  { part: "proof", name: t("BDLOP hiding (M-LWE): read the payload from the commitment", "Che giấu BDLOP (M-LWE): đọc payload từ cam kết"), classical: 164, quantum: 150,
-    note: t("dual hybrid attack, the lowest of the estimators in research/bdlop_params/CROSSCHECK.md (primal gives 169/153)",
-      "tấn công dual hybrid, thấp nhất trong các bộ ước lượng ở research/bdlop_params/CROSSCHECK.md (primal cho 169/153)") },
+  { part: "proof", name: t("BDLOP hiding (M-LWE): read the payload from the commitment", "Che giấu BDLOP (M-LWE): đọc payload từ cam kết"), classical: Math.floor(cross.mlwe_dual_hybrid.classical), quantum: Math.floor(cross.mlwe_dual_hybrid.quantum),
+    note: t(`dual hybrid attack, the lowest of the estimators in research/bdlop_params/CROSSCHECK.md (primal gives ${Math.floor(cross.mlwe_primal_usvp.classical)}/${Math.floor(cross.mlwe_primal_usvp.quantum)})`,
+      `tấn công dual hybrid, thấp nhất trong các bộ ước lượng ở research/bdlop_params/CROSSCHECK.md (primal cho ${Math.floor(cross.mlwe_primal_usvp.classical)}/${Math.floor(cross.mlwe_primal_usvp.quantum)})`) },
   { part: "proof", name: t("Fiat–Shamir challenge: guess the challenge before proving", "Thử thách Fiat–Shamir: đoán thử thách trước khi chứng minh"), classical: Math.floor(est.challenge_space_bits), quantum: 128,
     note: t(`challenge space 2^${est.challenge_space_bits}; Grover halves the exponent, capped at the 256-bit SHAKE-256 output`,
       `không gian thử thách 2^${String(est.challenge_space_bits).replace(".", ",")}; Grover chia đôi số mũ, tối đa bằng đầu ra 256 bit của SHAKE-256`) },
@@ -136,7 +148,7 @@ function sectionQuality(root) {
     el("p", { class: "small" }, t("PSNR of the whole stego video against its cover. Higher is closer to the cover. The clips and payloads differ, so read this as a rough comparison.",
       "PSNR của cả video stego so với cover của nó. Càng cao càng gần cover. Clip và payload khác nhau, nên chỉ coi đây là so sánh thô.")),
     el("div", { class: "cmp-row ours" }, el("span", { class: "name" }, t("This work (lattice proof, 8.7–16.4 kB) ", "Dự án này (bằng chứng lattice, 8,7–16,4 kB) "), badge("real")), bar((Math.max(...psnrs) - 30) / 30, { kind: "good", label: `${range(psnrs)} dB` })),
-    el("div", { class: "cmp-row" }, el("span", { class: "name" }, t(`Earlier Groth16 project (${prior.payload_bytes} B payload, akiyo) `, `Dự án Groth16 trước (payload ${prior.payload_bytes} B, akiyo) `), badge("prior")), bar((priorPsnr - 30) / 30, { label: `${t(String(priorPsnr), String(priorPsnr).replace(".", ","))} dB` })),
+    el("div", { class: "cmp-row" }, el("span", { class: "name" }, t(`Earlier Groth16 project (${prior.payload_bytes} B payload, akiyo, recorded) `, `Dự án Groth16 trước (payload ${prior.payload_bytes} B, akiyo, số ghi lại) `), badge("prior")), bar((priorPsnr - 30) / 30, { label: `${t(String(priorPsnr), String(priorPsnr).replace(".", ","))} dB` })),
     el("div", { class: "cmp-row" }, el("span", { class: "name" }, t("Robust mode, survives re-encoding (chapter 17) ", "Chế độ robust, chịu được mã hóa lại (chương 17) "), badge("real")), bar((Math.max(...robust) - 30) / 30, { kind: "warn", label: `${range(robust)} dB` })),
     el("p", { class: "small muted" }, t("Bars start at 30 dB. The earlier project hid about 40 times less data, so it changed fewer coefficients. Robust mode must change the picture itself so the mark survives re-compression, which costs more quality.",
       "Các thanh bắt đầu từ 30 dB. Dự án trước giấu ít dữ liệu hơn khoảng 40 lần, nên sửa ít hệ số hơn. Chế độ robust phải sửa chính hình ảnh để dấu còn sống sau khi nén lại, nên tốn chất lượng hơn."))));
@@ -166,29 +178,30 @@ function sectionTime(root) {
   root.append(callout("info", t(`<b>Where the time goes.</b> Commit + prove + verify of the lattice proof take ${(crypto * 1000).toFixed(0)} ms together, about ${share} % of a typical ${Math.round(cifEmbed)} s CIF embed. The rest is pure-Python H.264 parsing and carrier analysis. A native parser would remove most of it; the proof itself is not the bottleneck.`,
     `<b>Thời gian đi đâu.</b> Cam kết + chứng minh + xác minh của bằng chứng lattice cộng lại mất ${(crypto * 1000).toFixed(0)} ms, khoảng ${share} % của một lần nhúng CIF điển hình ${Math.round(cifEmbed)} s. Phần còn lại là phân tích H.264 và phân tích carrier bằng Python thuần. Một bộ phân tích native sẽ bỏ được phần lớn chỗ đó; bản thân bằng chứng không phải nút thắt.`)));
 
-  const g = prior.groth16, p = prior.plonk, e = prior.e2e_foreman_cif_300f;
+  const g = rerun && rerun.groth16, p = rerun && rerun.plonk, e = prior.e2e_foreman_cif_300f;
   const yes = t("yes", "có"), no = t("no", "không");
+  const NA = t("not measured", "chưa đo");
   const rowsProof = [
     [t("BDLOP opening proof (this work)", "Bằng chứng mở BDLOP (dự án này)"), badge("real"), tm.prove.median.toFixed(0), dec(tm.verify.median), yes],
-    [t("Groth16, snarkjs (earlier project)", "Groth16, snarkjs (dự án trước)"), badge("prior"), fmtInt(g.prove_ms), fmtInt(g.verify_ms), no],
-    [t("PLONK, snarkjs (earlier project)", "PLONK, snarkjs (dự án trước)"), badge("prior"), fmtInt(p.prove_ms), fmtInt(p.verify_ms), no],
+    [t("Groth16, snarkjs (earlier project, re-run here)", "Groth16, snarkjs (dự án trước, chạy lại ở đây)"), badge("real"), g ? fmtInt(g.prove_ms_median) : NA, g ? fmtInt(g.verify_ms_median) : NA, no],
+    [t("PLONK, snarkjs (earlier project, re-run here)", "PLONK, snarkjs (dự án trước, chạy lại ở đây)"), badge("real"), p ? fmtInt(p.prove_ms_median) : NA, p ? fmtInt(p.verify_ms_median) : NA, no],
     [t("ISW21 lattice proof (recorded)", "Bằng chứng lattice ISW21 (đã ghi lại)"), badge("real"), base.isw21_recorded.prove_ms, base.isw21_recorded.verify_ms, t("assumption broken", "giả định đã bị phá")],
     [t("ML-DSA-65 signature (not a proof)", "Chữ ký ML-DSA-65 (không phải bằng chứng)"), badge("real"), dec(base.ml_dsa.ml_dsa_65.sign.median_ms, 2), dec(base.ml_dsa.ml_dsa_65.verify.median_ms, 3), yes],
     [t("ML-DSA-44 signature (not a proof)", "Chữ ký ML-DSA-44 (không phải bằng chứng)"), badge("real"), dec(base.ml_dsa.ml_dsa_44.sign.median_ms, 2), dec(base.ml_dsa.ml_dsa_44.verify.median_ms, 3), yes],
-    [t("Ed25519 signature (earlier project)", "Chữ ký Ed25519 (dự án trước)"), badge("prior"), prior.other_primitives.ed25519.sign_ms, prior.other_primitives.ed25519.verify_ms, no],
-    [t("RSA-PSS-2048 signature (earlier project)", "Chữ ký RSA-PSS-2048 (dự án trước)"), badge("prior"), prior.other_primitives.rsa_pss_2048.sign_ms, prior.other_primitives.rsa_pss_2048.verify_ms, no],
+    [t("Ed25519 signature (earlier project, recorded)", "Chữ ký Ed25519 (dự án trước, số ghi lại)"), badge("prior"), prior.other_primitives.ed25519.sign_ms, prior.other_primitives.ed25519.verify_ms, no],
+    [t("RSA-PSS-2048 signature (earlier project, recorded)", "Chữ ký RSA-PSS-2048 (dự án trước, số ghi lại)"), badge("prior"), prior.other_primitives.rsa_pss_2048.sign_ms, prior.other_primitives.rsa_pss_2048.verify_ms, no],
   ];
   const oursName = rowsProof[0][0];
   root.append(widget(t("The cryptography alone, compared", "Riêng phần mật mã, so sánh"),
     dataTable([t("Scheme", "Lược đồ"), t("Source", "Nguồn"), t("Make (ms)", "Tạo (ms)"), t("Check (ms)", "Kiểm tra (ms)"), t("Post-quantum", "Hậu lượng tử")], rowsProof, { num: [2, 3], hl: (r) => r[0] === oursName }),
-    el("p", { class: "small muted" }, t("The snarkjs times include starting Node.js. Signatures only say who signed; they do not hide the payload or prove a statement about it.",
-      "Thời gian snarkjs gồm cả khởi động Node.js. Chữ ký chỉ cho biết ai ký; chúng không che giấu payload và không chứng minh statement nào về nó."))));
+    el("p", { class: "small muted" }, t(`The snarkjs times include starting Node.js. "Recorded" rows come from the earlier project's own runs on another laptop (${prior.host}). Signatures only say who signed; they do not hide the payload or prove a statement about it.`,
+      `Thời gian snarkjs gồm cả khởi động Node.js. Các hàng "số ghi lại" lấy từ lần chạy của dự án trước trên một laptop khác (${prior.host}). Chữ ký chỉ cho biết ai ký; chúng không che giấu payload và không chứng minh statement nào về nó.`))));
 
   const robust = data.robust;
   root.append(widget(t("Whole system, compared", "Cả hệ thống, so sánh"),
     dataTable([t("System", "Hệ thống"), t("Source", "Nguồn"), "Video", t("Send (s)", "Gửi (s)"), t("Receive (s)", "Nhận (s)"), t("Hidden data", "Dữ liệu ẩn")], [
       [t("This work, lattice proof", "Dự án này, bằng chứng lattice"), badge("real"), t("CIF, 300 frames", "CIF, 300 khung"), String(Math.round(cifEmbed)), String(Math.round(median(cifRuns.map((c) => c.verify_s)))), "8 741 B"],
-      [t("Earlier Groth16 project", "Dự án Groth16 trước"), badge("prior"), t("foreman CIF, 300 frames", "foreman CIF, 300 khung"), String(e.sender_s), String(e.receiver_s), `${prior.payload_bytes} B`],
+      [t(`Earlier Groth16 project (recorded, ${prior.host})`, `Dự án Groth16 trước (số ghi lại, ${prior.host})`), badge("prior"), t("foreman CIF, 300 frames", "foreman CIF, 300 khung"), String(e.sender_s), String(e.receiver_s), `${prior.payload_bytes} B`],
       [t("Robust mode (this repository)", "Chế độ robust (repository này)"), badge("real"), t("CIF, 300 frames", "CIF, 300 khung"), range(robust.map((r) => r.embed_s)), range(robust.map((r) => r.verify_s)), t("watermark + ECC", "watermark + ECC")],
     ], { num: [3, 4] }),
     el("p", { class: "small muted" }, t("The earlier project wrote 64 bits per IDR frame from inside a native C encoder and checked a 129-byte proof. This work writes about 70 kbit and parses the video in Python, so it is about 50–100 times slower end to end.",
@@ -210,9 +223,9 @@ function sectionSize(root) {
   const max = Math.log10(30000);
   const items = [
     [t("Ed25519 signature (not post-quantum)", "Chữ ký Ed25519 (không hậu lượng tử)"), 64, "prior"],
-    [t("Groth16 proof, compact (not post-quantum)", "Bằng chứng Groth16, dạng gọn (không hậu lượng tử)"), prior.groth16.proof_bytes, "prior"],
+    ...(rerun ? [[t("Groth16 proof, compact (not post-quantum)", "Bằng chứng Groth16, dạng gọn (không hậu lượng tử)"), rerun.groth16.compact_proof_bytes, "real"]] : []),
     [t("RSA-2048 signature (not post-quantum)", "Chữ ký RSA-2048 (không hậu lượng tử)"), 256, "prior"],
-    [t("PLONK proof, JSON (not post-quantum)", "Bằng chứng PLONK, JSON (không hậu lượng tử)"), prior.plonk.proof_json_bytes, "prior"],
+    ...(rerun && rerun.plonk ? [[t("PLONK proof, JSON (not post-quantum)", "Bằng chứng PLONK, JSON (không hậu lượng tử)"), rerun.plonk.proof_json_bytes, "real"]] : []),
     [t("ML-DSA-44 signature", "Chữ ký ML-DSA-44"), base.ml_dsa.ml_dsa_44.signature_bytes, "real"],
     [t("ML-DSA-65 signature", "Chữ ký ML-DSA-65"), base.ml_dsa.ml_dsa_65.signature_bytes, "real"],
     [t("BDLOP opening proof (this work)", "Bằng chứng mở BDLOP (dự án này)"), base.bdlop_open_128.proof_bytes, "real", true],
@@ -405,8 +418,8 @@ export default {
   async render(root) {
     root.append(
       ...chapterHeader(21, t("Benchmark in plain numbers", "Benchmark bằng con số dễ hiểu"),
-        withTerms(t("What a user would ask: does the video still look the same, how long does it take, how big is it, how much video is needed, and how hard is it to break? Numbers come from the v3 sweep (<code>benchmark/results/q2_v3/</code>), one row per real Xiph test clip.",
-          "Những điều người dùng sẽ hỏi: video còn trông như cũ không, mất bao lâu, lớn cỡ nào, cần bao nhiêu video, và khó phá đến đâu? Các con số lấy từ đợt chạy v3 (<code>benchmark/results/q2_v3/</code>), mỗi hàng là một clip thử Xiph thật."))),
+        withTerms(t("What a user would ask: does the video still look the same, how long does it take, how big is it, how much video is needed, and how hard is it to break? Numbers come from the v3 sweep (<code>benchmark/results/v3/</code>), one row per real Xiph test clip.",
+          "Những điều người dùng sẽ hỏi: video còn trông như cũ không, mất bao lâu, lớn cỡ nào, cần bao nhiêu video, và khó phá đến đâu? Các con số lấy từ đợt chạy v3 (<code>benchmark/results/v3/</code>), mỗi hàng là một clip thử Xiph thật."))),
       idea(t("Idea in one sentence", "Ý chính trong một câu"), t("The hidden proof leaves the picture visually unchanged and the file the same size, and its weakest part would take 2<sup>128</sup> tries even for a quantum attacker; the price is a few minutes of Python work per 10-second clip.",
         "Bằng chứng ẩn giữ hình ảnh như cũ bằng mắt thường và file cùng kích thước, và phần yếu nhất của nó cần 2<sup>128</sup> lần thử ngay cả với kẻ tấn công lượng tử; cái giá là vài phút xử lý Python cho mỗi clip 10 giây.")),
       el("div", { class: "legend-row" }, badge("real"), t("measured in this repository", "đo trong repository này"), badge("prior"), t("measured by the earlier Groth16 project", "đo bởi dự án Groth16 trước"),
@@ -425,14 +438,14 @@ export default {
       codeRef([
         { file: "benchmark/latticezk_video_e2e.py", what: t("end-to-end runs: embed, verify, replay and tamper checks", "các lần chạy end-to-end: nhúng, xác minh, kiểm tra phát lại và sửa bit") },
         { file: "benchmark/latticezk_lay_metrics.py", what: t("file size, bitrate and VMAF of the finished videos", "kích thước file, bitrate và VMAF của video hoàn chỉnh") },
-        { file: "benchmark/results/q2_v3/SUMMARY.md", what: t("the v3 tables (end to end, capacity, steganalysis, baselines)", "các bảng v3 (end-to-end, dung lượng, steganalysis, baseline)") },
-        { file: "benchmark/results/q2_v3/lay_metrics_v3.json", what: t("per-video size, bitrate and VMAF", "kích thước, bitrate và VMAF từng video") },
+        { file: "benchmark/results/v3/SUMMARY.md", what: t("the v3 tables (end to end, capacity, steganalysis, baselines)", "các bảng v3 (end-to-end, dung lượng, steganalysis, baseline)") },
+        { file: "benchmark/results/v3/lay_metrics.json", what: t("per-video size, bitrate and VMAF", "kích thước, bitrate và VMAF từng video") },
         { file: "research/bdlop_params/CROSSCHECK.md", what: t("lattice security estimates from several estimators", "ước lượng bảo mật lattice từ nhiều bộ ước lượng") },
         { file: "benchmark/results/robust/robust_transcode_20261026_fp2.json", what: t("robust-mode re-encoding and tamper runs", "các lần chạy mã hóa lại và sửa đổi của chế độ robust") },
         { file: "explainer/tools/export_data.py", what: t("copies all of this into explainer/data/results.js, with the sources of the cited numbers", "chép tất cả vào explainer/data/results.js, kèm nguồn của các con số trích dẫn") },
       ]),
-      takeaway(t("Quality: VMAF 95–100 against the cover. Size: unchanged. Proof: 8.7 kB, made in 0.1 s and checked in 0.02 s. Whole run: 2–20 minutes per clip in pure Python. Security: 128 bits or more at every layer, also against quantum computers. Hidden from classical tests except unspread T1; learned detectors do only a little better than guessing.",
-        "Chất lượng: VMAF 95–100 so với cover. Kích thước: không đổi. Bằng chứng: 8,7 kB, tạo trong 0,1 s và kiểm tra trong 0,02 s. Cả lần chạy: 2–20 phút mỗi clip bằng Python thuần. Bảo mật: 128 bit trở lên ở mọi lớp, cả trước máy tính lượng tử. Qua mặt được phép thử cổ điển trừ T1 không trải đều; bộ phát hiện học máy chỉ tốt hơn đoán mò một chút.")),
+      takeaway(t(`Quality: VMAF ${VMAF_RANGE} against the cover. Size: unchanged. Proof: 8.7 kB, made in ${secs(PROVE_MS)} s and checked in ${secs(VERIFY_MS)} s. Whole run (embed + verify): ${RUN_MIN} minutes per clip in pure Python. Security: 128 bits or more at every layer, also against quantum computers. Hidden from classical tests except unspread T1; learned detectors do only a little better than guessing.`,
+        `Chất lượng: VMAF ${VMAF_RANGE} so với cover. Kích thước: không đổi. Bằng chứng: 8,7 kB, tạo trong ${secs(PROVE_MS)} s và kiểm tra trong ${secs(VERIFY_MS)} s. Cả lần chạy (nhúng + xác minh): ${RUN_MIN} phút mỗi clip bằng Python thuần. Bảo mật: 128 bit trở lên ở mọi lớp, cả trước máy tính lượng tử. Qua mặt được phép thử cổ điển trừ T1 không trải đều; bộ phát hiện học máy chỉ tốt hơn đoán mò một chút.`)),
     );
   },
 };

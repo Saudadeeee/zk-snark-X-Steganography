@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import statistics
 import sys
 import time
@@ -26,7 +27,7 @@ from src.lattice_zk import video_proof  # noqa: E402
 from src.lattice_zk.params import BDLOP_OPEN_128  # noqa: E402
 
 ISW21_RECORDED = {
-    "source": ("repository run 2026-10-01, Ubuntu 24.04 container on the same i7-12700H; "
+    "source": ("repository run 2026-10-01, Ubuntu 24.04 container on an Intel i7-12700H host; "
                "docs/lattice_zk_backend_candidate_isw21_20261001.md at commit 07c02d9; not re-run here"),
     "proof_bytes": 21_331,
     "in_video_envelope_bytes": 23_907,
@@ -87,7 +88,25 @@ def measure_ml_dsa(runs: int) -> dict[str, Any]:
     return results
 
 
+def cpu_name() -> str:
+    """Marketing name of the CPU when the OS exposes it, else platform.processor()."""
+    try:
+        if sys.platform == "win32":
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
 def measure_groth16(runs: int) -> dict[str, Any]:
+    if runs <= 0:
+        return {"skipped": "not measured by this driver (--groth16-runs 0)"}
     try:
         from benchmark.legacy.sec5_zkp import _measure_groth16
         return _measure_groth16(n_trials=runs)
@@ -98,7 +117,8 @@ def measure_groth16(runs: int) -> dict[str, Any]:
 def run(runs: int, groth16_runs: int) -> dict[str, Any]:
     bdlop = latticezk_crypto_bench.run("BDLOP_OPEN_128", runs)
     return {
-        "host_note": "Windows 11, Intel i7-12700H; single-threaded; BDLOP is pure Python",
+        "host_note": f"{platform.system()} {platform.release()}, {cpu_name()}; single-threaded; BDLOP is pure Python",
+        "host": {"cpu": cpu_name(), "system": platform.platform(), "python": platform.python_version()},
         "bdlop_open_128": {
             "proof_bytes": BDLOP_OPEN_128.proof_bytes,
             "commitment_bytes": BDLOP_OPEN_128.commitment_bytes,

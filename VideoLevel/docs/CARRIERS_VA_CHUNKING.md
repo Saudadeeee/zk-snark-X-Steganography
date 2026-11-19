@@ -128,7 +128,7 @@ cover/stego từ cùng bộ mã hóa và biết khung nào mang bit); 600 cặp 
 #### Mô phỏng dùng để chọn mô hình chi phí
 
 `benchmark/latticezk_adaptive_sim.py` (carrier ổn định thật, chỉ miền hệ số,
-bitstream không dựng lại; `benchmark/results/q2/adaptive_sim.json`):
+bitstream không dựng lại; `benchmark/results/v3/adaptive_sim.json`):
 
 | Quy tắc | Thay đổi (container / coastguard / deadline) | LOCO FLD P_E (hệ số) |
 |---|---|---|
@@ -143,7 +143,7 @@ Mọi chi phí theo nội dung mua "chỗ tốt hơn" của nó bằng 10-35 % t
 hơn, và trước các bộ dò này số thay đổi chiếm ưu thế. Do đó `uniform` là mặc
 định; `texture-magnitude-v1` vẫn có sẵn và được đo thật.
 
-#### E2E thật (`benchmark/results/q2/adaptive_e2e.json`)
+#### E2E thật (`benchmark/results/v3/adaptive_e2e.json`)
 
 Cả chín lượt verify từ video stego một mình (`verify_reason: ok`).
 
@@ -179,7 +179,7 @@ trưng kết hợp 0.433 / 0.415 / 0.373 so với 0.460 / 0.435 / 0.420. STC chi
 uniform dẫn trước ở mọi fold và bộ đặc trưng.
 
 CNN (`latticezk_cnn_steganalysis`, set `b1_magnitude` / `b1_adaptive`, GPU, cùng
-600 cặp khung; `benchmark/results/q2/adaptive_cnn_*.json`):
+600 cặp khung; `benchmark/results/cnn_v1/adaptive_cnn_*.json`):
 
 | Giao thức | trực tiếp frame P_E (AUC) | STC uniform frame P_E (AUC) |
 |---|---|---|
@@ -247,12 +247,12 @@ các digest ghi với 18c5123.
 ffmpeg -i data/encoded/container_cif_q22_g1.h264 -frames:v 200 -c copy tmp/b1/cuts/container_200.h264
 export ZKSTEGO_ANALYSIS_WORKERS=2
 python -m benchmark.latticezk_adaptive_sim --videos tmp/b1/cuts/{container,coastguard,deadline}_200.h264 \
-    --work tmp/b1/sim --output benchmark/results/q2/adaptive_sim.json          # ~25 phút
+    --work tmp/b1/sim --output benchmark/results/v3/adaptive_sim.json          # ~25 phút
 python -m benchmark.latticezk_adaptive_e2e --covers tmp/b1/cuts/{container,coastguard,deadline}_200.h264 \
-    --work tmp/b1/work --output benchmark/results/q2/adaptive_e2e.json          # ~75 phút, tuần tự
+    --work tmp/b1/work --output benchmark/results/v3/adaptive_e2e.json          # ~75 phút, tuần tự
 python -m benchmark.latticezk_cnn_steganalysis --encoded-dir tmp/b1/cuts --stego-dir tmp/b1/work \
     --reports-dir tmp/b1/work --cache-dir tmp/b1/cnn_cache train --set b1_adaptive --protocol loco \
-    --output benchmark/results/q2/adaptive_cnn_adaptive_loco.json             # ~5 phút trên RTX 3060
+    --output benchmark/results/cnn_v1/adaptive_cnn_adaptive_loco.json             # ~5 phút trên RTX 3060
 ```
 
 Một tiến trình E2E CIF được quan sát ở khoảng 0.65 GB resident.
@@ -428,7 +428,7 @@ cái sau:
 
 #### E2E thật (CIF, envelope registered `bdlop-open-128-v2`)
 
-Báo cáo: `benchmark/results/q2/adaptive_chunk_e2e_uneven_cif_q22_reg.json`.
+Báo cáo: `benchmark/results/v3/adaptive_chunk_e2e_uneven_cif_q22_reg.json`.
 
 Cắt là 300 khung CIF, QP 22, all-intra Baseline, dựng sao cho dung lượng không
 đều giữa các segment: 100 khung mỗi cái của coastguard, akiyo và container.
@@ -440,7 +440,7 @@ ffmpeg -i coastguard_cif.y4m -i akiyo_cif.y4m -i container_cif.y4m -filter_compl
   -c:v libx264 -profile:v baseline -g 1 -bf 0 -qp 22 -f h264 tmp/uneven_cif_q22_g1_300f.h264
 python -m benchmark.latticezk_video_e2e --video tmp/uneven_cif_q22_g1_300f.h264 \
   --output tmp/adaptive_e2e/uneven_stego.h264 \
-  --report benchmark/results/q2/adaptive_chunk_e2e_uneven_cif_q22_reg.json \
+  --report benchmark/results/v3/adaptive_chunk_e2e_uneven_cif_q22_reg.json \
   --registered --carrier magnitude --adaptive-chunks --min-chunk-bytes 2048
 ```
 
@@ -468,7 +468,7 @@ Plan mặc định (`min_chunk_bytes` 256) sẽ dùng cả ba segment ở đây
 
 #### Dry run lập kế hoạch dung lượng trên các scan 4CIF
 
-`python -m benchmark.latticezk_adaptive_chunk_plan --output benchmark/results/q2/adaptive_chunk_plan_4cif.json`
+`python -m benchmark.latticezk_adaptive_chunk_plan --output benchmark/results/v3/adaptive_chunk_plan_4cif.json`
 (plan mặc định, `fill_permille = density`). "sweep" là quy tắc chunk cố định của
 sweep, cỡ chunk ở 97 % segment đã scan nhỏ nhất. "best uniform" là một tìm kiếm
 vét cạn trên mọi kích thước chunk cố định.

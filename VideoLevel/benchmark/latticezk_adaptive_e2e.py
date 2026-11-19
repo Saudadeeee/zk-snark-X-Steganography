@@ -17,7 +17,7 @@ Case names are ``<clip>_cif_q22_reg_b1mag`` / ``..._b1adapt`` so the CNN script
 (``--set b1_magnitude`` / ``b1_adaptive``) can reuse the stego videos.
 
     python -m benchmark.latticezk_adaptive_e2e --covers tmp/cuts/container_200.h264 ... \\
-        --work tmp/adaptive --output benchmark/results/q2/adaptive_e2e.json
+        --work tmp/adaptive --output benchmark/results/v3/adaptive_e2e.json
 """
 
 from __future__ import annotations
@@ -138,7 +138,7 @@ def main() -> int:
     parser.add_argument("--covers", nargs="+", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--chunk-bytes", type=int, default=4200)
+    parser.add_argument("--chunk-bytes", type=int, default=4500)  # two chunks of the v3 envelope
     parser.add_argument("--modes", nargs="+", choices=sorted(MODES), default=sorted(MODES))
     arguments = parser.parse_args()
     arguments.work.mkdir(parents=True, exist_ok=True)

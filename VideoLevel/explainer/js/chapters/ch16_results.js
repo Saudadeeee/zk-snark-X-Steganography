@@ -1,4 +1,4 @@
-// Chapter 16: measured results: crypto benchmark (v3) and the result tables (v3 sweep, then the first v1 sweep).
+// Chapter 16: measured results: crypto benchmark and the result tables of the v3 sweep.
 
 import { el, html, chapterHeader, idea, takeaway, callout, widget, badge, codeRef, withTerms, select, dataTable, stat, fmtInt } from "../lib/ui.js";
 import { t } from "../lib/i18n.js";
@@ -11,8 +11,6 @@ const NOTES = {
     "Số bit có sẵn trên 100 khung với carrier magnitude mặc định. Bản mã hóa chất lượng thấp (QP 28) có quá ít hệ số khác 0."),
   "Targeted classical steganalysis": t("Classical tests for LSB-style changes: p-values near 1 and SPA close to the cover mean no detection.",
     "Các phép thử cổ điển cho kiểu thay đổi LSB: p-value gần 1 và SPA gần với video gốc nghĩa là không phát hiện được."),
-  "CNN steganalysis": t("A trained neural network. P_E = 0.5 means guessing. T1-spread is clearly detected; magnitude is not, at real strength.",
-    "Một mạng nơ-ron đã huấn luyện. P_E = 0,5 nghĩa là đoán mò. T1-spread bị phát hiện rõ; magnitude thì không, ở cường độ thật."),
   "Baselines": t("Prove/verify times of the lattice rows are single-threaded pure Python. ISW21 is a recorded earlier design whose KS assumption is broken.",
     "Thời gian chứng minh/xác minh của các hàng lattice là Python thuần, một luồng. ISW21 là một thiết kế cũ được ghi lại, có giả định KS đã bị phá."),
 };
@@ -27,8 +25,8 @@ export default {
     const [lo, hi] = [Math.floor(Math.min(...psnr)), Math.ceil(Math.max(...psnr))];
     root.append(
       ...chapterHeader(16, t("Measured results", "Kết quả đo"),
-        withTerms(t("Every number here comes from the project's benchmarks (<code>benchmark/results/q2/</code>), exported by <code>explainer/tools/export_data.py</code>. Quality is measured with [[psnr|PSNR]] and [[ssim|SSIM]], hiding with [[steganalysis]] (chapter 17).",
-          "Mọi con số ở đây đều lấy từ các benchmark của dự án (<code>benchmark/results/q2/</code>), xuất ra bằng <code>explainer/tools/export_data.py</code>. Chất lượng đo bằng [[psnr|PSNR]] và [[ssim|SSIM]], khả năng ẩn đo bằng [[steganalysis]] (chương 17)."))),
+        withTerms(t("Every number here comes from the project's benchmarks (<code>benchmark/results/v3/</code>), exported by <code>explainer/tools/export_data.py</code>. Quality is measured with [[psnr|PSNR]] and [[ssim|SSIM]], hiding with [[steganalysis]] (chapter 17).",
+          "Mọi con số ở đây đều lấy từ các benchmark của dự án (<code>benchmark/results/v3/</code>), xuất ra bằng <code>explainer/tools/export_data.py</code>. Chất lượng đo bằng [[psnr|PSNR]] và [[ssim|SSIM]], khả năng ẩn đo bằng [[steganalysis]] (chương 17)."))),
       idea(t("Idea in one sentence", "Ý chính trong một câu"), t("The proof is about 10 kB and takes a quarter of a second; the video work (decoding, carrier analysis, patching) takes minutes and dominates the total time.",
         "Bằng chứng khoảng 10 kB và mất khoảng một phần tư giây; phần xử lý video (giải mã, phân tích carrier, vá bitstream) mất vài phút và chiếm gần hết tổng thời gian.")),
       el("div", { class: "grid3" },
@@ -36,22 +34,21 @@ export default {
         stat(t("Verify (v3)", "Xác minh (v3)"), `${c.timings_ms.verify.median.toFixed(0)} ms`, t("median; pure Python", "trung vị; Python thuần")),
         stat(t("In-band envelope (v3)", "Envelope in-band (v3)"), `${fmtInt(c.sizes_bytes.in_band_envelope)} B`, t(`commitment ${fmtInt(c.sizes_bytes.commitment)} + proof ${fmtInt(c.sizes_bytes.opening_proof)}`, `cam kết ${fmtInt(c.sizes_bytes.commitment)} + bằng chứng ${fmtInt(c.sizes_bytes.opening_proof)}`))),
       el("p", { class: "small muted" }, t(c.note, "bản cài đặt tham chiếu bằng Python thuần, một luồng; không chạy thời gian hằng (not constant time)")),
-      callout("note", withTerms(t(`The full sweep was run twice. The <b>v3</b> sweep (production; 8,741-byte registered envelope) is listed first: ${verified} of ${ran.length} runs verified, and ${cases.length - ran.length} case did not fit its video. The first sweep used <b>v1</b> (7,589 bytes, hiding about 123 quantum bits, below the 128-bit target) and is kept below for comparison. Chapter 21 explains the v3 sweep in detail.`,
-        `Toàn bộ đợt chạy được thực hiện hai lần. Đợt <b>v3</b> (production; envelope registered 8 741 byte) được liệt kê trước: ${verified} / ${ran.length} lần chạy xác minh thành công, và ${cases.length - ran.length} trường hợp không vừa video. Đợt đầu dùng <b>v1</b> (7 589 byte, che giấu khoảng 123 bit lượng tử, dưới mốc 128 bit) và được giữ bên dưới để so sánh. Chương 21 giải thích chi tiết đợt v3.`))),
+      callout("note", withTerms(t(`All tables come from one sweep with the production set <b>v3</b> (8,741-byte registered envelope): ${verified} of ${ran.length} runs verified, and ${cases.length - ran.length} case(s) did not fit their video. Chapter 21 explains the sweep in detail.`,
+        `Mọi bảng lấy từ một đợt chạy duy nhất với bộ tham số production <b>v3</b> (envelope registered 8 741 byte): ${verified} / ${ran.length} lần chạy xác minh thành công, ${cases.length - ran.length} trường hợp không vừa video. Chương 21 giải thích chi tiết đợt chạy.`))),
     );
 
-    const sets = [["v3", data.v3.tables], ["v1", data.tables]];
-    const options = sets.flatMap(([set, tables]) => Object.keys(tables).map((n) => ({ value: `${set}|${n}`, label: `${set}: ${n}` })));
+    const options = Object.keys(data.v3.tables).map((n) => ({ value: n, label: n }));
     let choice = options[0].value;
     const out = el("div");
     const draw = () => {
-      const [set, name] = [choice.slice(0, 2), choice.slice(3)];
-      const table = (set === "v3" ? data.v3.tables : data.tables)[name];
+      const name = choice;
+      const table = data.v3.tables[name];
       const num = table.header.map((_, i) => i).filter((i) => table.rows.every((r) => /^[-\d.,/ ]+$|^--$/.test(r[i])));
       out.replaceChildren(
         el("p", { class: "small" }, noteFor(name)),
         dataTable(table.header, table.rows, { num }),
-        el("p", { class: "small muted" }, t(`${table.rows.length} rows, parameter set ${set}.`, `${table.rows.length} hàng, bộ tham số ${set}.`)));
+        el("p", { class: "small muted" }, t(`${table.rows.length} rows, parameter set v3.`, `${table.rows.length} hàng, bộ tham số v3.`)));
     };
     root.append(widget(el("span", {}, t("Result tables ", "Bảng kết quả "), badge("real")),
       el("div", { class: "controls" }, el("label", {}, t("Table ", "Bảng "), select(options, choice, (v) => { choice = v; draw(); }))),
@@ -76,12 +73,12 @@ export default {
       </ul>`))),
       codeRef([
         { file: "benchmark/latticezk_video_e2e.py", what: t("end-to-end driver (embed, verify, replay, tamper)", "driver end-to-end (nhúng, xác minh, phát lại, sửa bit)") },
-        { file: "benchmark/results/q2/SUMMARY.md", what: t("all tables in one file", "mọi bảng trong một file") },
+        { file: "benchmark/results/v3/SUMMARY.md", what: t("all tables in one file", "mọi bảng trong một file") },
         { file: "ARTIFACT.md", what: t("which driver produced which result table", "driver nào tạo ra bảng kết quả nào") },
         { file: "explainer/tools/export_data.py", what: t("copies the numbers into explainer/data/results.js", "chép các con số vào explainer/data/results.js") },
       ]),
-      takeaway(t(`The v3 proof takes about ${c.timings_ms.prove.median.toFixed(0)} ms to make and ${c.timings_ms.verify.median.toFixed(0)} ms to check in Python. Every v3 video run that fitted verified (${verified} of ${ran.length}), with ${lo}–${hi} dB PSNR on modified frames; the earlier v1 sweep did the same.`,
-        `Bằng chứng v3 mất khoảng ${c.timings_ms.prove.median.toFixed(0)} ms để tạo và ${c.timings_ms.verify.median.toFixed(0)} ms để kiểm tra bằng Python. Mọi lần chạy video v3 vừa video đều xác minh thành công (${verified} / ${ran.length}), PSNR ${lo}–${hi} dB trên các khung bị sửa; đợt v1 trước đó cũng vậy.`)),
+      takeaway(t(`The v3 proof takes about ${c.timings_ms.prove.median.toFixed(0)} ms to make and ${c.timings_ms.verify.median.toFixed(0)} ms to check in Python. Every v3 video run that fitted verified (${verified} of ${ran.length}), with ${lo}–${hi} dB PSNR on modified frames.`,
+        `Bằng chứng v3 mất khoảng ${c.timings_ms.prove.median.toFixed(0)} ms để tạo và ${c.timings_ms.verify.median.toFixed(0)} ms để kiểm tra bằng Python. Mọi lần chạy video v3 vừa video đều xác minh thành công (${verified} / ${ran.length}), PSNR ${lo}–${hi} dB trên các khung bị sửa.`)),
     );
   },
 };

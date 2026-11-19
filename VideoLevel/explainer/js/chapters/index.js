@@ -4,6 +4,7 @@
 import { t } from "../lib/i18n.js";
 
 export const PARTS = [
+  { title: t("Acceptance report", "Nghiệm thu"), chapters: [-1] },
   { title: t("Overview", "Tổng quan"), chapters: [0] },
   { title: t("I. Video as bits", "I. Video dưới dạng bit"), chapters: [1, 2, 3] },
   { title: t("II. Background: post-quantum math (optional)", "II. Nền tảng: toán hậu lượng tử (có thể bỏ qua)"), chapters: [4, 5, 6, 7] },
@@ -15,6 +16,7 @@ export const PARTS = [
 ];
 
 export const CHAPTERS = [
+  { n: -1, slug: "report", title: t("Acceptance report", "Báo cáo nghiệm thu"), file: "report.js" },
   { n: 0, slug: "big-picture", title: t("The big picture", "Bức tranh tổng thể"), file: "ch00_overview.js" },
   { n: 1, slug: "h264", title: t("From pixels to H.264", "Từ điểm ảnh đến H.264"), file: "ch01_h264.js" },
   { n: 2, slug: "carriers", title: t("Carriers: where the bits hide", "Carrier: bit được giấu ở đâu"), file: "ch02_carriers.js" },

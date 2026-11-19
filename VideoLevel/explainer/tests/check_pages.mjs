@@ -3,7 +3,7 @@
 // exceptions, failed requests and chapters that show the "failed to load" message.
 //
 //   node explainer/tests/check_pages.mjs            all chapters
-//   node explainer/tests/check_pages.mjs 7 8        only chapters 7 and 8
+//   node explainer/tests/check_pages.mjs 7 8        only chapters 7 and 8 ("report" = acceptance report)
 //   CHROME=/path/to/chrome node explainer/tests/check_pages.mjs
 //   SHOTS=some/dir node explainer/tests/check_pages.mjs 8   also save full-page PNG screenshots
 //   THEME=dark ...                                           check the dark theme
@@ -112,7 +112,7 @@ await send("Page.enable", {}, sessionId);
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId)).result.value;
 
 const { CHAPTERS } = await import(new URL("../js/chapters/index.js", import.meta.url));
-const wanted = process.argv.slice(2).map(Number);
+const wanted = process.argv.slice(2).map((x) => (x === "report" ? -1 : Number(x)));
 const list = CHAPTERS.filter((c) => !wanted.length || wanted.includes(c.n));
 
 await send("Page.navigate", { url: page }, sessionId);
@@ -157,7 +157,7 @@ async function checkChapter(hash, fresh) {
 let failed = 0;
 for (const chapter of list) {
   currentLabel = `ch${chapter.n}`;
-  const hash = chapter.n === 20 ? "#glossary" : `#ch-${chapter.n}`;
+  const hash = chapter.n === 20 ? "#glossary" : chapter.n === -1 ? "#report" : `#ch-${chapter.n}`;
   let before = problems.length;
   let state = await checkChapter(hash, false);
   let retried = 0;
@@ -172,7 +172,7 @@ for (const chapter of list) {
   await new Promise((r) => setTimeout(r, 300));
   if (process.env.SHOTS) {
     const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }, sessionId);
-    await writeFile(join(process.env.SHOTS, `ch${String(chapter.n).padStart(2, "0")}.png`), Buffer.from(shot.data, "base64"));
+    await writeFile(join(process.env.SHOTS, chapter.n < 0 ? "report.png" : `ch${String(chapter.n).padStart(2, "0")}.png`), Buffer.from(shot.data, "base64"));
   }
   // CLICK=1: exercise the widgets. Every select goes to its last, middle and first option, every
   // slider to its max, min and middle, then every button is pressed once. Exceptions, console

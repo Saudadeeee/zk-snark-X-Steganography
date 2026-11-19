@@ -1,6 +1,8 @@
 # Fully pinned, hashed Python dependencies of the lattice-ZK evaluation.
-# Direct requirements are in requirements.in. Transitive versions match the
-# environment that produced benchmark/results/q2 (ARTIFACT.md, 2026-10-21).
+# Direct requirements are in requirements.in and match the environment that
+# produced benchmark/results/v3. Transitive versions are those of the earlier
+# 2026-10-21 environment; the v3 host had a few newer transitive packages
+# (full list in ARTIFACT.md, section 2).
 #
 # Install (hash checking is on for every package):
 #   python -m pip install --require-hashes -r requirements.lock

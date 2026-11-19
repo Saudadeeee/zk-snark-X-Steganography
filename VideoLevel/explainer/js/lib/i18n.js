@@ -1,4 +1,4 @@
-// Language switch: English (default) or Vietnamese. Text is written in place as
+// Language switch: Vietnamese (default) or English. Text is written in place as
 // t("English", "Tiếng Việt"); a missing Vietnamese text falls back to English.
 // The language is read once when the page loads (from ?lang=, else the saved choice),
 // and switching reloads the page so that module-level text is built again.
@@ -15,7 +15,7 @@ function detect() {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (SUPPORTED.includes(saved)) return saved;
   } catch { /* private mode */ }
-  return "en";
+  return "vi";
 }
 
 export const LANG = typeof location === "undefined" ? "en" : detect();

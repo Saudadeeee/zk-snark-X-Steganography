@@ -1,28 +1,37 @@
 # Artifact: lattice-ZK proofs carried inside H.264 video
 
 This file tells a reviewer how to rerun the evaluation of the lattice
-zero-knowledge video system (`src/lattice_zk/`, parameter set
-`bdlop-open-128-v2`): from the unit tests (about a minute) through one short
-end-to-end run (10-15 minutes) to the full multi-clip sweep (tens of hours).
-Every command is run from `VideoLevel/`. Each step has a PowerShell (`.ps1`)
-and a POSIX (`.sh`) wrapper in `scripts/`. Both call `scripts/repro.py`, which
-needs only the standard library.
+zero-knowledge video system (`src/lattice_zk/`, production parameter set
+`bdlop-open-128-v3`). It covers the unit tests (about 90 s), one short
+end-to-end run (10-15 min) and the full sweep (tens of hours).
+Run every command from `VideoLevel/`. Each step has a PowerShell (`.ps1`) and a
+POSIX (`.sh`) wrapper in `scripts/`. Both call `scripts/repro.py`, which needs
+only the standard library.
 
-Status: research prototype. The protocol was implemented by the authors from
-published papers and has not been audited (see `docs/LATTICE_ZK_BDLOP_SPEC.md`).
+Status: research prototype. The authors implemented the protocol from
+published papers, and nobody has audited it (see `docs/LATTICE_ZK_BDLOP_SPEC.md`).
+
+All quoted results are in `benchmark/results/v3/`. They come from one host and
+one commit (section 2). Every report records the commit, the parameter set and
+the SHA-256 of its input cover.
 
 ## 1. Contents
 
 | Path | What it is |
 |---|---|
-| `src/lattice_zk/` | BDLOP commitment, opening / equality / linkage proofs, video statement and envelope, embed/verify pipeline, role-separated CLI |
-| `src/transport/blind_sync*.py`, `src/transport/blind_payload_chunks.py`, `src/core/analysis_cache.py`, `src/bitstream/` | Carrier analysis, chunk framing and CAVLC patching, used by the pipeline |
-| `src/registry/zkp_registry.py`, `src/registry/zkp_sessions.py`, `src/registry/lattice_pq.py` | ML-DSA-signed relation registry, one-use verifier sessions, ML-DSA-65 signer |
-| `research/bdlop_params/` | Core-SVP parameter estimation (`estimate.py`, output `bdlop_open_128_v2.estimate.json`; v1: `bdlop_open_128.estimate.json`) and known-answer vectors (`kat.py`, `kat_v2.json`; v1: `kat_v1.json`) |
-| `benchmark/latticezk_*.py`, `benchmark/latticezk_q2_cases.json` | Evaluation drivers: capacity scan, E2E, sweep, steganalysis, simulations, baselines, reports |
-| `benchmark/results/q2/` | Results behind the paper (JSON, `SUMMARY.md`, `carrier_compare.md`) |
-| `benchmark/results/latticezk_*_2026101*.json` | Earlier E2E, steganalysis and crypto-benchmark runs (2026-10-12/19) |
+| `src/lattice_zk/` | BDLOP commitment, opening / equality / linkage / binary / range proofs, video statement and envelope, embed/verify pipeline, role-separated CLI |
+| `src/transport/`, `src/core/`, `src/bitstream/` | Carrier analysis, chunk framing (ZKBC v1/v2), GOP policy, canonical video digest, CAVLC patching |
+| `src/registry/` | ML-DSA-signed relation registry, one-use verifier sessions (SQLite), ML-DSA-65 signer |
+| `research/bdlop_params/` | Core-SVP estimate (`estimate.py`, output `bdlop_open_128_v3.estimate.json`), lattice-estimator cross-check (`lattice_estimator_crosscheck_v3.json`, `CROSSCHECK.md`), known-answer vectors (`kat.py`, `kat_v3.json`; `kat_v1.json` and `kat_v2.json` keep old stego videos verifiable) |
+| `benchmark/latticezk_*.py` | Evaluation drivers: capacity scan, E2E, sweep, steganalysis, benchmarks, attack suite, Groth16 re-run, reports |
+| `benchmark/latticezk_v3_cases.json` | The 23 E2E cases of the sweep |
+| `benchmark/latticezk_gop_cases.json` | GOP > 1 cases |
+| `benchmark/results/v3/` | Every quoted result (JSON, `SUMMARY.md`, `report/`) |
+| `benchmark/results/cnn_v1/` | CNN steganalysis, needs a GPU, not re-run for v3 (README inside) |
+| `benchmark/results/hd_v2/` | 720p/1080p carrier order and memory profile; the HD sources are not in the manifest (README inside) |
+| `scripts/ops/run_v3_eval.sh`, `scripts/ops/run_v3_extras.sh` | The two scripts that produced `benchmark/results/v3/` |
 | `docs/proofs/` | Security model and proofs (LaTeX, `latexmk -pdf proofs.tex`) |
+| `explainer/` | Static site that presents the results; `explainer/tools/export_data.py` generates its data from `benchmark/results/v3/` |
 | `scripts/` | Reproduction wrappers, `repro.py`, `data_manifest.json` (URLs and SHA-256 of all inputs) |
 | `conftest.py`, `pytest.ini` | Skip tests whose gitignored local data is missing |
 | `../.github/workflows/videolevel-latticezk.yml` | CI: the unit-test step on Ubuntu, Python 3.12 |
@@ -34,24 +43,28 @@ get it.
 
 | | |
 |---|---|
-| CPU | Intel Core i7-12700H, 14 cores / 20 threads |
-| RAM | 24 GB (23.6 GiB visible to the OS) |
-| GPU | RTX 3060 (not used by any step below) |
-| OS | Windows 11 Pro 10.0.26100 |
-| Python | 3.12.10 (CPython, `.venv312`) |
-| FFmpeg | 8.0.1, gyan.dev "essentials" build, with libx264 core 165 r3223 0480cb0 |
+| CPU | AMD Ryzen 5 5625U, 6 cores / 12 threads |
+| RAM | 32 GB (31.4 GiB visible to the OS) |
+| GPU | NVIDIA RTX 3050 Laptop (not used by any step below) |
+| OS | Windows 11 Pro 10.0.26200 |
+| Python | 3.12.13 (CPython, `.venv312`) |
+| FFmpeg | 9.0.2, gyan.dev "full" build, with libx264 and libvmaf |
+
+The covers in `data/encoded/` were encoded earlier with FFmpeg 8.0.1 (section
+3.2). Their hashes match `scripts/data_manifest.json`, so the v3 runs used the
+same cover bytes as the earlier runs.
 
 Python packages: `requirements.lock` pins the direct dependencies. The full
-environment (`pip freeze`) was:
+environment was:
 
 ```text
-cffi==2.1.1  cloudpickle==3.1.2  colorama==0.4.6  contourpy==1.4.0  coverage==7.16.2
-cryptography==50.0.1  cycler==0.12.1  fonttools==4.66.0  ImageIO==2.38.0  iniconfig==2.3.0
-joblib==1.6.0  kiwisolver==1.5.1  lazy-loader==0.6  matplotlib==3.11.2  networkx==3.7
-numpy==2.5.3  packaging==26.3  pillow==12.3.0  pluggy==1.6.0  pqcrypto==1.0.0  psutil==7.2.2
-pycparser==3.0  Pygments==2.21.0  pyparsing==3.3.3  pytest==9.1.1  pytest-cov==7.1.0
-python-dateutil==2.9.0.post0  scikit-image==0.26.0  scikit-learn==1.7.2  scipy==1.18.1
-six==1.17.0  threadpoolctl==3.7.0  tifffile==2026.9.20
+cffi==2.1.1  cloudpickle==3.1.2  colorama==0.4.6  contourpy==1.4.0  cryptography==50.0.1
+cycler==0.12.1  fonttools==4.67.0  ImageIO==2.38.1  iniconfig==2.3.1  joblib==1.6.0
+kiwisolver==1.5.1  lazy-loader==0.6  matplotlib==3.11.2  networkx==3.7  numpy==2.5.3
+packaging==26.3  pillow==13.0.0  pluggy==1.7.0  pqcrypto==1.0.0  psutil==7.2.2
+pycparser==3.12  Pygments==2.21.0  pyparsing==3.3.3  pytest==9.1.1  python-dateutil==3.0.0
+scikit-image==0.26.0  scikit-learn==1.7.2  scipy==1.18.1  six==1.17.0  threadpoolctl==3.7.0
+tifffile==2026.10.15  tzdata==2026.5
 ```
 
 Install:
@@ -63,14 +76,15 @@ python -m venv .venv312                      # Python 3.12
 
 The wrappers use `.venv312` if it exists, otherwise `python3`/`python` (or
 `py -3.12` on Windows). Set `PYTHON` (`$env:PYTHON` in PowerShell) to choose
-another interpreter. `ffmpeg` and `ffprobe` must be on `PATH`; encoding needs
-an FFmpeg build with libx264.
+another interpreter. `ffmpeg` and `ffprobe` must be on `PATH`. Encoding needs
+an FFmpeg build with libx264, and the VMAF step needs libvmaf.
 
-Timings depend on the machine. The CAVLC analysis is single-threaded pure
-Python and takes up most of the embed and verify time; the proof itself takes
-about 0.1 s to prove and 0.02 s to verify. The E2E numbers in
-`benchmark/results/q2` were measured while two or three runs shared the
-machine.
+Timings depend on the machine. Most of the embed and verify time is the CAVLC
+analysis, which is single-threaded pure Python. The proof itself is small in
+comparison: see `crypto_bench.json` for prove and verify times. The sweep ran
+one case at a time (`--workers 1`) with 2 analysis workers
+(`ZKSTEGO_ANALYSIS_WORKERS=2`), so its timings are not inflated by parallel
+cases.
 
 ## 3. Data
 
@@ -94,17 +108,11 @@ All sequences come from the Xiph.org "derf" collection,
 | `soccer_4cif.y4m` | https://media.xiph.org/video/derf/y4m/soccer_4cif.y4m | 600 | 364 957 238 | `fb7f392cb7b4eb8bd3bc1de5b40b927237a98ca1a25aea509238ac949106438f` |
 | `foreman_cif_300f.y4m` | none (see note) | 300 | 45 621 058 | `8594d27de626d4ed6d76883247796b185ab31c7695bf174eedab55bd0de1adb9` |
 
-The hashes are those of the files the evaluation used, which were downloaded
-from derf. The download was not repeated for this artifact (the build machine
-had no network access), so the hashes have not been rechecked against the
-server. If `--download` reports a mismatch, compare frame count and header
-first: the server copy may have changed.
-
 `foreman_cif_300f.y4m` is not a byte copy of the derf `foreman_cif.y4m` (its
-header is `F10:1 A1:1 C420jpeg`) and the command that converted it was not
-recorded. Only one capacity row (`capacity_seg0_foreman_q22.json`, Foreman
-"cannot carry the envelope") depends on it, and the scripts treat it as
-optional.
+header is `F10:1 A1:1 C420jpeg`), and nobody recorded the command that
+converted it. Only one capacity row depends on it
+(`capacity_seg0_foreman_q22.json`, Foreman "cannot carry the envelope"), and
+the scripts treat it as optional.
 
 ### 3.2 Encoding
 
@@ -115,23 +123,21 @@ ffmpeg -i data/raw/<clip>.y4m [-frames:v N] -c:v libx264 -profile:v baseline \
        -g 1 -bf 0 -qp <QP> -threads <T> -f h264 data/encoded/<clip>_q<QP>_g1.h264
 ```
 
-`-threads` is 9 for CIF and 18 for 4CIF: these are the values x264 picked
-automatically on the evaluation machine. x264 writes its option string,
-thread count included, into an SEI NAL unit. With FFmpeg 8.0.1 / x264 r3223
-and these thread counts the command reproduces the reference files byte for
-byte. We checked this for 15 of the 16 covers that have a reference hash; the
-exception is Foreman (see above). A different x264 build or thread count gives
-the same decoded pixels for these all-intra encodes (we checked this for
-Container with 4 and 9 threads), but the SEI bytes and the SHA-256 change.
-Statement IDs may then differ too. Carrier positions and the measured
-quantities should not, but that has not been tested.
+`-threads` is 9 for CIF and 18 for 4CIF. x264 writes its option string, thread
+count included, into an SEI NAL unit. With FFmpeg 8.0.1 / x264 core 165 r3223
+and these thread counts, the command reproduces the reference files byte for
+byte. A different x264 build or thread count gives the same decoded pixels for
+these all-intra encodes (checked for Container with 4 and 9 threads), but the
+SEI bytes change, and so do the SHA-256 and the statement IDs. Carrier
+positions and the measured quantities should not change, but this has not been
+tested.
 
 Derived covers:
 
-| Cover | Command difference | SHA-256 |
-|---|---|---|
-| `coastguard_cif_q22_g1_3000f.h264` | `-stream_loop 9` before `-i` (the 300-frame clip looped 10 times; say so when quoting it) | `68d70717...ead405` |
-| `deadline_cif_q22_g1_1000f.h264` | `-frames:v 1000` | `ff35e477...ea072bd` |
+| Cover | Command difference |
+|---|---|
+| `coastguard_cif_q22_g1_3000f.h264` | `-stream_loop 9` before `-i` (the 300-frame clip looped 10 times; say so when you quote it) |
+| `deadline_cif_q22_g1_1000f.h264` | `-frames:v 1000` |
 
 `scripts/data_manifest.json` lists every cover, its source, QP, thread count
 and full SHA-256. To check or create everything:
@@ -147,9 +153,8 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_data.ps1 --download
 ```
 
 A wrong Y4M hash is always an error. A wrong cover hash is a warning unless
-`--strict-encoded` is given. The Foreman cover is never an error, because its
-mismatch is known. Time on the evaluation machine: about 5 s to hash the
-sources and 35 s to encode all 18 covers.
+you give `--strict-encoded`. The Foreman cover is never an error, because its
+mismatch is known.
 
 ## 4. How to run
 
@@ -158,39 +163,40 @@ sources and 35 s to encode all 18 covers.
 ```bash
 sh scripts/run_unit_tests.sh                     # POSIX
 powershell -ExecutionPolicy Bypass -File scripts\run_unit_tests.ps1   # Windows
+python scripts/repro.py unit-tests --junit-xml tmp/unit_tests.junit.xml
 ```
 
-The script checks that every file in `src/lattice_zk`,
-`research/bdlop_params`, `benchmark` and `scripts` compiles. It then runs 23
-pytest files (all `test_latticezk_*.py`, plus tests of the touched modules:
-carrier analysis and the analysis cache, RBSP patching, chunk framing, blind
-transport, sessions, session HTTP) and five script-style suites (lattice PQ
-stack, relation registry, video ZKP statement contract, LaZer context
-relation, fail-closed SIS prototype). It exits non-zero if any of them fails.
-Some fixtures are synthesised with `ffmpeg` (libx264) at run time. One test reads a
-gitignored cover and is skipped with a reason when the file is absent
-(`conftest.py`, marker `needs_data`). CI runs the same script
-(`.github/workflows/videolevel-latticezk.yml`).
+The script first checks that every file in `src/lattice_zk`,
+`research/bdlop_params`, `benchmark` and `scripts` compiles. It then runs 29
+pytest files and five script-style suites:
 
-Expected output on a clean checkout: `174 passed, 1 skipped` for pytest (v2 measurement pending), all
-script suites `OK`, `RESULT: PASS`.
+- 12 lattice-ZK test files (`LATTICE_ZK_PYTEST` in `scripts/repro.py`);
+- 17 test files of modules the pipeline uses (`TOUCHED_MODULE_PYTEST`: carrier
+  analysis and its cache, RBSP patching, chunk framing, blind transport,
+  sessions, session HTTP);
+- 5 script-style suites (`SCRIPT_SUITES`: lattice PQ stack, relation registry,
+  video ZKP statement contract, context relation, fail-closed SIS prototype).
+
+It exits non-zero if any of them fails. Some fixtures are synthesised with
+`ffmpeg` (libx264) at run time. Tests that read a gitignored cover are skipped
+with a reason when the file is absent (`conftest.py`, marker `needs_data`). CI
+runs the same script.
+
+The reference run on the v3 host is `benchmark/results/v3/unit_tests.junit.xml`.
 
 ### 4.2 Known-answer vectors (about 10 s)
 
-`src/runtest/test_latticezk_kat.py` (part of 4.1) regenerates the vectors and
-compares them with `research/bdlop_params/kat_v1.json` and `kat_v2.json`. To
-do it by hand for the production set:
+`src/runtest/test_latticezk_kat.py` (part of 4.1) regenerates the vectors for
+v1, v2 and v3 and compares them with the committed files. To do it by hand
+for the production set:
 
 ```bash
 mkdir -p tmp
-python research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V2 --output tmp/kat_check.json
-cmp tmp/kat_check.json research/bdlop_params/kat_v2.json      # Windows: fc /b; no output = identical
+python research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V3 --output tmp/kat_check.json
+cmp tmp/kat_check.json research/bdlop_params/kat_v3.json      # Windows: fc /b; no output = identical
 ```
 
-Checked for this artifact: the regenerated `kat_v1.json` is byte-identical
-(8 s) (v2 measurement pending).
-
-### 4.3 Parameter estimation (Table `tab:params`)
+### 4.3 Parameter estimation
 
 `estimate.py` uses the CRYSTALS security-estimates scripts at a pinned commit:
 
@@ -198,16 +204,21 @@ Checked for this artifact: the regenerated `kat_v1.json` is byte-identical
 git clone https://github.com/pq-crystals/security-estimates
 git -C security-estimates checkout 75c26949a902ca297b181375bfb7cfaf22cce784
 python research/bdlop_params/estimate.py --estimator security-estimates \
-       --parameter-set BDLOP_OPEN_128_V2 --output tmp/bdlop_open_128_v2.estimate.json
+       --parameter-set BDLOP_OPEN_128_V3 --output tmp/bdlop_open_128_v3.estimate.json
 ```
 
-Compare the result with `research/bdlop_params/bdlop_open_128_v2.estimate.json`
-(M-SIS binding 140/127 bits classical/quantum, M-LWE primal 169/153 bits). The
-claimed hiding level, 164/150 bits, is the lattice-estimator's dual hybrid
-(`research/bdlop_params/CROSSCHECK.md`).
-The parameter table of the former manuscript was transcribed by hand from that file. This
-step was not rerun for the artifact because the build machine had no network
-access.
+Compare the result with `research/bdlop_params/bdlop_open_128_v3.estimate.json`:
+
+| Problem | Classical / quantum bits (core-SVP) |
+|---|---|
+| M-SIS, binding | 172 / 156 |
+| M-LWE, hiding, primal | 169 / 153 |
+| M-LWE, hiding, dual-hybrid (lattice-estimator) | 164.9 / 150.3 |
+
+The dual-hybrid row is the weakest attack and the claimed hiding level. It
+comes from the independent lattice-estimator run
+(`research/bdlop_params/lattice_estimator_crosscheck_v3.json`; the procedure
+and container are in `CROSSCHECK.md`).
 
 ### 4.4 Short end-to-end reproduction (10-15 min, < 2 GB RAM)
 
@@ -217,125 +228,121 @@ powershell -ExecutionPolicy Bypass -File scripts\reproduce_small.ps1
 ```
 
 The script cuts the first 100 pictures of the cover at access-unit
-boundaries; this is a byte prefix of the cover, so no re-encoding is
-involved. It then runs `benchmark.latticezk_video_e2e` with the production
-parameter set (`BDLOP_OPEN_128`) in registered mode. That run creates an
-issuer key, a signed registry, a credential and a one-use session, embeds the
-8 165-byte envelope, and verifies from the stego video alone. Finally the
-script checks the report: production parameters, registered mode, expected
-envelope size, verification succeeded, payload absent from the output. The
-report, log and cut are written to `tmp/repro_small/run-<timestamp>/`.
+boundaries. The cut is a byte prefix of the cover, so there is no re-encoding.
+It then runs `benchmark.latticezk_video_e2e` with the production parameter
+set (`BDLOP_OPEN_128`, which is `bdlop-open-128-v3`) in registered mode. That
+run does these steps:
 
-Carrier choice: the registered envelope needs about 65.3 kbit. A 100-frame CIF
+1. It creates an issuer key, a signed registry, a credential and a one-use session.
+2. It embeds the 8 741-byte envelope.
+3. It verifies from the stego video alone.
+
+Finally the script checks the report: production parameters, registered mode,
+expected envelope size, verification succeeded, payload absent from the
+output. The report, log and cut go to `tmp/repro_small/run-<timestamp>/`.
+
+Carrier choice: the registered envelope needs about 70 kbit. A 100-frame CIF
 cut at QP 22 has 10-51 kbit of magnitude-LSB carriers but 470-550 kbit of
-trailing-one sign carriers, so the short run uses `--carrier t1` with an
-8 200-byte chunk (one segment). To exercise the default magnitude carrier,
-use 200 frames: `--carrier magnitude --frames 200` (chunk 4 200 B; about
+trailing-one sign carriers. The short run therefore uses `--carrier t1` with
+an 8 800-byte chunk (one segment). To exercise the default magnitude carrier,
+use 200 frames: `--carrier magnitude --frames 200` (chunk 4 400 B; about
 15 min). `--security-checks` also replays the consumed session and verifies a
 copy with one flipped bit. Both must be rejected, and each check costs one
 more full verification.
 
-Reference run on the evaluation machine: see section 7.
+Reference run on the v3 host: section 7.
 
 ### 4.5 Full reproduction (tens of hours)
 
+`benchmark/results/v3/` was produced by two scripts, run one after the other
+on an otherwise idle host:
+
 ```bash
-sh scripts/reproduce_all.sh --workers 2            # resumable; add --download on a fresh machine
-powershell -ExecutionPolicy Bypass -File scripts\reproduce_all.ps1 --workers 2
+bash scripts/ops/run_v3_eval.sh      # sweep, in-band linkage, learned steganalysis, benchmarks, VMAF, report
+bash scripts/ops/run_v3_extras.sh    # Groth16 re-run, GOP, adaptive carriers and chunks, unit tests,
+                                     # short reproduction, system E2E check, report
 ```
 
-Steps, in order. A step is skipped if all its outputs already exist, so an
-interrupted run resumes where it stopped:
+Both scripts log each step to `tmp/v3/logs/`, record the commit and FFmpeg
+version in `tmp/v3/logs/progress.txt`, and skip steps whose output exists. A
+restart therefore resumes where the run stopped.
 
-| Step | Command (from `VideoLevel/`) | Output | Time on the evaluation machine |
-|---|---|---|---|
-| Data | `scripts/repro.py prepare-data` | `data/raw`, `data/encoded` | < 1 min (+ download) |
-| Capacity, CIF | `python -m benchmark.latticezk_capacity_scan data/encoded/<clip>_cif_q<QP>_g1.h264 --output benchmark/results/q2/capacity_<clip>_q<QP>.json` (Akiyo, Deadline, Foreman: `--segments 1`, file `capacity_seg0_*`) | `capacity_*.json` | 2.7 h for the 10 scans |
-| Sweep | `python -m benchmark.latticezk_q2_sweep --cases benchmark/latticezk_q2_cases.json --workers 2` | `e2e_*.json`, `steg_*.json`, `capacity_*_reg*.json`, `tmp/q2/mlfeat_*.npz`, stego videos in `tmp/q2/` | 25-35 CPU hours: 33 cases; the 19 recorded ones took 8-120 min each (14 h in total); 14 cases, mostly 4CIF density runs, have not run yet; about 15-20 h wall with 2 workers |
-| In-band + linkage | `python -m benchmark.latticezk_video_e2e --video data/encoded/coastguard_cif_q22_g1_3000f.h264 --output tmp/q2/coastguard3000f_q22_inband_link.h264 --report benchmark/results/q2/e2e_coastguard3000f_q22_inband_link.json` | `e2e_coastguard3000f_q22_inband_link.json` | about 2 h |
-| Learned steganalysis | `python -m benchmark.latticezk_ml_steganalysis evaluate tmp/q2/mlfeat_{city,coastguard,container,deadline,hall}_cif_q22_reg.npz --output benchmark/results/q2/ml_eval.json` | `ml_eval.json` | minutes |
-| Rule simulation | `python -m benchmark.latticezk_embedding_sim --cases <the 5 CIF cases> --output benchmark/results/q2/embedding_t1_vs_magnitude_sim.json` | replacement / matching / T1 arms | < 1 h |
-| Density simulation | same with `--densities 1 0.5 0.25 0.1 --output .../embedding_density_sim.json` | | < 1 h |
-| Baselines | `python -m benchmark.latticezk_baselines --output benchmark/results/q2/baselines_<date>.json` | BDLOP, ML-DSA-44/65, Groth16 (needs `node`/`snarkjs` and `legacy/circuits/build`, otherwise recorded as an error), ISW21 (recorded, not rerun) | minutes |
-| Crypto micro-benchmark | `python -m benchmark.latticezk_crypto_bench --runs 50 --output benchmark/results/latticezk_crypto_bench_<date>.json` | commit/prove/verify timings | minutes |
-| Reports | `python -m benchmark.latticezk_q2_report`; `python -m benchmark.latticezk_carrier_compare --output benchmark/results/q2/carrier_compare.md`; `python -m benchmark.latticezk_density_report --output benchmark/results/q2/density_report.json` | `SUMMARY.md`, `report/tables/*.tex`, `report/figures/*.pdf` (under the results directory) | seconds to minutes |
+| Step | Driver | Output in `benchmark/results/v3/` |
+|---|---|---|
+| Sweep, 23 cases (11 with replay and one-bit tamper checks) | `benchmark.latticezk_q2_sweep --cases benchmark/latticezk_v3_cases.json --workers 1` | `e2e_*.json`, `steg_*.json`, `capacity_*_reg*.json`; stego videos and ML features in `tmp/v3/` |
+| In-band + linkage on the 3 000-frame Coastguard loop | `benchmark.latticezk_video_e2e` | `e2e_coastguard3000f_q22_inband_link.json` |
+| Learned steganalysis (leave-one-clip-out, 5 CIF clips) | `benchmark.latticezk_ml_steganalysis evaluate` | `ml_eval.json` |
+| Proof benchmarks | `latticezk_crypto_bench --runs 30`, `latticezk_binary_proof_bench`, `latticezk_payload_range_proof_bench` | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |
+| ML-DSA-44/65 on the same host | `benchmark.latticezk_baselines --groth16-runs 0` | `baselines.json` |
+| Size, bitrate, VMAF against cover and source | `benchmark.latticezk_lay_metrics --with-source` | `lay_metrics.json` |
+| Attack suite (45 tampering and misconfiguration cases) | `benchmark.latticezk_attack_suite` | `attack_suite.json` |
+| Groth16 / PLONK of the earlier project, same host | `benchmark.latticezk_groth16_rerun` | `groth16_rerun.json` |
+| GOP > 1 | `benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json` | `gop_*.json` |
+| Syndrome-trellis (adaptive) carriers, 200-frame cuts | `latticezk_adaptive_sim`, `latticezk_adaptive_e2e` | `adaptive_sim.json`, `adaptive_e2e.json` |
+| Adaptive chunking (ZKBC v2) | `latticezk_video_e2e --adaptive-chunks`, `latticezk_adaptive_chunk_plan` | `adaptive_chunk_e2e_uneven_cif_q22_reg.json`, `adaptive_chunk_plan_4cif.json` |
+| Unit tests | `scripts/repro.py unit-tests --junit-xml` | `unit_tests.junit.xml` |
+| Short reproduction | `scripts/repro.py small --security-checks` | `repro_small.json` |
+| Every system mode, end to end | `scripts/ops/system_e2e_v3.sh`, `system_e2e_summary.py` | `system_e2e_check.json` |
+| Reports | `benchmark.latticezk_q2_report --results benchmark/results/v3` | `SUMMARY.md`, `report/tables/*.tex`, `report/figures/*.pdf` |
 
-Resource limits: each E2E run uses 1-3 GB RAM. Run at most two or three
-workers on a 24 GB machine. `--fresh` first moves `benchmark/results/q2` and
-`tmp/q2` aside (to `*.bak-<timestamp>`; nothing is deleted) so that every step
-reruns. Without it, committed results are kept and only missing ones are
-produced. The report generators read `benchmark/results/q2`;
-`latticezk_q2_report --results <dir>` reads another results directory.
+The capacity scans do not depend on the parameter set. The scans of the
+hash-checked covers were copied into `benchmark/results/v3/` before the run.
+
+`scripts/repro.py all` (wrappers `reproduce_all.sh` / `.ps1`) runs the same
+evaluation steps as `run_v3_eval.sh`. It also runs the capacity scans, two
+embedding simulations and two extra reports, and it can download and encode
+the data first:
+
+```bash
+sh scripts/reproduce_all.sh --workers 1            # resumable; add --download on a fresh machine
+```
+
+Resource limits: one CIF E2E run uses 1-3 GB RAM. A 4CIF run peaks near 7 GB
+with 8 analysis workers, so the scripts set `ZKSTEGO_ANALYSIS_WORKERS=2`.
+`--fresh` first moves `benchmark/results/v3` and `tmp/v3` aside (to
+`*.bak-<timestamp>`; nothing is deleted), so that every step reruns.
 
 Each report records the SHA-256 of its input cover (`input_video_sha256`) and
-of the stego output. Comparing them with `scripts/data_manifest.json` shows
+of the stego output. Compare them with `scripts/data_manifest.json` to see
 whether a rerun used the same covers. Stego bytes, statement IDs and timings
-differ from run to run: every run draws fresh keys, a fresh session and a
-fresh sync key.
+differ from run to run, because every run draws fresh keys, a fresh session
+and a fresh sync key.
 
-## 5. Paper tables and figures
+## 5. Where each result is used
 
-The manuscript was removed on 2026-10-28. The labels below name its tables.
-`latticezk_q2_report` now writes the tables and figures to
-`<results>/report/tables/` and `<results>/report/figures/`.
+The manuscript was removed on 2026-10-28. The explainer site (`explainer/`)
+presents the results. `explainer/tools/export_data.py` reads
+`benchmark/results/v3/` and writes `explainer/data/results.js`. Never edit that
+file by hand; regenerate it after a rerun.
 
-| Paper element | Produced by | Result file(s) |
-|---|---|---|
-| Table `tab:params` (parameters, core-SVP) | `research/bdlop_params/estimate.py` (4.3), transcribed | `research/bdlop_params/bdlop_open_128.estimate.json` |
-| Table `tab:capacity`, Figure `figures/capacity.pdf` | capacity scans + sweep, then `latticezk_q2_report` | `benchmark/results/q2/capacity_*.json` -> `tables/capacity.tex` |
-| Table `tab:e2e`, Figure `figures/quality.pdf` | sweep (`latticezk_q2_sweep` -> `latticezk_video_e2e`), in-band step, then `latticezk_q2_report` | `benchmark/results/q2/e2e_*.json` -> `tables/e2e.tex` |
-| Table `tab:steg-classical` | sweep (`latticezk_steganalysis`), then `latticezk_q2_report` | `benchmark/results/q2/steg_*.json` -> `tables/steg_classical.tex` |
-| Table `tab:steg-ml` | sweep (`latticezk_ml_steganalysis features`), `... evaluate`, then `latticezk_q2_report` | `benchmark/results/q2/ml_eval.json` -> `tables/steg_ml.tex` |
-| Section "Carrier choice" (Sec. `sec:carrier`) | `_t1` / `_t1_spread` sweep cases, `latticezk_carrier_compare` | `benchmark/results/q2/carrier_compare.md`, `e2e_*_t1*.json`, `capacity_*_reg_t1.json` |
-| Section "Density" (Sec. `sec:density`), simulated | `latticezk_embedding_sim` | `benchmark/results/q2/embedding_density_sim.json`, `embedding_t1_vs_magnitude_sim.json` (`embedding_rule_sim.json` is the earlier two-arm run) |
-| Section "Density", measured on 4CIF ("reported in the artifact") | `_d50` / `_d25` sweep cases, `latticezk_density_report` | `benchmark/results/q2/density_report.json`, `benchmark/results/q2/report/figures/density.pdf` (generated once the 4CIF density cases have run) |
-| Table `tab:baselines` | `latticezk_baselines`, then `latticezk_q2_report` | `benchmark/results/q2/baselines_20261019.json` -> `tables/baselines.tex` |
-| Prove/verify times in the text (0.12 s / 0.02 s, v1; v2 measurement pending) | `latticezk_crypto_bench` | `benchmark/results/latticezk_crypto_bench_20261012.json` |
-| KAT (reproducibility of commitments and proofs) | `research/bdlop_params/kat.py` | `research/bdlop_params/kat_v2.json` (v1: `kat_v1.json`) |
-
-`benchmark/results/q2/SUMMARY.md` collects the generated tables in Markdown.
+| Result | Result file(s) in `benchmark/results/v3/` |
+|---|---|
+| Parameters and security bits | `research/bdlop_params/bdlop_open_128_v3.estimate.json`, `lattice_estimator_crosscheck_v3.json` |
+| Capacity per clip | `capacity_*.json` |
+| End-to-end runs (sizes, timings, PSNR, SSIM, replay and tamper checks) | `e2e_*.json` (`.skipped.json`: the envelope did not fit) |
+| VMAF, file size, bitrate | `lay_metrics.json` |
+| Classical steganalysis | `steg_*.json` |
+| Learned steganalysis | `ml_eval.json`; CNN in `../cnn_v1/` |
+| Proof sizes and timings | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |
+| Comparison with ML-DSA and Groth16 / PLONK | `baselines.json`, `groth16_rerun.json` |
+| Attack suite | `attack_suite.json` |
+| GOP > 1, adaptive carriers, adaptive chunks | `gop_*.json`, `adaptive_*.json` |
+| Functional check of every mode | `system_e2e_check.json` |
+| Unit tests, short reproduction | `unit_tests.junit.xml`, `repro_small.json` |
+| Tables and figures | `SUMMARY.md`, `report/` |
+| Known-answer vectors | `research/bdlop_params/kat_v3.json` |
 
 ## 6. Tests that need local data
 
-The CI subset runs on a clean checkout. The only test in it that reads
-gitignored data is
-`test_video_only_blind_sync_integration.py::test_stego_video_alone_rederives_carriers_and_extracts_payload`
-(needs `data/encoded/foreman_cif_g8_300f_b800k.h264`, a GOP-8 800 kbit/s
-Foreman encode whose command is not recorded). It is skipped when the file is
-absent. The older phase suites (`run_all.py` phases 2-7, 22, `test_e2e_sec1_verify.py`,
-...) need the covers in `data/encoded/` and are not part of the lattice-ZK
-artifact.
+The CI subset runs on a clean checkout. Tests in it that read gitignored data
+are skipped when the file is absent (marker `needs_data`). The older phase
+suites (`src/runtest/run_all.py`, most of `src/runtest/legacy/`) target the
+pre-lattice system, need the covers in `data/encoded/`, and are not part of
+this artifact.
 
 ## 7. Reference run of `reproduce_small`
 
-Measured with the earlier set `bdlop-open-128-v1` (v2 measurement pending).
-Run on 2026-10-21 on the evaluation machine (other experiments were running at
-the same time), with the defaults: the first 100 frames of
-`container_cif_q22_g1.h264`, T1 carrier, chunk 8 000 B, and no security
-checks.
-
-| | |
-|---|---|
-| Cut cover SHA-256 | `84faaa9dba2f33f0452918de5eb586e58ecb8917acf472b9b13cdd7f9dd5d53a` (100 pictures, checked by ffprobe) |
-| Parameter set / mode | `bdlop-open-128-v1`, registered commitment |
-| Carrier contract | `t1-sign-video-only-v2` |
-| Envelope / carriers / segments | 7 589 B / 61 008 / 1 |
-| Verified from the stego video alone | yes (`ok`) |
-| Payload in the output file | no |
-| Luma PSNR, modified frames / worst frame | 42.60 dB / 39.24 dB (100 of 100 frames modified) |
-| SSIM, whole video | 0.995689 |
-| Embed / verify | 452 s / 293 s |
-| Wall time, whole E2E process | 746 s (12.4 min) |
-| Peak RSS (process tree) | 1 736 MiB |
-
-Script output (paths shortened):
-
-```text
-[04:23:50] e2e exit code 0, wall 746 s, peak RSS 1736 MiB
-  [PASS] production parameter set bdlop-open-128-v1
-  [PASS] registered mode
-  [PASS] envelope has the expected size
-  [PASS] verified from the stego video alone
-  [PASS] payload absent from the stego file
-RESULT: PASS
-```
+`benchmark/results/v3/repro_small.json` is the report of
+`scripts/repro.py small --security-checks` on the v3 host: the first 100
+frames of `container_cif_q22_g1.h264`, T1 carrier, chunk 8 800 B, with the
+replay and one-bit tamper checks.

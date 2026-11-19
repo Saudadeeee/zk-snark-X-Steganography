@@ -219,7 +219,7 @@ Chấp nhận mỗi lần thử `((2B+1)/2γ)^{40·256} = 0.00885` (trung bình 
 cap 16 384, xác suất toàn-abort `2^-210.05`); với v2 là `0.0112`, 89 lần thử,
 `2^-266.4`. Bộ nền `bdlop-open-128-v3`: cam kết 7 680 B, chứng minh opening
 8 672 B. Thời gian đo (trung vị của 20 lượt,
-máy chung): xem `benchmark/results/q2/binary_proof_bench.json` và Mục 9 (đo với
+máy chung): xem `benchmark/results/v3/binary_proof_bench.json` và Mục 9 (đo với
 `bdlop-binary-128-v1`; chưa đo lại dưới v2 hay v3).
 
 Số học dùng `fast_ring.py`: tích negacyclic chính xác qua các tích ma trận
@@ -274,7 +274,7 @@ file đó.
 Đo với `bdlop-binary-128-v1` (chưa đo lại dưới v2 hay bộ sản xuất v3; với v3 số
 lần thử kỳ vọng là 113 và mỗi lần thử lớn hơn một chút, nên thời gian prover dự
 kiến tăng tương ứng).
-`benchmark/results/q2/binary_proof_bench.json`: 20 lượt, message, randomness và
+`benchmark/results/v3/binary_proof_bench.json`: 20 lượt, message, randomness và
 entropy mới mỗi lượt, laptop Intel Family 6 Model 154 chạy một benchmark khác
 cùng lúc, Python 3.12, một luồng.
 
@@ -315,7 +315,7 @@ test), test trong
 `src/runtest/test_latticezk_payload_range_proof.py`, định lý trong
 `docs/proofs/binary_proof.tex` (`sec:payload-range`, `thm:pay`), benchmark
 `benchmark/latticezk_payload_range_proof_bench.py` →
-`benchmark/results/q2/payload_range_proof_bench.json`. Mã nghiên cứu chưa audit;
+`benchmark/results/v3/payload_range_proof_bench.json`. Mã nghiên cứu chưa audit;
 không constant time. Không gì trong các bộ tham số nền, các chứng minh opening,
 equality và nhị phân, hay các định dạng envelope thay đổi.
 
@@ -514,7 +514,7 @@ Bộ cũ `bdlop-payload-range-128-v1` (nền v2): 44 558 / 53 774 / 62 990 / 72 
 byte, chấp nhận 0.00996 / 0.00490 / 0.00241 / 0.00119, toàn-abort `2^-1892`
 (ℓ = 1) đến `2^-225` (ℓ = 4). Các số đo dưới đây là của v1.
 
-Đo (`benchmark/results/q2/payload_range_proof_bench.json`, 10 lượt, payload/
+Đo (`benchmark/results/v3/payload_range_proof_bench.json`, 10 lượt, payload/
 randomness/entropy mới mỗi lượt, Python 3.12 một luồng, laptop **tải nặng bởi một
 sweep benchmark chạy song song**, nên các thời gian tuyệt đối là bi quan và nhiễu;
 chỉ so với chứng minh nhị phân trên cùng host):

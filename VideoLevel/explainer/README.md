@@ -60,7 +60,7 @@ Each widget has a badge that says where its numbers come from.
 | Badge | Meaning |
 |---|---|
 | live crypto | Computed in your browser by `js/lib/lattice.js`, a port of `src/lattice_zk/` that reproduces the Python known-answer tests byte for byte |
-| measured | Measured by the project's Python benchmarks (`benchmark/results/q2/`), exported by `tools/export_data.py` |
+| measured | Measured by the project's Python benchmarks (`benchmark/results/v3/`), exported by `tools/export_data.py` |
 | teaching model | Toy numbers that show the idea, not the sizes or code paths the system uses |
 | stand-in | Placeholder value, not produced by the real system |
 | earlier project | Measured in the earlier Groth16 project, not in this repository |
@@ -116,14 +116,14 @@ python explainer/tools/export_data.py
 
 It reads only files that are checked into the repository:
 
-- `benchmark/results/q2/SUMMARY.md`: end-to-end, capacity and steganalysis tables.
-- `benchmark/results/q2/e2e_*.json`: the parameter set each end-to-end run used.
-- `benchmark/results/q2/crypto_bench_v3.json`: v3 sizes and timings.
-- `benchmark/results/q2/baselines_20261019.json`: ML-DSA and Groth16 baselines.
-- `research/bdlop_params/*.estimate.json`: core-SVP security estimates.
-- `benchmark/results/q2_v3/`: the v3 sweep (`SUMMARY.md`, `e2e_*.json`,
-  `capacity_*.json`, `baselines_v3.json`), viewer metrics
-  (`lay_metrics_v3.json`) and the last unit-test run (`unit_tests.junit.xml`).
+- `benchmark/results/v3/`: the v3 evaluation (`SUMMARY.md` tables, `e2e_*.json`,
+  `capacity_*.json`, `crypto_bench.json`, `baselines.json`, `lay_metrics.json`,
+  `ml_eval.json`, `attack_suite.json`, `groth16_rerun.json`, `unit_tests.junit.xml`).
+- `research/bdlop_params/*.estimate.json` and `lattice_estimator_crosscheck_v3.json`:
+  core-SVP estimates and the independent lattice-estimator cross-check.
+- `benchmark/results/cnn_v1/`: CNN steganalysis from v1, labelled as not re-run.
+- `explainer/img/frames/manifest.json`: cover, stego and difference frames
+  (made by `explainer/tools/export_frames.py`).
 - `benchmark/results/robust/robust_transcode_20261026_fp2.json`: robust mode
   under transcoding.
 - `scripts/repro.py` and `src/runtest/`: the unit-test inventory.

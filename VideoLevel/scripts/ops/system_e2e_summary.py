@@ -1,7 +1,7 @@
 """Summarise a system E2E run (scripts/ops/system_e2e*.sh) into one JSON + a Markdown table.
 
     python scripts/ops/system_e2e_summary.py --work tmp/system_e2e_v3 \
-        --output benchmark/results/q2/system_e2e_check_20261026.json
+        --output benchmark/results/v3/system_e2e_check.json
 
 The per-scenario reports are those of ``benchmark.latticezk_video_e2e``; the
 summary keeps the fields the handoff documents quote (``verified_from_video_alone``,

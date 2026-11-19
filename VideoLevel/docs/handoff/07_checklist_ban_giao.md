@@ -1,7 +1,7 @@
 # Checklist bàn giao
 
 Mục đích: các bước xác nhận hệ thống khỏe mạnh, nơi tài liệu/gói review chính thức, phần hoãn, và các quyết định mở cho chủ mới.
-cập nhật: 2026-10-22
+cập nhật: 2026-11-20
 
 ## 1. Xác nhận hệ thống khỏe mạnh
 
@@ -17,17 +17,17 @@ cập nhật: 2026-10-22
 - [ ] **KAT khớp**: `test_latticezk_kat.py` (nằm trong unit test) sinh lại và so
   KAT; hoặc thủ công cho set sản xuất:
   ```bash
-  python research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V2 --output tmp/kat_check.json
-  cmp tmp/kat_check.json research/bdlop_params/kat_v2.json    # Windows: fc /b; không output = giống
+  python research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V3 --output tmp/kat_check.json
+  cmp tmp/kat_check.json research/bdlop_params/kat_v3.json    # Windows: fc /b; không output = giống
   ```
-  (v1: `--parameter-set BDLOP_OPEN_128_V1` so với `kat_v1.json`).
+  (v1, v2: `--parameter-set BDLOP_OPEN_128_V1`/`_V2` so với `kat_v1.json`/`kat_v2.json`).
 - [ ] **Một E2E verify + chống phát lại + chống sửa**: `sh scripts/reproduce_small.sh`
   (registered, ~10–15 phút) → báo cáo `tmp/repro_small/.../` có
   `verified_from_video_alone`, payload vắng mặt; để kiểm phát lại + sửa 1 bit,
   chạy trực tiếp `benchmark/latticezk_video_e2e.py` **không** `--skip-security-checks`
   (xem `04_van_hanh.md` §3) và xác nhận `replay_rejected`/`tamper_rejected = true`.
-  Bằng chứng v2 đã có sẵn: `benchmark/results/q2/system_e2e_check_20261021.json`
-  (7 chế độ đạt).
+  Bằng chứng v3 cho mọi chế độ: `benchmark/results/v3/system_e2e_check.json`
+  (`scripts/ops/system_e2e_v3.sh`).
 - [ ] **Không rò bí mật**: verifier không cần video gốc/sidecar/khóa holder; chỉ
   cần cấu hình pin + sync key + session store.
 
@@ -46,42 +46,34 @@ cập nhật: 2026-10-22
   `docs/CNN_STEGANALYSIS.md`, `docs/LATTICE_BACKEND_SURVEY.md`.
 - Bản đồ di dời/xóa file (dọn dẹp 10/2026): git history; phần dọn dẹp còn lại:
   `docs/handoff/08_don_dep_con_lai.md`.
-- Kế hoạch/trạng thái (tiếng Việt): `docs/LATTICE_ZK_BDLOP_PLAN.md`,
-  `docs/ROADMAP.md`.
+- Kế hoạch/trạng thái (tiếng Việt): `docs/ROADMAP.md`.
 
 ## 3. Phần đang hoãn (deferred)
 
-- **Steganalysis học máy dưới v2**: lượt chạy lại v2 đặt `ZKSTEGO_SKIP_LEARNED=1`;
-  mọi số ML/CNN trong bài vẫn là **v1** (envelope 7589 B). Cách chạy lại: bỏ biến
-  đó, chạy sweep (chỉ bước ML), rồi `ml_steganalysis evaluate`, `embedding_sim`,
-  `adaptive_sim`, các lệnh CNN trong `docs/CNN_STEGANALYSIS.md`.
-  (ROADMAP §"Việc hoãn lại")
-- **Sweep HD** (`benchmark/latticezk_hd_cases.json`): mới chạy encode tổng hợp;
-  lệnh + ước tính RAM/thời gian trong `docs/GOP_HD_SUPPORT.md`.
-- **Số đo v2 còn thiếu**: timing prove/verify đầy đủ, số lần abort kỳ vọng, KAT
-  v2 đo lại — nhiều chỗ trong tài liệu ghi "v2 measurement pending".
+Mọi kết quả phụ thuộc tham số đã chạy lại dưới `bdlop-open-128-v3` vào
+`benchmark/results/v3/` (2026-11, `scripts/ops/run_v3_eval.sh` và `run_v3_extras.sh`). Hai
+nhóm không chạy lại được trên máy v3 và nằm riêng, có README:
+
+- **CNN steganalysis** (`benchmark/results/cnn_v1/`): cần GPU; số đo với envelope v1. Cách
+  chạy lại trong `docs/CNN_STEGANALYSIS.md`.
+- **HD 720p/1080p** (`benchmark/results/hd_v2/`): nguồn HD không có trong
+  `scripts/data_manifest.json`. Dung lượng, thứ tự carrier và bộ nhớ không phụ thuộc tham
+  số; `frames_needed` nhân 1,07 cho envelope v3.
 
 ## 4. Quyết định mở cho chủ mới
 
-1. **Chuyển mặc định sang v2?** `BDLOP_OPEN_128 = BDLOP_OPEN_128_V2`, nhưng vài
-   đường/tài liệu cũ còn mặc định v1. Có nên thống nhất v2 ở mọi nơi và đo lại
-   số v1 không?
-2. **Nâng rank M-SIS để binding quantum đạt 128 bit?** Hiện M-SIS quantum 127 <
-   128 (QUESTIONS Q2/Q15). Nâng `n` tăng kích thước commitment/envelope — cân
-   nhắc đánh đổi.
-3. **Đặt review mật mã bên ngoài?** Một chuyên gia lattice đọc lại
+1. **Đặt review mật mã bên ngoài?** Một chuyên gia lattice đọc lại
    FS-with-aborts, relaxed-soundness, khóa toàn cục (QUESTIONS Q1/Q2/Q9); gói
-   sẵn ở `docs/review/` (ROADMAP B4).
-4. **Đo lại steganalysis học máy dưới v2?** Để số trong bài khớp envelope v2 và
-   khép phần hoãn (A6/B1).
-5. **Mở rộng phạm vi?** CABAC, profile cao hơn, bền vững trước transcode, nối
-   binary/payload-range proof vào envelope (hiện ngoài băng) — xem giai đoạn B.
+   sẵn ở `docs/review/` (ROADMAP B4). Đây là điều kiện trước khi gọi hệ thống là an toàn.
+2. **Mở rộng phạm vi?** CABAC, profile cao hơn, bền vững trước transcode (`src/robust/`)
+   đã có bản thử; chưa có đánh giá đầy đủ như luồng CAVLC chính.
+3. **Hiệu năng.** Mật mã và phân tích carrier đang viết bằng Python thuần; một bản C/Rust
+   cho vòng NTT và phân tích carrier sẽ rút ngắn thời gian embed/verify.
 
 ## 5. Lưu ý vận hành khi nhận máy
 
 - E2E nặng (1–3 GB/lượt, 4CIF tới ~7 GB với 8 worker): đặt
-  `ZKSTEGO_ANALYSIS_WORKERS=2`, sweep `--workers 1` cho 4CIF, dùng
-  `scripts/ops/sweep_supervisor.ps1` (pause ở commit 97 %). Xem `04_van_hanh.md`
+  `ZKSTEGO_ANALYSIS_WORKERS=2`, sweep `--workers 1` cho 4CIF. Xem `04_van_hanh.md`
   §6.
-- Các script `scripts/ops/*` hard-code `.venv312` và đường **cây chính** (không
-  phải worktree) — chạy từ cây chính.
+- Các script `scripts/ops/*` dùng `.venv312` nếu có (ghi đè bằng `PY=`) và chạy từ
+  thư mục `VideoLevel/`.

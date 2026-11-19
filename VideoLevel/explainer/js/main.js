@@ -1,5 +1,6 @@
 // Router and page shell: sidebar, progress bar, prev/next, keyboard navigation, theme.
-// Routes: #ch-7 (chapter 7), #glossary, #glossary-<term> (glossary entry).
+// Routes: #report (acceptance report, the landing page), #ch-7 (chapter 7), #glossary,
+// #glossary-<term> (glossary entry).
 
 import { CHAPTERS, PARTS } from "./chapters/index.js";
 import { el, installTooltips } from "./lib/ui.js";
@@ -11,8 +12,10 @@ const whereNode = document.getElementById("where");
 const progressNode = document.getElementById("progress");
 const byNumber = new Map(CHAPTERS.map((c) => [c.n, c]));
 const GLOSSARY_N = 20;
+const REPORT_N = -1;
+const hrefFor = (n) => (n === GLOSSARY_N ? "#glossary" : n === REPORT_N ? "#report" : `#ch-${n}`);
 const LAST_N = Math.max(...CHAPTERS.map((c) => c.n));
-let current = -1;
+let current = null; // chapter on screen; null before the first render (-1 is the report)
 let renderToken = 0;
 
 const storage = {
@@ -27,8 +30,8 @@ function buildNav() {
     navNode.append(el("div", { class: "nav-part" }, part.title));
     for (const n of part.chapters) {
       const c = byNumber.get(n);
-      navNode.append(el("a", { href: n === GLOSSARY_N ? "#glossary" : `#ch-${n}`, "data-n": n },
-        el("span", { class: "num" }, n === GLOSSARY_N ? "" : n), el("span", {}, c.title)));
+      navNode.append(el("a", { href: hrefFor(n), "data-n": n },
+        el("span", { class: "num" }, n === GLOSSARY_N || n === REPORT_N ? "" : n), el("span", {}, c.title)));
     }
   }
 }
@@ -38,11 +41,12 @@ function parseRoute() {
   if (hash.startsWith("glossary")) return { n: GLOSSARY_N, anchor: hash.length > 8 ? hash : null };
   const match = /^ch-(\d+)(?:-(.+))?$/.exec(hash);
   if (match && byNumber.has(Number(match[1]))) return { n: Number(match[1]), anchor: match[2] ? hash : null };
-  return { n: 0, anchor: null };
+  if (hash.startsWith("report-")) return { n: REPORT_N, anchor: hash };
+  return { n: REPORT_N, anchor: null };
 }
 
 export function go(n) {
-  location.hash = n === GLOSSARY_N ? "#glossary" : `#ch-${n}`;
+  location.hash = hrefFor(n);
 }
 
 async function route() {
@@ -70,8 +74,8 @@ async function renderChapter(n) {
     a.classList.toggle("active", k === n);
     a.classList.toggle("seen", seen.has(k));
   }
-  whereNode.textContent = n === GLOSSARY_N ? chapter.title : t(`Chapter ${n} of ${LAST_N} · ${chapter.title}`, `Chương ${n}/${LAST_N} · ${chapter.title}`);
-  progressNode.style.width = `${(n / LAST_N) * 100}%`;
+  whereNode.textContent = n === GLOSSARY_N || n === REPORT_N ? chapter.title : t(`Chapter ${n} of ${LAST_N} · ${chapter.title}`, `Chương ${n}/${LAST_N} · ${chapter.title}`);
+  progressNode.style.width = `${(Math.max(0, n) / LAST_N) * 100}%`;
   document.title = `${chapter.title} · ${t("Lattice Proofs in H.264", "Bằng chứng lattice trong H.264")}`;
 
   const body = el("div", {});
@@ -97,8 +101,8 @@ async function renderChapter(n) {
 function pager(n) {
   const prev = byNumber.get(n - 1), next = byNumber.get(n + 1);
   return el("nav", { class: "pager" },
-    prev ? el("a", { href: prev.n === GLOSSARY_N ? "#glossary" : `#ch-${prev.n}` }, el("small", {}, t("← Previous", "← Trước")), prev.title) : el("span"),
-    next ? el("a", { class: "next", href: next.n === GLOSSARY_N ? "#glossary" : `#ch-${next.n}` }, el("small", {}, t("Next →", "Tiếp →")), next.title) : el("span"));
+    prev ? el("a", { href: hrefFor(prev.n) }, el("small", {}, t("← Previous", "← Trước")), prev.title) : el("span"),
+    next ? el("a", { class: "next", href: hrefFor(next.n) }, el("small", {}, t("Next →", "Tiếp →")), next.title) : el("span"));
 }
 
 // Static text of index.html, the language button and the html lang attribute.
@@ -110,6 +114,7 @@ function setupLanguage() {
   text("theme-btn", "Theme", "Giao diện");
   text("glossary-btn", "Glossary", "Thuật ngữ");
   text("qa-btn", "Q&A", "Hỏi đáp");
+  text("report-btn", "Report", "Báo cáo");
   const keys = document.getElementById("keys-hint");
   if (keys) keys.innerHTML = t("Keys <span class=\"kbd\">←</span> <span class=\"kbd\">→</span> move between chapters.",
     "Phím <span class=\"kbd\">←</span> <span class=\"kbd\">→</span> để chuyển chương.");

@@ -205,9 +205,9 @@ adversary). Mã variable-time đã biết có chạm tới các secret:
       pin các SHA-256 digest của key, các commitment, các opening proof và các
       equality proof. Nó bao quát các payload rỗng, ngắn và tối đa (766
       byte). Tái tạo và diff:
-      `python -B research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V2 | diff - research/bdlop_params/kat_v2.json`
-      (và `BDLOP_OPEN_128_V1` so với `kat_v1.json`).
-      Test: `test_latticezk_kat.py` (3 test, chạy cho cả hai bộ).
+      `python -B research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V3 | diff - research/bdlop_params/kat_v3.json`
+      (tương tự `BDLOP_OPEN_128_V1`/`_V2` với `kat_v1.json`/`kat_v2.json`).
+      Test: `test_latticezk_kat.py` (3 test, chạy cho cả ba bộ v1, v2, v3).
 - [ ] Các KAT cố định đúng cách tiêu thụ XOF (xem §2). Bất kỳ thay đổi nào đối
       với các tag, đối với đầu vào hedging (D7) hoặc đối với các sampler đều làm
       chúng thay đổi.

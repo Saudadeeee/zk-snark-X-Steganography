@@ -8,6 +8,10 @@ import * as L from "../lib/lattice.js";
 import { sha256, utf8, toHex, concat, beUint } from "../lib/hash.js";
 import data from "../../data/results.js";
 
+// Median proof timings of the v3 crypto benchmark, for the text below.
+const PROVE_MS = Math.round(data.crypto_v3.timings_ms.prove.median), VERIFY_MS = Math.round(data.crypto_v3.timings_ms.verify.median);
+const secs = (ms) => { const s = (ms / 1000).toFixed(2); return t(s, s.replace(".", ",")); };
+
 const later = () => new Promise((resolve) => setTimeout(resolve, 20));
 const nums = (values, count = 6) => `[${Array.from(values).slice(0, count).map((v) => fmtInt(v)).join(", ")}, …]`;
 const mono = (text) => `<span class="mono">${text}</span>`;
@@ -321,8 +325,8 @@ export default {
         { file: "src/lattice_zk/video_proof.py", line: 440, what: t("<code>create_registered_envelope</code> (step 11)", "<code>create_registered_envelope</code> (bước 11)") },
         { file: "docs/LATTICE_BACKEND_SURVEY.md", what: t("the backend survey (in Vietnamese)", "khảo sát backend (tiếng Việt)") },
       ]),
-      takeaway(t(`Commit once (t = B·r + m), then per video: mask y, challenge c = Hash(statement, t, B<sub>1</sub>y), answer z = y + c·r, retry until z is inside the bound. ${fmtInt(P.proofBytes)} bytes, about 0.1 s to prove, 0.02 s to verify. It stays small because only one linear equation is secret and polynomials give a huge challenge in one round.`,
-        `Cam kết một lần (t = B·r + m), rồi với mỗi video: mặt nạ y, thử thách c = Hash(statement, t, B<sub>1</sub>y), trả lời z = y + c·r, thử lại đến khi z nằm trong giới hạn. ${fmtInt(P.proofBytes)} byte, khoảng 0,1 s để chứng minh, 0,02 s để xác minh. Nó nhỏ vì chỉ một phương trình tuyến tính là bí mật và đa thức cho một không gian thử thách rất lớn trong một vòng.`)),
+      takeaway(t(`Commit once (t = B·r + m), then per video: mask y, challenge c = Hash(statement, t, B<sub>1</sub>y), answer z = y + c·r, retry until z is inside the bound. ${fmtInt(P.proofBytes)} bytes, about ${secs(PROVE_MS)} s to prove, ${secs(VERIFY_MS)} s to verify. It stays small because only one linear equation is secret and polynomials give a huge challenge in one round.`,
+        `Cam kết một lần (t = B·r + m), rồi với mỗi video: mặt nạ y, thử thách c = Hash(statement, t, B<sub>1</sub>y), trả lời z = y + c·r, thử lại đến khi z nằm trong giới hạn. ${fmtInt(P.proofBytes)} byte, khoảng ${secs(PROVE_MS)} s để chứng minh, ${secs(VERIFY_MS)} s để xác minh. Nó nhỏ vì chỉ một phương trình tuyến tính là bí mật và đa thức cho một không gian thử thách rất lớn trong một vòng.`)),
     );
   },
 };

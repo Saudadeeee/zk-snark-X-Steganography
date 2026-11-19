@@ -40,9 +40,11 @@ export const clear = (node) => { node.replaceChildren(); return node; };
 
 // ------------------------------------------------------------- page blocks
 
+// number: chapter number, null for reference pages, or a string used as the kicker as is.
 export function chapterHeader(number, title, lead) {
+  const kicker = typeof number === "string" ? number : number === null ? t("Reference", "Tra cứu") : t(`Chapter ${number}`, `Chương ${number}`);
   return [
-    el("div", { class: "chapter-kicker" }, number === null ? t("Reference", "Tra cứu") : t(`Chapter ${number}`, `Chương ${number}`)),
+    el("div", { class: "chapter-kicker" }, kicker),
     el("h1", {}, title),
     lead ? el("p", { class: "lead" }, html(lead)) : null,
   ];
@@ -72,15 +74,15 @@ export function badge(kind, text) {
   return el("span", { class: `badge ${kind}`, title: badgeHelp[kind] || "" }, text || labels[kind] || kind);
 }
 const badgeHelp = {
-  real: t("Measured by the project's Python benchmarks on real video (benchmark/results/q2), exported by explainer/tools/export_data.py",
-    "Đo bằng benchmark Python của dự án trên video thật (benchmark/results/q2), xuất ra bởi explainer/tools/export_data.py"),
+  real: t("Measured by the project's Python benchmarks on real video (benchmark/results/v3), exported by explainer/tools/export_data.py",
+    "Đo bằng benchmark Python của dự án trên video thật (benchmark/results/v3), xuất ra bởi explainer/tools/export_data.py"),
   live: t("Computed in your browser by js/lib/lattice.js, a port of src/lattice_zk/ that reproduces the Python known-answer tests byte for byte",
     "Tính ngay trong trình duyệt bởi js/lib/lattice.js, bản chuyển của src/lattice_zk/ cho ra đúng từng byte như các KAT của Python"),
   model: t("Toy numbers in your browser that show the idea; not the sizes or code paths the system uses",
     "Số nhỏ minh họa ý tưởng, chạy trong trình duyệt; không phải kích thước hay đường code hệ thống thật dùng"),
   standin: t("Placeholder value, not produced by the real system", "Giá trị giữ chỗ, không do hệ thống thật tạo ra"),
-  prior: t("Measured on the same machine by the earlier Groth16 project (StegoZKP_Video); copied as recorded, not re-run here",
-    "Đo trên cùng máy bởi dự án Groth16 trước đó (StegoZKP_Video); chép lại như đã ghi, không chạy lại ở đây"),
+  prior: t("Code of the earlier Groth16 project (StegoZKP_Video), re-run on the same machine as the v3 results (benchmark/results/v3/groth16_rerun.json)",
+    "Code của dự án Groth16 trước đó (StegoZKP_Video), chạy lại trên cùng máy với kết quả v3 (benchmark/results/v3/groth16_rerun.json)"),
   cited: t("Published figure from a standard or paper, not measured by this project", "Số liệu công bố trong tiêu chuẩn hoặc bài báo, dự án này không tự đo"),
 };
 

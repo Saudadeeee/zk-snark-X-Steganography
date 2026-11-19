@@ -1,6 +1,6 @@
 """Aggregate the lattice-ZK evaluation into summary tables and figures.
 
-Reads a results directory (default ``benchmark/results/q2/``: E2E,
+Reads a results directory (default ``benchmark/results/v3/``: E2E,
 steganalysis, learned steganalysis, capacity, baselines) and writes into it:
 
 * ``SUMMARY.md``           -- human-readable tables;
@@ -8,7 +8,7 @@ steganalysis, learned steganalysis, capacity, baselines) and writes into it:
 * ``report/figures/*.pdf`` -- capacity and quality figures.
 
     python -m benchmark.latticezk_q2_report
-    python -m benchmark.latticezk_q2_report --results benchmark/results/q2_v3
+    python -m benchmark.latticezk_q2_report --results benchmark/results/v3
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "benchmark" / "results" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
 REPORT = RESULTS / "report"
 
 

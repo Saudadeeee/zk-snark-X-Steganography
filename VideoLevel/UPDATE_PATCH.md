@@ -1,5 +1,9 @@
 # Update patch notes
 
+> Note (2026-11-20): `benchmark/results/q2/` and `benchmark/results/q2_v3/`, cited below, were
+> replaced by one full re-run under `bdlop-open-128-v3` in `benchmark/results/v3/` (see
+> `ARTIFACT.md`). This record keeps its original paths.
+
 Range: `861bc54` (2026-10-26, "lattice-ZK v3 production set, CABAC + robust
 modes, CLI, explainer site") to `5648977` (2026-10-28), on branch
 `feature/lattice-pq-stack`.

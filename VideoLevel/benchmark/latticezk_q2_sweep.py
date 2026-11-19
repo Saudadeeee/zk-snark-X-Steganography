@@ -10,7 +10,7 @@ For every case it runs, in order, skipping steps whose output already exists:
 
 All outputs go to ``--work`` (stego videos, logs) and ``--results`` (JSON).
 
-    python -m benchmark.latticezk_q2_sweep --cases benchmark/latticezk_q2_cases.json --workers 3
+    python -m benchmark.latticezk_q2_sweep --cases benchmark/latticezk_v3_cases.json --workers 1
 
 Optional case keys beyond the CIF/4CIF defaults: ``gop``, ``gop_policy``,
 ``frames_per_segment`` (also used by the capacity scan), ``parameter_set``,
@@ -193,8 +193,8 @@ def run_case(case: dict[str, Any], work: Path, results: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", type=Path, required=True)
-    parser.add_argument("--work", type=Path, default=ROOT / "tmp" / "q2")
-    parser.add_argument("--results", type=Path, default=ROOT / "benchmark" / "results" / "q2")
+    parser.add_argument("--work", type=Path, default=ROOT / "tmp" / "v3")
+    parser.add_argument("--results", type=Path, default=ROOT / "benchmark" / "results" / "v3")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--only", nargs="*", help="run only these case names")
     arguments = parser.parse_args()

@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành
 
-Mục đích: môi trường, các lệnh chính xác (unit test, E2E, CLI, chạy lại v2 hoãn, giám sát RAM), cách đọc kết quả JSON, và hướng dẫn bộ nhớ.
+Mục đích: môi trường, các lệnh chính xác (unit test, E2E, CLI, chạy lại đánh giá v3), cách đọc kết quả JSON, và hướng dẫn bộ nhớ.
 cập nhật: 2026-10-22
 
 Mọi lệnh chạy từ thư mục `VideoLevel/`. Tài liệu tái lập đầy đủ:
@@ -81,40 +81,72 @@ Lưu ý: trong `scripts/repro.py small`, cờ bảo mật **ngược lại** —
 `session-issue`, `verify`, `disclosure-verify`. Verifier nhận **sync key** qua
 biến môi trường `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (64 hex); nó không đọc sidecar,
 video gốc hay bí mật holder. Chuỗi lệnh mẫu (keygen → credential → registry →
-session → embed → verify → disclose) có trong `docs/LATTICE_ZK_BDLOP_PLAN.md`.
+session → embed → verify → disclose):
 
-## 5. Chạy lại đánh giá v2 (hoãn) và system E2E — `scripts/ops/`
+Khóa đồng bộ carrier dùng chung giữa holder và verifier, đặt qua biến môi
+trường `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (đúng 64 ký tự hex = 32 byte).
 
-> Cảnh báo: các script trong `scripts/ops/` **hard-code** `.venv312/Scripts/python.exe`
-> và đường dẫn **cây chính** `.../zk-snark-X-Steganography/VideoLevel` (không phải
-> worktree). Chạy chúng từ cây chính.
+```bash
+# issuer
+python -m src.lattice_zk.cli issuer-keygen --public issuer.pub --private issuer.key
+# holder (chế độ registered): tạo credential, gửi phần public cho issuer
+python -m src.lattice_zk.cli credential-new --payload-file device.bin \
+    --public holder.pub.json --private holder.key.json
+# issuer ký registry (bỏ --credential để dùng chế độ in-band)
+python -m src.lattice_zk.cli registry-sign --issuer-private issuer.key --epoch 1 \
+    --credential holder.pub.json --out registry.json
+# verifier phát challenge một lần
+python -m src.lattice_zk.cli session-issue --database sessions.sqlite3 \
+    --registry registry.json --issuer-public issuer.pub --minimum-epoch 1 \
+    --credential holder.pub.json
+# holder nhúng proof vào video
+python -m src.lattice_zk.cli embed --video cover.h264 --output stego.h264 \
+    --session <challenge-hex> --credential-private holder.key.json \
+    --registry registry.json --issuer-public issuer.pub --minimum-epoch 1
+# verifier kiểm tra chỉ từ video
+python -m src.lattice_zk.cli verify --video stego.h264 --database sessions.sqlite3 \
+    --registry registry.json --issuer-public issuer.pub --minimum-epoch 1 \
+    --credential holder.pub.json
+```
 
-- `scripts/ops/rerun_v2_eval.sh` — **chạy lại toàn bộ đánh giá** (viết cho
-  `bdlop-open-128-v2`; với v3 dùng `scripts/ops/system_e2e_v3.sh` cho E2E). Đặt `ZKSTEGO_SKIP_LEARNED=1` (hoãn steganalysis học máy:
-  trích đặc trưng ML, đánh giá FLD, mô phỏng nhúng, CNN) và
-  `ZKSTEGO_ANALYSIS_WORKERS=2`. Mỗi bước log vào `tmp/rerun_v2/<step>.log`; bước
-  lỗi không dừng cả run. Các bước: `repro.py all --skip-prepare --workers 1`,
-  GOP>1 eval, STC adaptive E2E, binary proof bench, idle-timing, rồi sinh báo cáo
-  (`say "ALL DONE"` là mốc kết thúc). Launcher: `scripts/ops/launch_rerun_v2_eval.sh`
-  (ghi ra `tmp/rerun_v2.out`).
-- `scripts/ops/system_e2e.sh` — **kiểm tra chức năng mọi chế độ** dưới v2; mỗi
-  kịch bản nhúng, verify từ video, và từ chối phát lại + sửa 1 bit. Đặt
-  `ZKSTEGO_ANALYSIS_WORKERS=4`, `timeout 2400` mỗi kịch bản (quá 40 phút coi là
-  treo). 7 kịch bản (magnitude, in-band, t1, STC, adaptive-chunk, codec v2,
-  gop8), rồi `repro.py unit-tests`. Launcher: `launch_system_e2e.sh`. Kết quả:
-  `benchmark/results/q2/system_e2e_check_*.json`.
+Chế độ in-band: bỏ mọi `--credential*`, thêm `--payload-file` và
+`--opening-out` ở lệnh `embed`.
 
-### Bộ giám sát RAM — `scripts/ops/sweep_supervisor.ps1`
+Gắn danh tính holder: thêm `--holder-id <id>` vào `registry-sign` và vào mọi
+lệnh resolve pins (`session-issue`, `embed`, `verify`). Công bố payload cho
+một bên nhận:
 
-Dừng (pause) run v2 khi bộ nhớ căng, chạy lại khi máy có chỗ; vì run v2 bỏ qua
-case đã xong nên pause chỉ mất case đang chạy dở. Theo dõi `\Memory\Available
-MBytes` và `\Memory\% Committed Bytes In Use`, poll mỗi 30 s, log vào
-`tmp/rerun_v2/supervisor.txt`; dừng bằng cách xóa cờ `tmp/rerun_v2/supervise.flag`.
+```bash
+# verifier giữ envelope đã kiểm (chỉ in-band)
+python -m src.lattice_zk.cli verify ... --envelope-out envelope.bin
+# holder tạo disclosure với nonce do bên nhận chọn (randomness không rời holder)
+python -m src.lattice_zk.cli disclose --opening opening.json \
+    --statement-id <statement-id-hex> --nonce <nonce-hex> --out disclosure.bin
+# bên nhận kiểm (--credential holder.pub.json cho credential đã đăng ký)
+python -m src.lattice_zk.cli disclosure-verify --envelope envelope.bin \
+    --statement-id <statement-id-hex> --nonce <nonce-hex> --disclosure disclosure.bin
+```
 
-- **Pause** (taskkill các tiến trình sweep khớp): khi commit **≥ 97 %**.
-- **Resume** (chạy lại launcher): khi available **≥ 6000 MB** và commit **< 85 %**
-  liên tục 6 lần poll (~3 phút).
-- **Thoát**: khi `tmp/rerun_v2/progress.txt` chứa `ALL DONE`.
+## 5. Chạy lại đánh giá v3 — `scripts/ops/`
+
+Các script này dùng `.venv312/Scripts/python.exe` nếu có (ghi đè bằng `PY=`), chạy từ
+thư mục `VideoLevel/`, ghi log từng bước và bỏ qua bước đã có kết quả nên chạy lại được
+sau khi ngắt.
+
+- `scripts/ops/run_v3_eval.sh` — **đánh giá chính** dưới `bdlop-open-128-v3` vào
+  `benchmark/results/v3/`: sweep 23 case E2E (`benchmark/latticezk_v3_cases.json`, kiểm tra
+  phát lại + sửa 1 bit trên 11 case), in-band linkage trên Coastguard 3 000 khung,
+  steganalysis học máy, benchmark mật mã, baselines, chỉ số cho người xem (kích thước,
+  bitrate, VMAF), rồi `SUMMARY.md`. Log: `tmp/v3/logs/<bước>.log`, tiến độ
+  `tmp/v3/logs/progress.txt` (`ALL DONE` là mốc kết thúc).
+- `scripts/ops/run_v3_extras.sh` — chạy **sau** `run_v3_eval.sh`, cùng máy và commit:
+  Groth16/PLONK của dự án cũ, GOP > 1, carrier syndrome-trellis, adaptive chunk,
+  unit test (JUnit), và `system_e2e_v3.sh`. Kết thúc bằng `EXTRAS DONE`.
+- `scripts/ops/system_e2e_v3.sh` — **kiểm tra chức năng mọi chế độ** (registered
+  magnitude, in-band, T1, syndrome-trellis, adaptive chunk, codec policy v1, GOP 8, in-band
+  kèm range proof). Mỗi kịch bản nhúng, verify chỉ từ video, rồi phải từ chối phiên phát lại
+  và bản sửa 1 bit. Tổng hợp bằng `scripts/ops/system_e2e_summary.py` vào
+  `benchmark/results/v3/system_e2e_check.json`.
 
 ## 6. Hướng dẫn bộ nhớ và biến môi trường
 
@@ -130,22 +162,25 @@ MBytes` và `\Memory\% Committed Bytes In Use`, poll mỗi 30 s, log vào
 |---|---|---|
 | Một E2E CIF | 1–3 GB mỗi lượt | `ARTIFACT.md:263` |
 | `reproduce_small` (100 khung) | < 2 GB; đỉnh ~1 736 MiB | `ARTIFACT.md:212, 324` |
-| 4CIF với 8 worker (mặc định) | đỉnh ~7 GB | `scripts/ops/rerun_v2_eval.sh:10` |
-| 4CIF, 2 case nặng cạnh IDE | **vượt 24 GB** → chạy `--workers 1` | `rerun_v2_eval.sh:27` |
+| 4CIF với 8 worker (mặc định) | đỉnh ~7 GB | đo trong đợt chạy 2026-10 |
+| 4CIF, 2 case nặng cạnh IDE | **vượt 24 GB** → chạy `--workers 1` | đo trong đợt chạy 2026-10 |
 | HD 720p / 1080p | ~80 MB / ~180 MB mỗi khung; segment đỉnh ~2 GB | `docs/GOP_HD_SUPPORT.md` |
 
 **Bẫy RAM đã biết**: 8 worker mặc định trên 4CIF (~7 GB) là quá nhiều khi mở IDE
-+ agent — đặt `ZKSTEGO_ANALYSIS_WORKERS=2` và chạy sweep `--workers 1` cho 4CIF;
-dùng `sweep_supervisor.ps1` để tự pause ở ngưỡng commit 97 %.
++ agent — đặt `ZKSTEGO_ANALYSIS_WORKERS=2` và chạy sweep `--workers 1` cho 4CIF
+(`run_v3_eval.sh` đã đặt sẵn cả hai).
 
-## 7. Đọc file kết quả JSON (`benchmark/results/q2/`)
+## 7. Đọc file kết quả JSON (`benchmark/results/v3/`)
 
 Tiền tố file: `capacity_*` (quét dung lượng), `e2e_*` (báo cáo E2E mỗi case,
 hậu tố `_reg`/`_inband`/`_t1`/`_d25`/`_d50`; `.skipped.json` = envelope không
 vừa), `steg_*` (steganalysis cổ điển), `ml_eval*.json` (steganalysis học máy
 FLD), `cnn_*` (CNN), `adaptive_*` (carrier/chunk thích nghi), `gop_*` (GOP>1),
-`hd_*` (HD), `binary_proof_bench.json`, `payload_range_proof_bench.json`,
-`baselines_<ngày>.json`, `system_e2e_check_<ngày>.json`, `SUMMARY.md` (bảng gộp).
+`binary_proof_bench.json`, `payload_range_proof_bench.json`, `baselines.json`,
+`attack_suite.json`, `groth16_rerun.json`, `system_e2e_check.json`, `SUMMARY.md` (bảng gộp).
+Kết quả không chạy lại được trên máy v3 nằm riêng, có README giải thích:
+`benchmark/results/cnn_v1/` (CNN, cần GPU) và `benchmark/results/hd_v2/` (HD, nguồn không có
+trong manifest).
 Trường then chốt trong báo cáo E2E/system: `verified_from_video_alone`,
 `replay_rejected`, `tamper_rejected`, `payload_absent_from_output`,
 `envelope_bytes`, `psnr_modified_db`, `psnr_worst_db`.
@@ -172,5 +207,4 @@ video H.264 Main/High (CABAC) dùng `--codec-policy cabac` (carrier ở lát I/I
 hợp đồng CABAC tự chọn; `docs/CABAC_SUPPORT.md` §6). `--gop-policy
 idr-carriers-inter-raw-v1` cho luồng GOP>1 (CAVLC hoặc CABAC).
 `--adaptive-chunks` bật ZKBC v2 thích nghi dung lượng (thay `--chunk-bytes`).
-E2E toàn hệ dưới v3: `bash scripts/ops/system_e2e_v3.sh` (báo cáo
-`tmp/system_e2e_v3/*.json`, gồm kịch bản `inband_range32` và `reg_codec_v1`).
+E2E toàn hệ dưới v3: `bash scripts/ops/system_e2e_v3.sh` (mục 5).

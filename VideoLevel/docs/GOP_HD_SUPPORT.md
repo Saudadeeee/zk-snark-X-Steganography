@@ -142,7 +142,7 @@ hash, canonical digest và byte stego của chúng được ghim (ghi với comm
 `c027c87` trước thay đổi) bởi `src/runtest/test_geometry_aware_ordering.py` trên
 một cắt CIF của một fixture đã checked-in và một clip 4CIF tổng hợp, và cũng được
 kiểm trên một cắt foreman CIF 10 khung và một cắt city 4CIF 4 khung
-(`benchmark/results/q2/hd_order_compat.json`). Ba hợp đồng mới chọn thứ tự
+(`benchmark/results/hd_v2/hd_order_compat.json`). Ba hợp đồng mới chọn thứ tự
 hình-học-SPS qua một trường `carrier_order` (nên `dataclasses.asdict`, carrier
 profile id, policy hash, relation và public sync key đều khác):
 
@@ -164,7 +164,7 @@ nhúng), SPS và khóa, nên extractor tính lại nó từ stego.
 ## Số đo (CIF, QP 22, carrier magnitude)
 
 `python -m benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json
---data-root <cây có data/raw>`; kết quả trong `benchmark/results/q2/gop_*.json`
+--data-root <cây có data/raw>`; kết quả trong `benchmark/results/v3/gop_*.json`
 và `gop_summary.json`. Mã hóa (trong `latticezk_gop_eval.encode_command`):
 
 ```text
@@ -227,7 +227,7 @@ lại bằng nhau).
 
 **Bộ nhớ và thời gian** (`benchmark/latticezk_hd_profile.py`, phân tích tuần
 tự, một segment = cắt; phân tích + nhúng + trích; kết quả trong
-`benchmark/results/q2/hd_profile_*.json`):
+`benchmark/results/hd_v2/hd_profile_*.json`):
 
 | cắt | MB/ảnh | block luma mã hóa/khung | đỉnh MB/khung | s/khung (3 pass) |
 |---|---|---|---|---|
@@ -252,7 +252,7 @@ registered 128-bit cần 2-3 segment.
 Các cắt 10 khung, libx264 Baseline all-intra QP 22 (`-g 1 -keyint_min 1
 -sc_threshold 0 -coder 0 -bf 0`), `frames_per_segment` 5, carrier magnitude,
 `ZKSTEGO_ANALYSIS_WORKERS=2`, chạy cạnh một job nặng bộ nhớ khác. Kết quả trong
-`benchmark/results/q2/hd_order_*.json` (`benchmark/latticezk_hd_order.py`).
+`benchmark/results/hd_v2/hd_order_*.json` (`benchmark/latticezk_hd_order.py`).
 Bộ canh RAM (available < 1.2 GB, do job kia gây ra) đã ngắt ba lượt chạy; file
 của chúng ghi `"complete": false`, và các benchmark này sau đó bị hoãn.
 
@@ -358,7 +358,7 @@ sha256sum data/raw/*_720p50.y4m data/raw/*_1080p25.y4m
    đo nó trước và bỏ hoặc chỉnh cỡ các case đó nếu nó thấp:
    `ZKSTEGO_ANALYSIS_WORKERS=2 python -m benchmark.latticezk_capacity_scan data/encoded/riverbed_1080p_q22_g1_100f.h264 --carrier t1-geo --frames-per-segment 2 --segments 1`.
    So sánh thứ tự trên một cắt:
-   `python -m benchmark.latticezk_hd_order --video <cắt> --frames-per-segment 5 --fill 0.25 0.5 --keys 3 --output benchmark/results/q2/hd_order_<name>.json`.
+   `python -m benchmark.latticezk_hd_order --video <cắt> --frames-per-segment 5 --fill 0.25 0.5 --keys 3 --output benchmark/results/hd_v2/hd_order_<name>.json`.
 2. Envelope 128-bit ở GOP > 1 (CIF, nguồn lặp; phân tích chỉ-IDR, đỉnh < 1 GB):
 
    ```sh

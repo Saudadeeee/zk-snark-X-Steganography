@@ -119,7 +119,7 @@ export default {
       <p>One command runs levels 1–3. CI runs the same command on every push (GitHub Actions, Ubuntu, Python 3.12).</p>`,
       `<h2 id="ch-22-workflow">Quy trình unit test</h2>
       <p>Một lệnh chạy cấp 1–3. CI chạy cùng lệnh đó ở mỗi lần push (GitHub Actions, Ubuntu, Python 3.12).</p>`)),
-      el("pre", { class: "cmd" }, "python scripts/repro.py unit-tests --junit-xml benchmark/results/q2_v3/unit_tests.junit.xml"),
+      el("pre", { class: "cmd" }, "python scripts/repro.py unit-tests --junit-xml benchmark/results/v3/unit_tests.junit.xml"),
       widget(t("Click a step", "Bấm vào một bước"), chain, detail));
     draw();
 

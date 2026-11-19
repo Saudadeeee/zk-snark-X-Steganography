@@ -31,8 +31,8 @@ from typing import Any, Sequence
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "scripts" / "data_manifest.json"
 RUNTEST = "src/runtest"
-RESULTS = ROOT / "benchmark" / "results" / "q2"
-WORK = ROOT / "tmp" / "q2"
+RESULTS = ROOT / "benchmark" / "results" / "v3"
+WORK = ROOT / "tmp" / "v3"
 PRODUCTION_PARAMETER_SET = "BDLOP_OPEN_128"
 PRODUCTION_PARAMETER_NAME = "bdlop-open-128-v3"
 DEFAULT_SMALL_VIDEO = "data/encoded/container_cif_q22_g1.h264"
@@ -497,10 +497,10 @@ def _all_evaluation_steps(python: str, workers: int) -> list[Step]:
                 "deadline_cif_q22_reg", "hall_cif_q22_reg")
     inband = WORK / "coastguard3000f_q22_inband_link.h264"
     inband_report = RESULTS / "e2e_coastguard3000f_q22_inband_link.json"
-    today = time.strftime("%Y%m%d")
     return [
         Step("sweep (all cases)", (python, "-B", "-m", "benchmark.latticezk_q2_sweep", "--cases",
-                                   "benchmark/latticezk_q2_cases.json", "--workers", str(workers))),
+                                   "benchmark/latticezk_v3_cases.json", "--work", str(WORK),
+                                   "--results", str(RESULTS), "--workers", str(workers))),
         Step("in-band + linkage E2E on looped Coastguard", (
             python, "-B", "-m", "benchmark.latticezk_video_e2e", "--video",
             "data/encoded/coastguard_cif_q22_g1_3000f.h264", "--output", str(inband),
@@ -517,14 +517,27 @@ def _all_evaluation_steps(python: str, workers: int) -> list[Step]:
             python, "-B", "-m", "benchmark.latticezk_embedding_sim", "--cases", *ml_cases,
             "--densities", "1", "0.5", "0.25", "0.1",
             "--output", str(RESULTS / "embedding_density_sim.json")), (RESULTS / "embedding_density_sim.json",)),
-        Step("baselines (BDLOP, ML-DSA, Groth16 if node/snarkjs exist)", (
-            python, "-B", "-m", "benchmark.latticezk_baselines",
-            "--output", str(RESULTS / f"baselines_{today}.json")), (RESULTS / f"baselines_{today}.json",)),
-        Step("crypto micro-benchmark (50 runs)", (
-            python, "-B", "-m", "benchmark.latticezk_crypto_bench", "--runs", "50",
-            "--output", str(ROOT / "benchmark" / "results" / f"latticezk_crypto_bench_{today}.json")),
-            (ROOT / "benchmark" / "results" / f"latticezk_crypto_bench_{today}.json",)),
-        Step("report: tables and figures", (python, "-B", "-m", "benchmark.latticezk_q2_report"), always=True),
+        Step("crypto micro-benchmark (30 runs)", (
+            python, "-B", "-m", "benchmark.latticezk_crypto_bench", "--runs", "30",
+            "--output", str(RESULTS / "crypto_bench.json")), (RESULTS / "crypto_bench.json",)),
+        Step("binary-proof benchmark", (
+            python, "-B", "-m", "benchmark.latticezk_binary_proof_bench",
+            "--output", str(RESULTS / "binary_proof_bench.json")), (RESULTS / "binary_proof_bench.json",)),
+        Step("payload range-proof benchmark", (
+            python, "-B", "-m", "benchmark.latticezk_payload_range_proof_bench",
+            "--output", str(RESULTS / "payload_range_proof_bench.json")), (RESULTS / "payload_range_proof_bench.json",)),
+        Step("baselines (BDLOP, ML-DSA-44/65)", (
+            python, "-B", "-m", "benchmark.latticezk_baselines", "--groth16-runs", "0",
+            "--output", str(RESULTS / "baselines.json")), (RESULTS / "baselines.json",)),
+        Step("attack suite", (
+            python, "-B", "-m", "benchmark.latticezk_attack_suite",
+            "--output", str(RESULTS / "attack_suite.json")), (RESULTS / "attack_suite.json",)),
+        Step("viewer-facing metrics (size, bitrate, VMAF)", (
+            python, "-B", "-m", "benchmark.latticezk_lay_metrics", "--results", str(RESULTS),
+            "--stego-dir", str(WORK), "--with-source", "--output", str(RESULTS / "lay_metrics.json")),
+            (RESULTS / "lay_metrics.json",)),
+        Step("report: tables and figures", (python, "-B", "-m", "benchmark.latticezk_q2_report",
+                                            "--results", str(RESULTS)), always=True),
         Step("report: carrier comparison", (python, "-B", "-m", "benchmark.latticezk_carrier_compare",
                                             "--output", str(RESULTS / "carrier_compare.md")), always=True),
         Step("report: density", (python, "-B", "-m", "benchmark.latticezk_density_report",
@@ -618,7 +631,7 @@ def _parser() -> argparse.ArgumentParser:
     full.add_argument("--download", action="store_true")
     full.add_argument("--skip-prepare", action="store_true")
     full.add_argument("--fresh", action="store_true",
-                      help="move benchmark/results/q2 and tmp/q2 aside first so every step reruns")
+                      help="move benchmark/results/v3 and tmp/v3 aside first so every step reruns")
     full.set_defaults(handler=reproduce_all)
     return parser
 
