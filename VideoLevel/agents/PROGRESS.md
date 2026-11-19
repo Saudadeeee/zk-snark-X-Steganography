@@ -42,8 +42,8 @@ Update this file when a step finishes. Times are local (UTC+7).
 ## In progress
 
 - v3 sweep (`scripts/ops/run_v3_eval.sh`, started 2026-11-19 23:20, ETA about 08:00). Progress:
-  `tmp/v3/logs/sweep.log`, output `benchmark/results/v3/`. At 00:52: container, coastguard, hall, deadline,
-  coastguard3000f done; container in-band running.
+  `tmp/v3/logs/sweep.log`, output `benchmark/results/v3/`. At 01:00: container, coastguard, hall, deadline,
+  coastguard3000f, container in-band done; container q18 running.
 
 ## To do (after sweep and extras)
 
@@ -51,9 +51,11 @@ Update this file when a step finishes. Times are local (UTC+7).
 2. Fill ARTIFACT.md section 7 and README status (unit counts, system E2E); refresh the test counts in
    `docs/review/README.md` (still quotes commit 18c5123); GOP tables in `docs/GOP_HD_SUPPORT.md`;
    rewrite `docs/handoff/05_ket_qua.md` with v3 numbers.
-3. `docs/review/ALTERNATIVES.md`: v3, core-SVP table, Hachi, FAEST, C2PA 2.3/2.4, RFC 9964/10073, Video Seal,
-   Groth16 re-run.
-4. `explainer/tools/export_frames.py` (cover / stego / diff PNGs plus `explainer/img/frames/manifest.json`).
+3. `docs/review/ALTERNATIVES.md`: structure done (v3 paths, section 1.3 core-SVP table next to ML-KEM/ML-DSA,
+   Hachi, FAEST, C2PA 2.3/2.4, RFC 9964/10073, Video Seal, Groth16 row). Still to fill from v3 results:
+   BDLOP prove/verify (line "about 220 ms / 50 ms"), ML-DSA 44/65 timings, "about 50 ms" verify, Groth16 times.
+4. `explainer/tools/export_frames.py` written and checked (container frame 38, 33.69 dB = report).
+   Run it on the final cases (magnitude CIF, T1, 4CIF) after the sweep; commit PNGs and manifest.
 5. Real export; replace the dev `explainer/data/results.js` (never commit the dev export).
 6. Page checks on the real export: `run_tests.mjs`, `check_pages.mjs` (vi, en, CLICK=1), in batches.
 7. CABAC and robust tests by hand.

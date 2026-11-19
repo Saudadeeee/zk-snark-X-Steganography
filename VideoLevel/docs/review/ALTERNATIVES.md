@@ -1,6 +1,6 @@
 # Alternatives to the current design
 
-Date: 2026-10-27. Scope: what else could fill each layer of VideoLevel (proof
+Date: 2026-10-27, updated 2026-11-20 for the v3 re-run. Scope: what else could fill each layer of VideoLevel (proof
 system, plain authentication, provenance, steganographic carrier), and how
 each option compares on size, speed, setup, assumptions, post-quantum (PQ)
 status and maturity.
@@ -15,8 +15,8 @@ not PQ or not ZK, so the paper can say where the chosen design sits.
 ## How to read the numbers
 
 - **Measured** means measured on this host by this repository
-  (`benchmark/results/q2/baselines_20261019.json`,
-  `benchmark/results/q2/crypto_bench_v3.json`).
+  (`benchmark/results/v3/baselines.json`, `benchmark/results/v3/crypto_bench.json`,
+  `benchmark/results/v3/groth16_rerun.json`; host in `ARTIFACT.md` section 2).
 - **Reported** means taken from the cited paper or project page. These come
   from different machines, languages and statements, so compare orders of
   magnitude only.
@@ -27,7 +27,7 @@ not PQ or not ZK, so the paper can say where the chosen design sits.
 
 ## The budget every option must fit
 
-Measured capacity for CIF clips at QP 22 (`benchmark/results/q2/SUMMARY.md`):
+Measured capacity for CIF clips at QP 22 (`benchmark/results/v3/SUMMARY.md`):
 
 | Carrier | Capacity per 100 frames | Bytes per 100 frames |
 |---|---|---|
@@ -60,12 +60,11 @@ norm and a challenge-difference factor), not exact.
 | Scheme | Proof size | Prove / verify | Setup | Assumption | PQ | Maturity | Fits magnitude budget? |
 |---|---|---|---|---|---|---|---|
 | **This work, BDLOP opening, v3** | 8 672 B proof, 8 741 B ZKLR (measured) | about 220 ms / 50 ms in pure Python (measured) | transparent (seeded key) | MSIS, MLWE | yes | self-implemented, unaudited | yes, about 140 to 700 frames |
-| This work, v1 (all E2E runs) | 7 520 B proof, 7 589 B ZKLR (measured) | 187 ms / 42 ms (measured) | transparent | MSIS, MLWE | yes, but 123 to 127 quantum bits | same | yes |
 | LNP22 framework (Lyubashevsky, Nguyen, Plançon, CRYPTO 2022) | "a few dozen KB" for exact-norm statements (reported) | not compared | transparent | MSIS, MLWE | yes | paper; C code in LaZer; Go port failed soundness probe (survey) | marginal, roughly 300 to 4 000 frames at 20 to 50 KB |
 | LNS21 (PKC 2021) | under about 50 KB, then about 30% smaller (reported) | not compared | transparent | MSIS, MLWE | yes | paper | marginal |
 | LaBRADOR (Beullens, Seiler, CRYPTO 2023) | 47 to 58 KB for 2^10 to 2^20 R1CS constraints (reported) | not compared | transparent | MSIS | yes | C code needs AVX-512; size results without ZK masking (survey) | marginal, about 750 to 4 600 frames; T1 fits in about 90 frames |
 | Greyhound (Nguyen, Seiler, CRYPTO 2024) | about 53 KB (ePrint) to 93 KB for degree 2^30 (reported) | verifier O(sqrt N) | transparent | MSIS | yes | paper and code; polynomial commitment, ZK needs extra work | marginal; T1 fits |
-| Hachi (ePrint 2026/156) | about 55 KB, 12.5 times faster verify than Greyhound (reported) | see left | transparent | lattice | yes | new paper | marginal; T1 fits |
+| Hachi (ePrint 2026/156) | size not confirmed in the primary source; claims a 12.5 times faster verifier than Greyhound (reported) | see left | transparent | lattice | yes | new paper | marginal; T1 fits |
 | SLAP (Albrecht et al., EUROCRYPT 2024) | polylog PCS from MSIS (reported) | not compared | transparent | MSIS | yes | paper | not compared |
 | LatticeFold (Boneh, Chen, ePrint 2024/257) | folding scheme, not a standalone proof | n/a | transparent | MSIS | yes | proof-of-concept code, not ZK (survey) | n/a |
 | LaZer library (Lyubashevsky, Seiler, Steuer, CCS 2024) | depends on backend (LNP22 or LaBRADOR) | fast C | transparent | lattice | yes | maintained C library with Python interface; needs AVX-512 | as backend |
@@ -76,9 +75,38 @@ norm and a challenge-difference factor), not exact.
 | Brakedown (CRYPTO 2023) | larger than Ligero; linear-time prover (reported) | linear prover | transparent | hash functions, codes | yes, plausibly | research code | no |
 | Picnic3 (MPC-in-the-head signature) | about 13 KB signature (reported) | ms range | transparent | hash and block cipher | yes | NIST round 3 alternate, not standardised | yes, about 200 to 1 000 frames |
 | Limbo (CCS 2021) | 19 KB for AES; 23 to 43 KB for SHA-256 preimage (reported) | ms range | transparent | hash functions | yes | research code | marginal |
-| FAEST (VOLE-in-the-head signature) | about 4 to 6 KB signature (reported) | ms range | transparent | AES and hash | yes | NIST additional-signature round 3 per NIST IR 8610 (unverified) | yes |
+| FAEST (VOLE-in-the-head signature) | about 4 to 6 KB signature (reported) | ms range | transparent | AES and hash | yes | NIST additional-signatures round 3 (announced 2026-05-14) | yes |
 
-### 1.3 Reading the table
+### 1.3 Lattice hardness next to the NIST standards
+
+The question "how strong is the LWE part" is answered by putting the v3 estimates next to the
+published core-SVP figures of the standardised lattice schemes. Bits are log2 of the best attack
+cost; "quantum" uses the quantum sieving exponent (0.265 b instead of 0.292 b).
+
+| Scheme | Problem | Classical bits | Quantum bits | NIST category | Source |
+|---|---|---|---|---|---|
+| ML-KEM-512 (Kyber512) | M-LWE | 118 | 107 | 1 | NIST IR 8413, Table 10 |
+| ML-DSA-44 (Dilithium2) | M-LWE / M-SIS | 123 | 112 | 2 | Dilithium round-3 spec, Table 1 |
+| **This work v3, hiding, dual-hybrid (lattice-estimator)** | M-LWE | **164.9** | **150.3** | between 2 and 3 | `research/bdlop_params/lattice_estimator_crosscheck_v3.json` |
+| **This work v3, hiding, primal (core-SVP)** | M-LWE | **169** | **153** | between 2 and 3 | `research/bdlop_params/bdlop_open_128_v3.estimate.json` |
+| **This work v3, binding (core-SVP)** | M-SIS | **172** | **156** | between 2 and 3 | same |
+| ML-DSA-65 (Dilithium3) | M-LWE / M-SIS | 182 | 165 | 3 | Dilithium round-3 spec, Table 1 |
+| ML-KEM-768 (Kyber768) | M-LWE | 183 | 166 | 3 | NIST IR 8413, Table 10 |
+| ML-DSA-87 (Dilithium5) | M-LWE / M-SIS | 252 | 229 | 5 | Dilithium round-3 spec, Table 1 |
+
+Reading it:
+
+- The problems are the same as in ML-KEM and ML-DSA (Module-LWE for hiding, Module-SIS for
+  binding), and so is the cost model. The weakest v3 figure, 150 quantum bits, is above ML-KEM-512
+  and ML-DSA-44 (107 and 112) and below ML-KEM-768 and ML-DSA-65 (166 and 165).
+- The claimed level is the lowest of the three, from an independent tool (lattice-estimator,
+  dual-hybrid attack), not the more favourable primal figure.
+- The categories are a comparison only. NIST categories are defined by the cost of breaking AES
+  or SHA, and this parameter set was not submitted to or reviewed by NIST.
+- v1 (123 to 127 quantum bits after the dual-hybrid attack) was retired for this reason; v1 and
+  v2 stay in `params.py` only so old stego videos still verify.
+
+### 1.4 Reading the comparison table
 
 - **No general-purpose lattice SNARK is smaller than the BDLOP opening proof
   for this relation.** LaBRADOR, Greyhound, Hachi and STARKs all land at 45 to
@@ -104,14 +132,15 @@ norm and a challenge-difference factor), not exact.
 
 | Scheme | Proof / signature size | Prove / verify | Setup | Assumption | Notes |
 |---|---|---|---|---|---|
-| Groth16 BN128 (prior StegoZKP project) | 129 B proof, 147 B payload (measured) | 7.2 s / 2.55 s via the Python bridge (measured) | trusted, per circuit | pairings, knowledge of exponent | smallest; broken by Shor |
+| Groth16 BN254 (prior StegoZKP project, re-run on the v3 host) | 129 B proof (measured) | see `benchmark/results/v3/groth16_rerun.json` (snarkjs, CPU only) | trusted, per circuit | pairings, knowledge of exponent; about 100 to 110 classical bits after exTNFS | smallest; broken by Shor |
 | PLONK (ePrint 2019/953) | about 0.5 to 1 KB (reported) | seconds | universal trusted setup | pairings | broken by Shor |
 | Bulletproofs (ePrint 2017/1066) | about 672 B for a 64-bit range proof (reported) | linear verify | transparent | discrete log | broken by Shor |
 
 Groth16 fits in a handful of frames and is about 60 times smaller than the v3
 envelope. The lattice design pays that size to survive a quantum adversary.
-The prior project's 7.2 s prove time is mostly bridge and circuit overhead;
-native Groth16 provers are much faster.
+The re-run uses the earlier project's own circuit and snarkjs on the same host
+as the v3 sweep. snarkjs uses the CPU only (the host's GPU stays idle), so the
+times are an upper bound for Groth16; GPU or native provers are faster.
 
 ## 3. Plain post-quantum signatures (no zero knowledge)
 
@@ -155,8 +184,8 @@ future work.
 | Approach | What it carries | Survives metadata stripping | Survives transcoding | PQ | Notes |
 |---|---|---|---|---|---|
 | **This work (stego proof)** | full ZK proof, about 70 to 131 kbit | yes | no (fragile by design); `src/robust/` is a separate semi-fragile mode | yes | verify from the video alone |
-| C2PA content credentials, spec 2.2 (2025-05) | signed manifest in a metadata box; hard bindings (hashes) and soft bindings (watermarks, fingerprints) | no, unless a soft binding points back to a stored manifest | hard binding no; soft binding partly | not yet; ML-DSA support "planned" per a secondary source (unverified); RFC 9882 defines ML-DSA in CMS | industry standard, wide tooling |
-| Neural video watermark: Video Seal (Meta, arXiv 2412.09492) | short bit string; payload size not found; related image models carry 100 bits (TrustMark) to 256 bits (MBRS) | yes | yes, designed for it | n/a (no crypto) | cannot carry a proof; can carry an id or a key |
+| C2PA content credentials, spec 2.3 (2026-01-05; 2026 guidance cites 2.4) | signed manifest in a metadata box; hard bindings (hashes) and soft bindings (watermarks, fingerprints) | no, unless a soft binding points back to a stored manifest | hard binding no; soft binding partly | not yet: no ML-DSA algorithm in the C2PA specification; the building blocks exist (RFC 9964 ML-DSA for JOSE/COSE, RFC 10073 composite ML-DSA, RFC 9882 ML-DSA in CMS) | industry standard, wide tooling |
+| Neural video watermark: Video Seal (Meta, arXiv 2412.09492) | 256 bits in v1.0 (96 in the first release); related image models carry 100 bits (TrustMark) to 256 bits (MBRS) | yes | yes, designed for it | n/a (no crypto) | cannot carry a proof; can carry an id or a key |
 | Pixel Seal (arXiv 2512.16874) | short bit string | yes | yes | n/a | same limit |
 | Perceptual hashing: PDQ (256-bit image), TMK+PDQF (about 256 KB per video), vPDQ | nothing embedded; a lookup key into a database | yes | yes, approximately | n/a | needs a server-side database; similarity, not proof |
 | ZK provenance for edits: VerITAS (ePrint 2024/1066), zk-Cinema (ePrint 2026/1598), ZK-JPEG (ePrint 2026/2039, SCN 2026) | a SNARK that an edited image or video came from a signed original by allowed edits | depends on transport, usually metadata | proves allowed edits, including some re-encodes | mostly no (pairing or KZG based) | proves much richer statements; proofs not carried inside the pixels |
@@ -195,8 +224,8 @@ Takeaways:
   the stable magnitude carriers. On three CIF clips it cut changes per bit
   from about 0.50 to 0.27 to 0.39, raised PSNR on modified frames by 0.9 to
   2.4 dB, and moved the worst learned-steganalysis error rate towards 0.5
-  (paired split: 0.323 direct, 0.388 STC uniform;
-  `benchmark/results/q2/SUMMARY.md`, "Syndrome-trellis coded carriers").
+  (paired split: 0.323 direct, 0.388 STC uniform, from the earlier v1 run; re-run under v3 in
+  `benchmark/results/v3/adaptive_e2e.json` and `adaptive_sim.json`).
   It improves covertness, not capacity. The open question is whether to make
   it the default carrier.
 - **More carriers, not more bits per carrier, is what the payload needs.**
@@ -227,8 +256,8 @@ video steganography covers MV, IPM, coefficient and entropy-coding carriers.
 5. **Position VideoLevel next to C2PA, not against it.** Describe VideoLevel as an
    in-pixel binding that survives metadata stripping, and that a C2PA soft
    binding could reference.
-6. **Re-run the end-to-end table with v3** (open since `SECURITY_REVIEW.md`
-   R5), so the comparison uses the production parameter set.
+6. Done 2026-11-20: the end-to-end table was re-run with v3 (`SECURITY_REVIEW.md` R5), so
+   every comparison above uses the production parameter set (`benchmark/results/v3/`).
 
 ## Sources
 
@@ -268,10 +297,14 @@ Signatures and standards:
 - FIPS 205 (SLH-DSA): <https://csrc.nist.gov/pubs/fips/205/final>
 - Falcon: <https://falcon-sign.info/>
 - RFC 9882, ML-DSA in CMS: <https://www.rfc-editor.org/rfc/rfc9882>
+- RFC 9964, ML-DSA for JOSE and COSE: <https://www.rfc-editor.org/rfc/rfc9964>
+- RFC 10073, composite ML-DSA: <https://www.rfc-editor.org/rfc/rfc10073>
+- NIST IR 8413, round-3 report (Kyber core-SVP figures): <https://doi.org/10.6028/NIST.IR.8413>
+- lattice-estimator: <https://github.com/malb/lattice-estimator>
 
 Provenance and watermarking:
 
-- C2PA specification 2.2: <https://c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html>
+- C2PA specifications (2.3, 2026-01-05): <https://c2pa.org/specifications/>
 - Video Seal: <https://arxiv.org/abs/2412.09492>
 - Pixel Seal: <https://arxiv.org/abs/2512.16874>
 - TrustMark: <https://arxiv.org/abs/2311.18297>
