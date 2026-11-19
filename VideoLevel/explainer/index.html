@@ -11,14 +11,16 @@
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">Lattice proofs in H.264</div>
-      <div class="brand-sub">A post-quantum proof hidden in a video, step by step</div>
+      <div class="brand" id="brand">Lattice proofs in H.264</div>
+      <div class="brand-sub" id="brand-sub">A post-quantum proof hidden in a video, step by step</div>
       <nav class="nav" id="nav"></nav>
       <div class="sidebar-tools">
         <button class="btn" id="theme-btn" type="button" title="Switch light / dark">Theme</button>
-        <a class="btn" href="#glossary" style="text-decoration:none">Glossary</a>
+        <a class="btn" id="glossary-btn" href="#glossary" style="text-decoration:none">Glossary</a>
+        <a class="btn" id="qa-btn" href="#ch-23" style="text-decoration:none">Q&amp;A</a>
+        <button class="btn" id="lang-btn" type="button">Tiếng Việt</button>
       </div>
-      <p class="small muted" style="margin:14px 6px 0">Keys <span class="kbd">←</span> <span class="kbd">→</span> move between chapters.</p>
+      <p class="small muted" id="keys-hint" style="margin:14px 6px 0">Keys <span class="kbd">←</span> <span class="kbd">→</span> move between chapters.</p>
     </aside>
     <div class="main">
       <div class="topbar">

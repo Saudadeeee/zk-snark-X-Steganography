@@ -3,6 +3,7 @@
 // bit strings, matrices, sliders, canvases).
 
 import { GLOSSARY } from "../glossary.js";
+import { t } from "./i18n.js";
 
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -41,7 +42,7 @@ export const clear = (node) => { node.replaceChildren(); return node; };
 
 export function chapterHeader(number, title, lead) {
   return [
-    el("div", { class: "chapter-kicker" }, number === null ? "Reference" : `Chapter ${number}`),
+    el("div", { class: "chapter-kicker" }, number === null ? t("Reference", "Tra cứu") : t(`Chapter ${number}`, `Chương ${number}`)),
     el("h1", {}, title),
     lead ? el("p", { class: "lead" }, html(lead)) : null,
   ];
@@ -64,20 +65,27 @@ export function widget(title, ...children) {
 }
 
 export function badge(kind, text) {
-  const labels = { real: "measured", model: "teaching model", live: "live crypto", standin: "stand-in", prior: "earlier project", cited: "cited" };
+  const labels = {
+    real: t("measured", "đo thật"), model: t("teaching model", "mô hình minh họa"), live: t("live crypto", "mật mã chạy thật"),
+    standin: t("stand-in", "giá trị thay thế"), prior: t("earlier project", "dự án trước"), cited: t("cited", "trích dẫn"),
+  };
   return el("span", { class: `badge ${kind}`, title: badgeHelp[kind] || "" }, text || labels[kind] || kind);
 }
 const badgeHelp = {
-  real: "Measured by the project's Python benchmarks on real video (benchmark/results/q2), exported by explainer/tools/export_data.py",
-  live: "Computed in your browser by js/lib/lattice.js, a port of src/lattice_zk/ that reproduces the Python known-answer tests byte for byte",
-  model: "Toy numbers in your browser that show the idea; not the sizes or code paths the system uses",
-  standin: "Placeholder value, not produced by the real system",
-  prior: "Measured on the same machine by the earlier Groth16 project (StegoZKP_Video); copied as recorded, not re-run here",
-  cited: "Published figure from a standard or paper, not measured by this project",
+  real: t("Measured by the project's Python benchmarks on real video (benchmark/results/q2), exported by explainer/tools/export_data.py",
+    "Đo bằng benchmark Python của dự án trên video thật (benchmark/results/q2), xuất ra bởi explainer/tools/export_data.py"),
+  live: t("Computed in your browser by js/lib/lattice.js, a port of src/lattice_zk/ that reproduces the Python known-answer tests byte for byte",
+    "Tính ngay trong trình duyệt bởi js/lib/lattice.js, bản chuyển của src/lattice_zk/ cho ra đúng từng byte như các KAT của Python"),
+  model: t("Toy numbers in your browser that show the idea; not the sizes or code paths the system uses",
+    "Số nhỏ minh họa ý tưởng, chạy trong trình duyệt; không phải kích thước hay đường code hệ thống thật dùng"),
+  standin: t("Placeholder value, not produced by the real system", "Giá trị giữ chỗ, không do hệ thống thật tạo ra"),
+  prior: t("Measured on the same machine by the earlier Groth16 project (StegoZKP_Video); copied as recorded, not re-run here",
+    "Đo trên cùng máy bởi dự án Groth16 trước đó (StegoZKP_Video); chép lại như đã ghi, không chạy lại ở đây"),
+  cited: t("Published figure from a standard or paper, not measured by this project", "Số liệu công bố trong tiêu chuẩn hoặc bài báo, dự án này không tự đo"),
 };
 
 // refs: [{file, what, line?}] -> collapsible "where is this in the code" box
-export function codeRef(refs, title = "Where this lives in the code") {
+export function codeRef(refs, title = t("Where this lives in the code", "Phần này nằm ở đâu trong code")) {
   return el("details", { class: "coderef" },
     el("summary", {}, title),
     el("ul", {}, refs.map((r) => el("li", {}, el("code", {}, r.line ? `${r.file}:${r.line}` : r.file), " — ", html(r.what)))));
@@ -265,8 +273,10 @@ export function bar(fraction, { kind = "", label = "", mark = null } = {}) {
 
 // ------------------------------------------------------------------ format
 
-export const fmtInt = (n) => Number(n).toLocaleString("en-US");
-export const fmtBytes = (n) => n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(2)} MB` : n >= 1e3 ? `${(n / 1e3).toFixed(1)} kB` : `${n} B`;
+// Vietnamese uses a comma for decimals, so it groups thousands with a no-break space (8 741).
+export const fmtInt = (n) => { const s = Number(n).toLocaleString("en-US"); return t(s, s.replace(/,/g, " ")); };
+const decimal = (s) => t(s, s.replace(".", ","));
+export const fmtBytes = (n) => n >= 1e9 ? `${decimal((n / 1e9).toFixed(2))} GB` : n >= 1e6 ? `${decimal((n / 1e6).toFixed(2))} MB` : n >= 1e3 ? `${decimal((n / 1e3).toFixed(1))} kB` : `${n} B`;
 export const shortHex = (h, keep = 8) => (h.length <= keep * 2 + 1 ? h : `${h.slice(0, keep)}…${h.slice(-keep)}`);
 
 // Flow of steps: [{title, text, state}] with arrows between them.

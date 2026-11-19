@@ -8,6 +8,7 @@
 //   SHOTS=some/dir node explainer/tests/check_pages.mjs 8   also save full-page PNG screenshots
 //   THEME=dark ...                                           check the dark theme
 //   CLICK=1 ...                                              also press every button, select and slider
+//   UI_LANG=vi ...                                           check the Vietnamese version (?lang=vi)
 //
 // Needs Node 22+ (global WebSocket) and a Chromium-based browser. No npm packages.
 
@@ -44,6 +45,8 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}/`;
+// The page in the chosen language; UI_LANG, not LANG, because LANG is the locale on most systems.
+const page = base + "index.html" + (process.env.UI_LANG ? `?lang=${encodeURIComponent(process.env.UI_LANG)}` : "");
 
 const browserPath = BROWSERS.find((p) => existsSync(p));
 if (!browserPath) { console.error("No Chrome/Edge found; set CHROME=path"); process.exit(2); }
@@ -112,7 +115,7 @@ const { CHAPTERS } = await import(new URL("../js/chapters/index.js", import.meta
 const wanted = process.argv.slice(2).map(Number);
 const list = CHAPTERS.filter((c) => !wanted.length || wanted.includes(c.n));
 
-await send("Page.navigate", { url: base + "index.html" }, sessionId);
+await send("Page.navigate", { url: page }, sessionId);
 await new Promise((r) => setTimeout(r, 1500));
 if (process.env.THEME) { await evaluate(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.THEME)}; true`); }
 if (process.env.SHOTS) await mkdir(process.env.SHOTS, { recursive: true });
@@ -126,7 +129,7 @@ let pageStart = 0;
 
 async function checkChapter(hash, fresh) {
   if (fresh) {
-    await send("Page.navigate", { url: base + "index.html" + hash }, sessionId);
+    await send("Page.navigate", { url: page + hash }, sessionId);
     await new Promise((r) => setTimeout(r, 1500));
     if (process.env.THEME) await evaluate(`document.documentElement.dataset.theme = ${JSON.stringify(process.env.THEME)}; true`);
   } else {

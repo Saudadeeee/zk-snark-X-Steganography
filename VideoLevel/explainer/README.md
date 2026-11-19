@@ -6,8 +6,10 @@ starts with frames and carriers, explains lattices, polynomial rings, SIS and
 LWE from scratch, then builds the BDLOP commitment, the opening proof with
 aborts, the video statement, the registry, sessions, and the full embed and
 verify flow. It ends with measured results, limits, a comparison with the
-earlier Groth16 design and a reading list. It is written for readers with no
-background in post-quantum cryptography or lattices.
+earlier Groth16 design, a reading list, the benchmark and test suite in plain
+numbers, and a questions-and-answers chapter. It is written for readers with no
+background in post-quantum cryptography or lattices. Every chapter is available
+in English and Vietnamese.
 
 The site is plain HTML, CSS and JavaScript ES modules. It has no build step,
 no npm packages and no CDN, so it works offline.
@@ -30,6 +32,10 @@ Navigation:
 - `#glossary-<term>`: deep link to a glossary entry.
 - Dotted words: hover them to see the glossary definition.
 - Theme button: switch between light and dark theme.
+- Language button (EN / VI): switch between English and Vietnamese. The choice
+  is saved and the page reloads. `?lang=vi` in the URL also selects it.
+  Citations, file paths, result-table headers and test descriptions stay in
+  English.
 
 ## Chapters
 
@@ -37,10 +43,12 @@ Navigation:
 |---|---|
 | Overview | 0 The big picture |
 | I. Video as bits | 1 From pixels to H.264 · 2 Carriers · 3 Blind sync and chunks |
-| II. Post-quantum basics | 4 Why post-quantum · 5 Lattices · 6 Polynomial rings · 7 SIS and LWE |
-| III. The lattice proof | 8 Zero-knowledge proofs · 9 BDLOP commitment · 10 Opening proof with aborts · 11 Parameters and security |
+| II. Background: post-quantum math (optional) | 4 Why post-quantum · 5 Lattices · 6 Polynomial rings · 7 SIS and LWE |
+| III. The lattice proof | 8 Our proof, step by step · 9 BDLOP commitment · 10 Opening proof with aborts · 11 Parameters and security |
 | IV. Binding to the video | 12 The statement · 13 Registry and ML-DSA · 14 Sessions and replay · 15 Embed and verify |
 | V. Results and limits | 16 Measured results · 17 Attacks and limits · 18 Groth16 vs lattice · 19 Further reading · 20 Glossary |
+| VI. Benchmark and testing | 21 Benchmark in plain numbers · 22 How it is tested |
+| VII. Questions and answers | 23 Questions and answers |
 
 Chapter 19 is a graded reading list (intro, core, deep) with papers, standards
 and books for each topic.
@@ -55,6 +63,8 @@ Each widget has a badge that says where its numbers come from.
 | measured | Measured by the project's Python benchmarks (`benchmark/results/q2/`), exported by `tools/export_data.py` |
 | teaching model | Toy numbers that show the idea, not the sizes or code paths the system uses |
 | stand-in | Placeholder value, not produced by the real system |
+| earlier project | Measured in the earlier Groth16 project, not in this repository |
+| cited | Taken from a published paper or standard |
 
 The browser library covers SHA-256, SHA3-256 and SHAKE-256 (`js/lib/hash.js`),
 the ring R_q = Z_q[X]/(X^N+1), the BDLOP key expansion and commitment, and the
@@ -62,8 +72,9 @@ Fiat–Shamir-with-aborts opening proof (prove and verify) for the `TOY` and
 `bdlop-open-128-v1/v2/v3` parameter sets. The production set is v3. The
 chapters that make proofs use v3 by default and offer the toy set for speed.
 
-The measured video results were produced with parameter set v1. The chapters
-that show them say so.
+The video sweep was run twice. The production v3 sweep (24 cases: 23 verified,
+1 did not fit its video) is shown first in chapters 16 and 21. The first sweep
+used v1 and is kept for comparison; chapters that show v1 numbers say so.
 
 ## Check it
 
@@ -91,6 +102,7 @@ Extra options:
 - Append chapter numbers to check only those chapters: `check_pages.mjs 9 10`.
 - `SHOTS=<dir>`: save full-page screenshots.
 - `THEME=dark`: check the dark theme.
+- `UI_LANG=vi`: check the Vietnamese pages.
 - `CLICK=1`: also press every button and move every select and slider.
 - `CHROME=<path>`: use a specific browser executable.
 
@@ -109,6 +121,12 @@ It reads only files that are checked into the repository:
 - `benchmark/results/q2/crypto_bench_v3.json`: v3 sizes and timings.
 - `benchmark/results/q2/baselines_20261019.json`: ML-DSA and Groth16 baselines.
 - `research/bdlop_params/*.estimate.json`: core-SVP security estimates.
+- `benchmark/results/q2_v3/`: the v3 sweep (`SUMMARY.md`, `e2e_*.json`,
+  `capacity_*.json`, `baselines_v3.json`), viewer metrics
+  (`lay_metrics_v3.json`) and the last unit-test run (`unit_tests.junit.xml`).
+- `benchmark/results/robust/robust_transcode_20261026_fp2.json`: robust mode
+  under transcoding.
+- `scripts/repro.py` and `src/runtest/`: the unit-test inventory.
 
 ## Layout
 
@@ -120,6 +138,7 @@ explainer/
   js/glossary.js        all glossary terms (linked from chapters with [[term]])
   js/chapters/          one module per chapter: export default { render(root) }
   js/lib/ui.js          DOM helpers, tables, bars, widgets, badges
+  js/lib/i18n.js        language choice and t(en, vi) for every visible string
   js/lib/hash.js        SHA-256, SHA3-256, SHAKE-256, byte helpers
   js/lib/lattice.js     parameter sets, ring arithmetic, BDLOP, opening proof
   data/results.js       exported measured data (ES module)

@@ -3,6 +3,7 @@
 
 import { CHAPTERS, PARTS } from "./chapters/index.js";
 import { el, installTooltips } from "./lib/ui.js";
+import { LANG, t, setLang } from "./lib/i18n.js";
 
 const navNode = document.getElementById("nav");
 const chapterNode = document.getElementById("chapter");
@@ -69,12 +70,12 @@ async function renderChapter(n) {
     a.classList.toggle("active", k === n);
     a.classList.toggle("seen", seen.has(k));
   }
-  whereNode.textContent = n === GLOSSARY_N ? "Glossary" : `Chapter ${n} of ${LAST_N} · ${chapter.title}`;
+  whereNode.textContent = n === GLOSSARY_N ? chapter.title : t(`Chapter ${n} of ${LAST_N} · ${chapter.title}`, `Chương ${n}/${LAST_N} · ${chapter.title}`);
   progressNode.style.width = `${(n / LAST_N) * 100}%`;
-  document.title = `${chapter.title} · Lattice Proofs in H.264`;
+  document.title = `${chapter.title} · ${t("Lattice Proofs in H.264", "Bằng chứng lattice trong H.264")}`;
 
   const body = el("div", {});
-  chapterNode.replaceChildren(el("div", { class: "loading" }, "Loading…"));
+  chapterNode.replaceChildren(el("div", { class: "loading" }, t("Loading…", "Đang tải…")));
   try {
     const module = await import(`./chapters/${chapter.file}`);
     if (token !== renderToken) return;
@@ -86,8 +87,9 @@ async function renderChapter(n) {
     console.error(error);
     chapterNode.replaceChildren(
       el("h1", {}, chapter.title),
-      el("p", { class: "error" }, `This chapter failed to load: ${error.message}`),
-      el("p", { class: "muted" }, "If the message mentions data/, run: python explainer/tools/export_data.py (see explainer/README.md)."),
+      el("p", { class: "error" }, t(`This chapter failed to load: ${error.message}`, `Không tải được chương này: ${error.message}`)),
+      el("p", { class: "muted" }, t("If the message mentions data/, run: python explainer/tools/export_data.py (see explainer/README.md).",
+        "Nếu thông báo nhắc tới data/, hãy chạy: python explainer/tools/export_data.py (xem explainer/README.md).")),
       pager(n));
   }
 }
@@ -95,8 +97,28 @@ async function renderChapter(n) {
 function pager(n) {
   const prev = byNumber.get(n - 1), next = byNumber.get(n + 1);
   return el("nav", { class: "pager" },
-    prev ? el("a", { href: prev.n === GLOSSARY_N ? "#glossary" : `#ch-${prev.n}` }, el("small", {}, "← Previous"), prev.title) : el("span"),
-    next ? el("a", { class: "next", href: next.n === GLOSSARY_N ? "#glossary" : `#ch-${next.n}` }, el("small", {}, "Next →"), next.title) : el("span"));
+    prev ? el("a", { href: prev.n === GLOSSARY_N ? "#glossary" : `#ch-${prev.n}` }, el("small", {}, t("← Previous", "← Trước")), prev.title) : el("span"),
+    next ? el("a", { class: "next", href: next.n === GLOSSARY_N ? "#glossary" : `#ch-${next.n}` }, el("small", {}, t("Next →", "Tiếp →")), next.title) : el("span"));
+}
+
+// Static text of index.html, the language button and the html lang attribute.
+function setupLanguage() {
+  document.documentElement.lang = LANG;
+  const text = (id, en, vi) => { const node = document.getElementById(id); if (node) node.textContent = t(en, vi); };
+  text("brand", "Lattice proofs in H.264", "Bằng chứng lattice trong H.264");
+  text("brand-sub", "A post-quantum proof hidden in a video, step by step", "Một bằng chứng hậu lượng tử giấu trong video, từng bước");
+  text("theme-btn", "Theme", "Giao diện");
+  text("glossary-btn", "Glossary", "Thuật ngữ");
+  text("qa-btn", "Q&A", "Hỏi đáp");
+  const keys = document.getElementById("keys-hint");
+  if (keys) keys.innerHTML = t("Keys <span class=\"kbd\">←</span> <span class=\"kbd\">→</span> move between chapters.",
+    "Phím <span class=\"kbd\">←</span> <span class=\"kbd\">→</span> để chuyển chương.");
+  document.getElementById("theme-btn").title = t("Switch light / dark", "Chuyển sáng / tối");
+  const button = document.getElementById("lang-btn");
+  button.textContent = LANG === "vi" ? "English" : "Tiếng Việt";
+  button.lang = LANG === "vi" ? "en" : "vi";
+  button.title = LANG === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt";
+  button.addEventListener("click", () => setLang(LANG === "vi" ? "en" : "vi"));
 }
 
 function setupTheme() {
@@ -121,6 +143,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.getElementById("menu-btn").addEventListener("click", () => document.body.classList.toggle("nav-open"));
 
+setupLanguage();
 buildNav();
 setupTheme();
 installTooltips();
