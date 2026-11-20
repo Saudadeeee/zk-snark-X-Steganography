@@ -36,8 +36,10 @@ run() {
   if [ -e "$W/$name.json" ]; then say "skip  $name (report exists)"; return; fi
   say "start $name"
   local t0=$(date +%s)
-  # A scenario that runs past 60 minutes is treated as hung and stopped.
-  timeout 3600 $PY -B -m benchmark.latticezk_video_e2e --video "$video" --output "$W/$name.stego.h264" \
+  # A scenario that runs past 2 hours is treated as hung and stopped (inband_range32
+  # on 3 000 frames took 41 minutes alone with the replay and tamper checks, and more
+  # than the old 60-minute limit when it shared the CPU with other steps).
+  timeout 7200 $PY -B -m benchmark.latticezk_video_e2e --video "$video" --output "$W/$name.stego.h264" \
     --report "$W/$name.json" "$@" > "$W/$name.log" 2>&1
   say "end   $name exit=$? $(( ($(date +%s) - t0) / 60 )) min"
   rm -f "$W/$name.stego.h264"

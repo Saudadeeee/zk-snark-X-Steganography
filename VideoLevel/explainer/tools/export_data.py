@@ -15,6 +15,7 @@ production parameter set ``bdlop-open-128-v3``:
 - lay_metrics.json           file size, bitrate and VMAF per run
 - ml_eval.json               learned steganalysis
 - attack_suite.json          adversarial verifier checks (benchmark/latticezk_attack_suite.py)
+- system_e2e_check.json      one E2E run of every system mode (scripts/ops/system_e2e_v3.sh)
 - groth16_rerun.json         the earlier Groth16 project re-run on the same host
 - unit_tests.junit.xml       last unit-test run (scripts/repro.py unit-tests)
 
@@ -116,8 +117,23 @@ STANDARD_SIZES = {
 }
 
 
+# Error details can quote a temporary file under the host user's home directory; the
+# site is public, so the user name is replaced with "~".
+HOME_PATH = re.compile(r"[A-Za-z]:\\(?:Users|Documents and Settings)\\[^\\\"]+|/(?:home|Users)/[^/\"]+")
+
+
+def scrub(value):
+    if isinstance(value, str):
+        return HOME_PATH.sub("~", value)
+    if isinstance(value, list):
+        return [scrub(item) for item in value]
+    if isinstance(value, dict):
+        return {key: scrub(item) for key, item in value.items()}
+    return value
+
+
 def load_json(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return scrub(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else None
 
 
 def summary_tables(path: Path) -> dict[str, dict]:
@@ -347,6 +363,7 @@ def main() -> int:
             "baselines": baselines or None,
             "ml_eval": load_json(results / "ml_eval.json"),
             "attack_suite": load_json(results / "attack_suite.json"),
+            "system_e2e": load_json(results / "system_e2e_check.json"),
         },
         "groth16": load_json(results / "groth16_rerun.json"),
         "robust": robust_runs(),
@@ -365,6 +382,7 @@ def main() -> int:
     missing = [name for name, value in (("crypto_bench", crypto), ("baselines", baselines or None),
                                          ("lay_metrics", data["v3"]["lay_metrics"]),
                                          ("attack_suite", data["v3"]["attack_suite"]),
+                                         ("system_e2e_check", data["v3"]["system_e2e"]),
                                          ("groth16_rerun", data["groth16"]), ("frames", data["frames"]))
                if value is None]
     print(f"wrote {arguments.output} ({arguments.output.stat().st_size} bytes, {len(all_cases)} cases, "

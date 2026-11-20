@@ -346,3 +346,31 @@ this artifact.
 `scripts/repro.py small --security-checks` on the v3 host: the first 100
 frames of `container_cif_q22_g1.h264`, T1 carrier, chunk 8 800 B, with the
 replay and one-bit tamper checks.
+
+Result of the reference run (2026-11-20): verified from the stego video alone
+(`verify_reason: ok`), envelope 8 741 B (`bdlop-open-128-v3`), consumed-session
+replay rejected, one-bit tamper rejected. All 100 frames carry bits; decoded
+PSNR 43.79 dB, SSIM 0.9951, luma worst frame 39.29 dB. Embed 109 s, verify
+93 s, about 6 minutes for the whole command including the cut and the checks.
+
+The unit-test reference run (`benchmark/results/v3/unit_tests.junit.xml`, same
+host, Windows 11, CPython 3.12) gives 483 passed and 2 skipped pytest cases
+(485 in total, 632 s) and every script-style suite passing. The two skips are
+the POSIX file-mode test, which cannot run on Windows, and a test that needs
+the gitignored cover `foreman_cif_g8_300f_b800k.h264`.
+
+The CABAC and robust tests are not in the CI lists and were run by hand on the
+same host (`pytest src/runtest/test_cabac_*.py src/runtest/test_robust_*.py`):
+92 passed, 30 skipped. Every skip is a test that needs
+`data/raw/foreman_cif_300f.y4m`, which is not in `scripts/data_manifest.json`.
+
+`benchmark/results/v3/system_e2e_check.json` is the summary of
+`scripts/ops/system_e2e_v3.sh`: one end-to-end run of each of 8 system modes
+(registered magnitude, in-band magnitude with credential linkage, T1, STC,
+adaptive chunks, codec policy v1, GOP 8, in-band with a 32-byte payload range
+proof). All 8 verify from the stego video alone and reject the consumed-session
+replay and the one-bit tamper (`all_verified`, `all_replay_rejected`,
+`all_tamper_rejected` true, `missing_reports` empty). The range-proof mode
+carries a 63 094 B envelope over 3 000 frames: embed 898 s, verify 387 s. Its
+first run hit the old 60-minute limit during the tamper check, after verify and
+replay had passed; it was re-run alone with the current 2-hour limit.

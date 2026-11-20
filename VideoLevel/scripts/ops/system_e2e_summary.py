@@ -120,13 +120,26 @@ def main() -> int:
     arguments = parser.parse_args()
     reports = sorted(p for p in arguments.work.glob("*.json") if p.stem not in SKIP)
     scenarios = [_scenario(p) for p in reports]
+    # A scenario that was started but left no report (crash or timeout) must not
+    # disappear from the summary: list it and count it as not verified.
+    progress = arguments.work / "progress.txt"
+    started: list[str] = []
+    if progress.exists():
+        for line in progress.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[1] == "start" and parts[2] not in SKIP and parts[2] not in started:
+                started.append(parts[2])
+    have = {p.stem for p in reports}
+    missing = [name for name in started if name not in have]
     summary = {
         "description": arguments.description,
         "date": date.today().isoformat(),
         "code_commit": _git_commit(),
         "work_dir": str(arguments.work),
         "unit_tests": _unit_tests(arguments.work),
-        "all_verified": all(s["verified_from_video_alone"] for s in scenarios) if scenarios else None,
+        "missing_reports": missing,
+        "all_verified": (all(s["verified_from_video_alone"] for s in scenarios) and not missing)
+        if scenarios else None,
         "all_replay_rejected": all(s["replay_rejected"] in (True, None) for s in scenarios),
         "all_tamper_rejected": all(s["tamper_rejected"] in (True, None) for s in scenarios),
         "scenarios": scenarios,

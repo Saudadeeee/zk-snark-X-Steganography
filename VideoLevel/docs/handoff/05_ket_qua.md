@@ -1,163 +1,170 @@
-# Kết quả đánh giá đến nay
+# Kết quả đánh giá
 
-Mục đích: tổng hợp kết quả đã đo, phân biệt rõ số của v2, số v1-era, và phần còn hoãn.
-cập nhật: 2026-10-22
+Mục đích: tổng hợp kết quả đo của bộ tham số sản xuất `bdlop-open-128-v3`.
+Cập nhật: 2026-11-20.
 
-## 0. Kiểm tra toàn hệ dưới v3 (2026-10-26)
+Mọi số ở đây lấy từ `benchmark/results/v3/` (một commit, một máy: AMD Ryzen 5 5625U,
+Windows 11, Python 3.12; chạy bằng `scripts/ops/run_v3_eval.sh` và `run_v3_extras.sh`).
+Bảng chi tiết: `benchmark/results/v3/SUMMARY.md`. Bảng/hình nào lấy từ file nào: `ARTIFACT.md`.
+Số v1/v2 cũ đã bị xoá khỏi repo; chỉ còn hai bộ không chạy lại được trên máy v3, mỗi bộ có README riêng:
+`benchmark/results/cnn_v1/` (cần GPU) và `benchmark/results/hd_v2/` (nguồn HD không có trong manifest).
 
-`scripts/ops/system_e2e_v3.sh` (codec policy v2 mặc định, `bdlop-open-128-v3`,
-`ZKSTEGO_ANALYSIS_WORKERS=2–4`, máy đang tải song song nên thời gian chỉ tham
-khảo). Tổng hợp: `benchmark/results/q2/system_e2e_check_20261026.json`
-(`scripts/ops/system_e2e_summary.py`). **Mọi kịch bản verify từ video, từ chối
-replay và sửa 1 bit.**
+## 0. Kiểm tra toàn hệ (mọi chế độ)
 
-| Kịch bản | Chế độ | Codec | Envelope | Đoạn | PSNR sửa (dB) | Tệ nhất | SSIM | Nhúng (s) | Verify (s) | Kiểm tra thêm |
+Driver `scripts/ops/system_e2e_v3.sh`, tổng hợp `scripts/ops/system_e2e_summary.py`, kết quả
+`benchmark/results/v3/system_e2e_check.json`. Mọi case dùng `bdlop-open-128-v3`, codec policy v2 (trừ
+`reg_codec_v1`). Mỗi case: embed, verify chỉ từ video stego, rồi verify lại với phiên đã tiêu thụ (replay)
+và với một bản bị lật một bit (tamper); hai lần sau phải bị từ chối.
+
+| Case | Chế độ | Clip (khung) | Envelope (B) | Segment | Verify | Replay bị từ chối | Tamper bị từ chối | PSNR khung sửa / tệ nhất (dB) | SSIM | Embed / verify (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| reg_magnitude | registered | v2 | 8741 | 2 | 40.96 | 32.06 | 0.99957 | 393 | 161 | thêm byte sau stop-bit: từ chối |
-| inband_magnitude | in-band | v2 | 16421 | 3 | 39.39 | 31.68 | 0.99940 | 355 | 149 | linkage + disclosure đạt |
-| reg_t1 | registered | v2 | 8741 | 1 | 42.08 | 38.85 | 0.99508 | 163 | 138 | — |
-| reg_stc | registered | v2 | 8741 | 2 | 42.57 | 31.24 | 0.99970 | 304 | 149 | — |
-| reg_adaptive_chunk | registered (ZKBC v2) | v2 | 8741 | 2 | 39.55 | 32.35 | 0.99953 | 376 | 148 | plan khác: từ chối |
-| reg_codec_v1 | registered | v1 | 8741 | 2 | 40.87 | 31.51 | 0.99956 | 411 | 175 | tương thích ngược |
-| reg_gop8 | registered, GOP 8, 3000 khung | v2 | 8741 | 7 | 39.80 | 33.12 | 0.99971 | 198 | 85 | lật bit lát P: từ chối |
-| inband_range32 | in-band + range proof L=32 (coastguard 3000 khung, ZKBC v2) | v2 | 63094 | 15 | 39.56 | 30.39 | 0.99967 | 1873 | 698 | linkage + disclosure đạt; plan khác: từ chối |
+| reg_magnitude | registered, magnitude | container (200) | 8 741 | 2 | có | có | có | 40.58 / 31.57 | 0.9996 | 126 / 55 |
+| inband_magnitude | in-band, magnitude, liên kết credential | container (300) | 16 421 | 3 | có | có | có | 39.44 / 29.57 | 0.9994 | 193 / 83 |
+| reg_t1 | registered, T1 | container (100) | 8 741 | 1 | có | có | có | 41.86 / 39.44 | 0.9950 | 109 / 92 |
+| reg_stc | registered, STC uniform | container (200) | 8 741 | 2 | có | có | có | 43.30 / 36.06 | 0.9997 | 122 / 55 |
+| reg_adaptive_chunk | registered, ZKBC v2 | coastguard (300) | 8 741 | 2 | có | có | có | 39.35 / 31.82 | 0.9995 | 159 / 72 |
+| reg_codec_v1 | registered, codec policy v1 | container (200) | 8 741 | 2 | có | có | có | 40.61 / 32.19 | 0.9995 | 126 / 55 |
+| reg_gop8 | registered, GOP 8 (`idr-carriers-inter-raw-v1`) | container lặp (3 000) | 8 741 | 7 | có | có | có | 39.65 / 32.36 | 0.9997 | 120 / 52 |
+| inband_range32 | in-band + payload range proof L = 32, ZKBC v2 | coastguard (3 000) | 63 094 | 15 | có | có | có | 39.61 / 31.67 | 0.9997 | 898 / 387 |
 
-So với v2 (bảng mục 1): PSNR khung sửa thấp hơn 0.4–0.8 dB do envelope lớn hơn
-7 %. Mật mã v3 (`crypto_bench_v3.json`, `binary_proof_bench_v3.json`,
-`payload_range_proof_bench_v3.json`; một luồng, trong lúc một E2E chiếm 4 lõi):
-commit 50 ms, prove median 221 ms (p95 671), verify 53 ms; equality prove 2.8 s /
-verify 111 ms; binary proof 3.8 s / 86 ms (45 134 B); range proof L=32 6.3 s /
-100 ms (46 670 B), L=64 3.9 s / 161 ms (55 886 B). Số đo lúc máy tải nặng hơn
-giữ ở `*_v3_loaded.json`.
+Kiểm tra phụ: `reg_magnitude` từ chối bản thêm byte 0 vào cuối RBSP; `reg_gop8` từ chối tamper trên P slice
+(1 400 / 3 000 khung đổi, P slice giống hệt từng byte); `reg_adaptive_chunk` từ chối verify dưới một plan
+khác; `inband_magnitude` tạo disclosure liên kết credential (17 414 B) verify được, credential khác bị từ chối.
+`reg_gop8` là case GOP > 1 chạy với tham số v3 thật (§6 dùng TOY). `inband_range32` đổi 1 500 / 3 000 khung (PSNR toàn video 42.62 dB), từ chối verify dưới plan khác, và disclosure liên kết credential (17 383 B) verify được. Lần chạy đầu của nó bị giới hạn 60 phút dừng ở bước tamper (verify và replay đã pass); chạy lại một mình với giới hạn 2 giờ mất 41 phút. Kết quả: 8/8 case verify từ video một mình, 8/8 từ chối replay và tamper.
 
-> Quy ước phiên bản: envelope **8741 B (registered) / 16421 B (in-band)** là
-> `bdlop-open-128-v3` (sản xuất từ 2026-10-26); **8165 B / 14885 B** là
-> `bdlop-open-128-v2`; **7589 B / 14309 B** là `bdlop-open-128-v1`.
-> Mọi bảng lấy từ `benchmark/results/q2/SUMMARY.md` là **v1-era** trừ khi nói
-> khác; kiểm tra chức năng dưới đây là v2.
+## 1. E2E trên clip Xiph
 
-## 1. Kiểm tra chức năng mọi chế độ (v2)
+23 ca chạy, **23/23 verify ok chỉ từ video stego** (`verify_reason: ok`). Một cấu hình bị ghi
+`skipped` vì envelope không vừa: city CIF QP 22 với carrier magnitude
+(`e2e_city_cif_q22_reg.skipped.json`). 12 ca có bật kiểm tra bảo mật: **cả 12 từ chối phát lại
+(replay) và sửa 1 bit**.
 
-Nguồn: `benchmark/results/q2/system_e2e_check_20261021.json` (parameter set
-`bdlop-open-128-v2`, code_commit `c027c87`). **7 kịch bản, tất cả**:
-`verified_from_video_alone = true`, `replay_rejected = true`,
-`tamper_rejected = true`, `payload_absent_from_output = true`.
+| Ca | Chế độ | Carrier | PSNR khung sửa (dB) | Tệ nhất (dB) | Nhúng (s) | Verify (s) | Replay + tamper |
+|---|---|---|---:|---:|---:|---:|---|
+| city4cif_q18_reg | registered | magnitude | 46.47 | 42.03 | 211 | 183 | – |
+| city4cif_q22_reg | registered | magnitude | 45.94 | 37.74 | 515 | 248 | từ chối |
+| city_cif_q22_reg_t1 | registered | T1 | 43.40 | 39.43 | 137 | 118 | – |
+| coastguard3000f_q22_inband_link | in-band + linkage | magnitude | 44.81 | 34.56 | 1049 | 500 | từ chối |
+| coastguard3000f_q22_reg | registered | magnitude | 44.63 | 35.88 | 554 | 264 | – |
+| coastguard_cif_q22_reg | registered | magnitude | 41.18 | 32.82 | 430 | 217 | từ chối |
+| coastguard_cif_q22_reg_t1 | registered | T1 | 40.19 | 36.16 | 140 | 123 | – |
+| coastguard_cif_q22_reg_t1_spread | registered | T1 spread | 44.75 | 38.70 | 489 | 358 | – |
+| container_cif_q18_inband | in-band | magnitude | 45.28 | 34.50 | 253 | 110 | từ chối |
+| container_cif_q18_reg | registered | magnitude | 46.69 | 36.83 | 166 | 75 | từ chối |
+| container_cif_q22_inband | in-band | magnitude | 39.38 | 31.32 | 203 | 87 | từ chối |
+| container_cif_q22_reg | registered | magnitude | 44.09 | 33.69 | 234 | 129 | từ chối |
+| container_cif_q22_reg_t1 | registered | T1 | 41.76 | 37.94 | 131 | 106 | từ chối |
+| container_cif_q22_reg_t1_spread | registered | T1 spread | 46.42 | 40.41 | 387 | 278 | – |
+| container_cif_q22_reg_t1v2_spread | registered | T1 spread v2 | 46.54 | 40.82 | 386 | 278 | – |
+| crew4cif_q18_reg | registered | magnitude | 47.91 | 36.40 | 788 | 380 | – |
+| deadline_cif_q22_reg | registered | magnitude | 43.90 | 32.96 | 447 | 215 | từ chối |
+| hall_cif_q22_reg | registered | magnitude | 41.39 | 34.38 | 179 | 81 | từ chối |
+| hall_cif_q22_reg_t1_spread | registered | T1 spread | 46.62 | 40.36 | 329 | 231 | – |
+| hall_monitor_cif_q22_reg_t1 | registered | T1 | 41.50 | 37.39 | 96 | 78 | – |
+| harbour4cif_q22_inband | in-band | magnitude | 40.60 | 33.50 | 768 | 363 | từ chối |
+| harbour4cif_q22_reg | registered | magnitude | 42.20 | 34.82 | 515 | 244 | từ chối |
+| soccer4cif_q22_reg_s2 | registered | magnitude | 44.01 | 36.53 | 458 | 217 | – |
 
-| Kịch bản | Chế độ | Carrier contract | Envelope (B) | Seg | PSNR mod. (dB) | Worst (dB) |
-|---|---|---|---:|---:|---:|---:|
-| inband_magnitude | in-band | stable-carriers-video-only-v1 | 14885 | 3 | 39.97 | 31.40 |
-| reg_magnitude | registered | stable-carriers-video-only-v1 | 8165 | 2 | 41.71 | 33.68 |
-| reg_t1 | registered | t1-sign-video-only-v2 | 8165 | 1 | 42.09 | 38.76 |
-| reg_stc | registered | adaptive-stc-magnitude-video-only-v1 | 8165 | 2 | 43.28 | 33.78 |
-| reg_adaptive_chunk | registered | stable-carriers-video-only-v1 (ZKBC v2) | 8165 | 2 | 39.29 | 34.03 |
-| reg_codec_v2 | registered | stable + codec policy v2 | 8165 | 2 | 41.23 | 32.75 |
-| reg_gop8 | registered | stable + GOP>1 | 8165 | 7 | 40.45 | 33.04 |
+CIF là 300 khung, 4CIF là 600 khung. Thời gian nhúng phần lớn là phân tích carrier CAVLC
+bằng Python thuần, không phải mật mã.
 
-Bổ sung: in-band có `disclosure_verifies = true` và `linked_to_credential =
-true`; reg_codec_v2 có `trailing_rbsp_zero_rejected = true`; reg_gop8 có
-`p_slice_tamper_rejected = true`. Thời gian embed/verify mỗi kịch bản ~1–5 phút
-(phần lớn là phân tích CAVLC pure-Python, không phải chứng minh).
+## 2. Chất lượng so với cover
 
-## 2. Kích thước và bảo mật v2
+Nguồn: `lay_metrics.json` (stego so với cover, tức video gốc đã mã hoá trước khi nhúng).
 
-Nguồn: `src/lattice_zk/params.py`, `docs/LATTICE_ZK_BDLOP_SPEC.md` §2,
-`research/bdlop_params/`.
+- PSNR luma trung bình cả video **41.1–56.0 dB**; chỉ tính khung bị sửa **39.4–47.9 dB**;
+  khung tệ nhất **31.3–42.0 dB** (thấp nhất: container in-band QP 22).
+- SSIM ≥ **0.997** ở mọi ca (T1 thấp hơn một chút; magnitude ≥ 0.999).
+- VMAF (libvmaf `vmaf_v0.6.1`) trung bình **95.2–99.99**, khung thấp nhất 89.1. Thấp nhất là container,
+  nơi chính cover cũng chỉ đạt 97.2 so với nguồn Y4M.
+- Kích thước file đổi **0–4 byte**, bitrate giữ nguyên.
 
-- v3: commitment **7 680 B**, opening proof **8 672 B**, equality proof
-  **17 312 B**; envelope registered **8 741 B**, in-band **16 421 B**; payload
-  range proof đính kèm **46 670 B** (L ≤ 32) … **74 318 B** (L = 128).
-  (v2: 6 720 / 8 096 / 16 160; 8 165 / 14 885.)
-- Core-SVP v3 (classical/quantum): M-SIS binding **172 / 156**; M-LWE hiding
-  **164 / 150** (dual hybrid; primal 169 / 153). lattice-estimator khớp
-  (172,0 / 156,1; 164,9 / 150,3). v2: binding 140 / 127.
-- Timing proof-only (micro-benchmark, **v1-era**): prove ~187 ms, verify
-  ~41.9 ms (`SUMMARY.md` Baselines). **Số v2 cho prove/verify: cần đo lại.**
+## 3. Mật mã: kích thước, bảo mật, thời gian
 
-## 3. Dung lượng theo clip/QP (v1-era, `SUMMARY.md`)
+Nguồn: `src/lattice_zk/params.py`, `docs/LATTICE_ZK_BDLOP_SPEC.md` §2, `research/bdlop_params/`,
+`crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json`.
 
-Dung lượng carrier phụ thuộc mạnh vào clip, QP và loại carrier. Ví dụ
-(bits/100 khung, mean):
+- Commitment **7 680 B**, opening proof **8 672 B**, equality proof **17 312 B**; envelope registered
+  **8 741 B**, in-band **16 421 B**; binary proof 45 134 B; payload range proof 46 670 B (L ≤ 32),
+  55 886 B (L = 64).
+- Core-SVP (cổ điển / lượng tử): M-SIS binding **172 / 156**; M-LWE hiding **164 / 150** (dual hybrid;
+  primal 169 / 153). lattice-estimator độc lập: yếu nhất 164.85 / 150.31
+  (`lattice_estimator_crosscheck_v3.json`).
+- Thời gian (một luồng, Python thuần): commit 17.5 ms; prove median 144 ms (p95 330 ms, rejection
+  sampling); verify 17.8 ms; equality prove 1.11 s / verify 37 ms; binary proof prove median 2.6 s /
+  verify 53 ms; range proof L = 32 prove 2.2 s / verify 64 ms, L = 64 3.9 s / 84 ms.
 
-| Clip | QP | magnitude | T1-sign | Registered vừa | In-band vừa |
+## 4. Dung lượng carrier
+
+Nguồn: `capacity_*.json`, `SUMMARY.md` §"Carrier capacity" (bit trên 100 khung, trung bình).
+
+| Clip | QP | Magnitude | T1 sign | Registered vừa | In-band vừa |
 |---|---|---:|---:|---|---|
-| container_cif | 22 | ~49 768 | ~467 583 | có | có |
-| coastguard_cif | 22 | ~36 331 | ~549 737 | có | không (magnitude) |
-| city_4cif | 22 | ~82 265 | — | có | có |
-| city_4cif | 28 | ~5 387 | — | không | không |
-| crew_4cif | 22 | ~13 236 | — | không | không |
+| container_cif | 22 | 49 768 | 467 583 | có | có |
+| coastguard_cif | 22 | 36 331 | 549 737 | có | magnitude: không |
+| hall_monitor_cif | 22 | 27 611 | 468 519 | có | magnitude: không |
+| city_cif | 22 | 23 836 | 537 034 | magnitude: không | magnitude: không |
+| city_4cif | 18 / 22 / 28 | 248 063 / 82 265 / 5 387 | – | có / có / không | có / có / không |
+| crew_4cif | 18 / 22 | 34 710 / 13 236 | – | có / không | có / không |
+| harbour_4cif | 22 | 49 976 | – | có | có |
 
-Ý chính: carrier **T1-sign** cho dung lượng lớn hơn magnitude khoảng một bậc;
-clip QP cao (28) hoặc nhiều chuyển động (crew, football) có thể **không đủ**
-chứa envelope. Số chi tiết: `SUMMARY.md` §"Carrier capacity" và
-`benchmark/results/q2/capacity_*.json`.
-
-## 4. Chất lượng (PSNR) (v1-era, `SUMMARY.md`)
-
-- Registered: PSNR khung-bị-sửa thường ~**40–50 dB**, worst-frame ~**32–44 dB**,
-  SSIM ~0.998–0.99998.
-- In-band: ~40–45 dB (worst ~32–36 dB).
-- STC giảm số thay đổi/bit (0.505 → 0.27–0.37) và tăng PSNR ~**+1.4–2.4 dB** so
-  với nhúng trực tiếp (`SUMMARY.md` §STC).
-- Kiểm tra chức năng v2 (§1) nằm trong cùng khoảng (39–43 dB mod).
+T1 sign cho dung lượng lớn hơn magnitude khoảng một bậc. QP cao (28) hoặc clip nhiều chuyển động
+(crew, football) có thể không đủ chỗ cho envelope.
 
 ## 5. Steganalysis
 
-### Cổ điển (v1-era, `SUMMARY.md` §"Targeted classical steganalysis")
+Cổ điển (`steg_*.json`): Pairs-of-Values P(embed) = 0 cho cả cover và stego; SPA cover và stego lệch
+dưới 0.005; histogram magnitude p ≥ 0.996. T1 sign dễ lộ hơn: p thấp tới 0.004 (container T1), 0.013
+(hall_monitor T1); bản "spread" đưa p lên 0.09–0.60.
 
-- Pairs-of-Values P(embed): 0.000 cho cả cover và stego (không áp dụng cho
-  H.264 CAVLC theo cách này).
-- SPA cover ≈ stego ở mọi case (ví dụ 0.407 vs 0.407) → **không phân biệt được**
-  bằng SPA/histogram. T1-sign có p thấp hơn ở vài case (tức dễ lộ hơn magnitude).
+Học máy (`ml_eval.json`, 1 200 cặp khung, clip coastguard, container, deadline, hall_monitor):
 
-### Học máy (FLD) và CNN — **còn là số v1 và đang hoãn đo lại v2**
+- Leave-one-clip-out: P_E **0.42–0.45** (AUC 0.55–0.59), gần đoán ngẫu nhiên (0.5).
+- Paired half split: P_E 0.37–0.42; tốt nhất cho người tấn công là FLD ensemble đặc trưng kết hợp
+  (P_E 0.370, AUC 0.675).
 
-Nguồn (v1): `SUMMARY.md` §"Learned steganalysis", §"CNN", và
-`benchmark/results/q2/ml_eval*.json`, `cnn_*.json`.
+CNN vẫn là số v1 (`benchmark/results/cnn_v1/`, cần GPU để chạy lại).
 
-- FLD ensemble / logistic, LOCO (leave-one-clip-out): P_E ≈ **0.40–0.46**
-  (gần ngẫu nhiên 0.5); paired-split P_E ≈ 0.32–0.42.
-- CNN magnitude LOCO: P_E frame **0.466**, segment 0.412; CNN **t1-spread** LOCO:
-  P_E ~**0.27** (dễ phát hiện hơn magnitude). Khuếch đại 2× làm P_E sụt mạnh
-  (bằng chứng CNN bắt được tín hiệu khi biên độ lớn).
-- STC so với trực tiếp: P_E học máy worst-case LOCO 0.406 (direct) → 0.43
-  (STC uniform) — khó phát hiện hơn một chút.
+## 6. GOP > 1
 
-> **Hoãn (deferred)**: lượt chạy lại v2 (`rerun_v2_eval.sh`) đặt
-> `ZKSTEGO_SKIP_LEARNED=1`, nên **mọi số steganalysis học máy vẫn là của v1**
-> (envelope 7589 B; v2 lớn hơn ~8 %). Cần đo lại dưới v2 — xem `docs/ROADMAP.md`
-> §"Việc hoãn lại" và `docs/CNN_STEGANALYSIS.md`.
+Nguồn: `gop_*.json`, `gop_summary.json`; chi tiết trong `docs/GOP_HD_SUPPORT.md`. Ca chuyển động nay
+là coastguard thay cho foreman, vì nguồn foreman không tái lập được từ manifest.
 
-## 6. GOP > 1 và HD
+Lưu ý: lượt E2E của các ca GOP này dùng bộ tham số **TOY** (envelope 413 B), vì envelope v3 8 741 B
+không vừa clip CIF GOP > 1 dài 200–300 khung. Số khung cần cho v3 là ước tính từ dung lượng đo được.
+Lượt GOP > 1 với envelope v3 thật nằm ở §0 (ca `reg_gop8`, container 3 000 khung, GOP 8).
 
-GOP > 1 (v1-era, `SUMMARY.md` §"GOP > 1"): carrier chỉ trong IDR, P-slice ràng
-buộc raw; `p_slice_tamper_rejected = yes`. Dung lượng giảm mạnh theo GOP
-(container 200 khung: ~50.8 → 6.4 → 2.0 kbit/100 khung ở GOP 1 → 8 → 25); PSNR
-cũng giảm theo GOP. coastguard/container GOP8 3000 khung mang envelope 7589 B
-thành công.
+| Clip | GOP | Bit carrier / 100 khung | Khung cần (v3 registered) | Verify | Lật 1 bit slice P | PSNR khung đổi / tệ nhất (dB) |
+|---|---:|---:|---:|---|---|---|
+| container | 1 | 50 757 | 138 | ok | – | 60.99 / 56.37 |
+| container | 8 | 6 376 | 1 097 | ok | từ chối | 42.09 / 37.52 |
+| container | 25 | 2 030 | 3 446 | ok | từ chối | 41.24 / 36.44 |
+| coastguard | 1 | 31 404 | 223 | ok | – | 50.07 / 39.13 |
+| coastguard | 8 | 4 557 | 1 535 | ok | từ chối | 40.91 / 36.76 |
+| coastguard | 25 | 1 472 | 4 752 | không vừa (clip 300 khung, TOY cần 4 segment) | – | – |
 
-HD (720p/1080p): mới thử trên **encode tổng hợp** (`docs/GOP_HD_SUPPORT.md`,
-`hd_profile_*`/`hd_order_*`), dùng thứ tự nhúng theo hình học SPS
-(`magnitude-geo`) và chunk thích nghi; tốn RAM (~80 MB/khung 720p, ~180 MB/khung
-1080p). **Sweep HD đầy đủ còn hoãn** (`benchmark/latticezk_hd_cases.json`).
+Slice P giữ nguyên từng byte (175/175, 192/192, 262/262). Dung lượng mỗi khung giảm theo độ dài GOP
+vì chỉ IDR mang carrier; drift trong một GOP nhỏ (0.03–0.14 dB qua các khung P). Chi phí chất lượng đến
+từ mật độ: cùng envelope dồn vào ít ảnh IDR hơn.
 
-## 7. So sánh baseline (v1-era, `SUMMARY.md` §Baselines)
+## 7. So sánh baseline (đo trên cùng máy)
 
-| Scheme | PQ | ZK | Bytes trong video | Prove (ms) | Verify (ms) | Setup |
+| Scheme | Hậu lượng tử | ZK | Byte trong video | Prove | Verify | Setup |
 |---|---|---|---:|---:|---:|---|
-| BDLOP (this work, registered) | có | có | 7589 (v1) | 187 | 41.9 | transparent |
-| BDLOP (this work, in-band) | có | có | 14309 (v1) | 187 | 41.9 | transparent |
-| Groth16 (BN128) | không | có | 147 | 7222 | 2550 | trusted, mỗi circuit |
-| ML-DSA-44 (chữ ký) | có | không | 2420 | 18.6 | 0.33 | none |
-| ISW21 (ghi nhận) | giả định KS hỏng | ZK 2^-40 | 23907 | 328 | 0.6 | trusted, DV |
+| BDLOP (dự án này, registered) | có | có | 8 741 | 137 ms | 18.1 ms | minh bạch |
+| BDLOP (dự án này, in-band) | có | có | 16 421 | 137 ms | 18.1 ms | minh bạch |
+| Groth16 BN254 (dự án trước, chạy lại) | không | có | 129 | 767 ms | 393 ms | trusted, mỗi circuit |
+| PLONK (cùng circuit, chạy lại) | không | có | 2 254 (JSON) | 6.93 s | 395 ms | universal trusted |
+| ML-DSA-44 (chữ ký) | có | không | 2 420 | 5.7 ms | 0.10 ms | không |
+| ML-DSA-65 (chữ ký) | có | không | 3 309 | 7.8 ms | 0.16 ms | không |
+| ISW21 (ghi nhận) | giả định KS bị phá | thống kê 2^-40 | 23 907 | 328 ms | 0.6 ms | trusted, designated verifier |
 
-Đây là so sánh định hướng (envelope v1); Groth16 nhỏ hơn nhưng **không** hậu
-lượng tử và cần trusted setup; BDLOP minh bạch và hậu lượng tử.
+Groth16/PLONK đo bằng snarkjs 0.7.6 trên CPU, tính cả thời gian khởi động Node, nên là cận trên
+(`groth16_rerun.json`). So sánh chi tiết với hệ đã triển khai và nghiên cứu cùng nền tảng:
+`docs/review/ALTERNATIVES.md`.
 
 ## 8. Tóm tắt trạng thái
 
-- Chức năng v2: **đạt** (7 chế độ verify từ video, chống phát lại + sửa 1 bit).
-- Kích thước/bảo mật v3: đã chốt (M-SIS 172/156, M-LWE 164/150); v2 giữ để
-  tham chiếu (140/127).
-- Số v1-era cần cập nhật sang v2: steganalysis học máy/CNN, timing prove/verify
-  đầy đủ, bảng E2E/capacity/baselines trong `SUMMARY.md` → **cần đo lại** khi
-  chạy lại đánh giá v2 có bật ML.
+- E2E v3: 23/23 ca verify từ video; 12/12 ca từ chối replay và sửa 1 bit; bộ tấn công 45/45 đúng kỳ vọng.
+- Bảo mật v3 đã chốt và kiểm chéo (yếu nhất 150 bit lượng tử).
+- Còn hoãn: CNN steganalysis dưới v3 (cần GPU); sweep HD đầy đủ; kiểm toán độc lập.

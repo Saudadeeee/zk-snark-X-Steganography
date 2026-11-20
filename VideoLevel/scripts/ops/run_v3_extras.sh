@@ -5,7 +5,7 @@
 #   1. Groth16 / PLONK re-run of the earlier project (needs its checkout next to this one,
 #      GROTH16_PROJECT overrides the path);
 #   2. GOP > 1 cases (benchmark/latticezk_gop_cases.json; BDLOP_OPEN_128 is v3 now);
-#   3. syndrome-trellis (adaptive) carriers against direct magnitude carriers, 200-frame cuts
+#   3. syndrome-trellis (adaptive) carriers against direct magnitude carriers, 300-frame cuts, 3 000-byte chunks
 #      (simulation, then real E2E with feature steganalysis);
 #   4. adaptive chunking (ZKBC v2) on a cut with uneven segment capacity, plus the planning dry run
 #      on the capacity scans;
@@ -47,15 +47,15 @@ step() {
   --cases benchmark/latticezk_gop_cases.json --work "$W/gop" --results "$R"
 
 for clip in container coastguard deadline; do
-  [ -e "$W/cuts/${clip}_200.h264" ] || ffmpeg -hide_banner -loglevel error -y \
-    -i "data/encoded/${clip}_cif_q22_g1.h264" -frames:v 200 -c copy "$W/cuts/${clip}_200.h264"
+  [ -e "$W/cuts/${clip}_300.h264" ] || ffmpeg -hide_banner -loglevel error -y \
+    -i "data/encoded/${clip}_cif_q22_g1.h264" -frames:v 300 -c copy "$W/cuts/${clip}_300.h264"
 done
 [ -e "$R/adaptive_sim.json" ] || step adaptive_sim $PY -B -m benchmark.latticezk_adaptive_sim \
-  --videos "$W/cuts/container_200.h264" "$W/cuts/coastguard_200.h264" "$W/cuts/deadline_200.h264" \
-  --work "$W/adaptive_sim" --output "$R/adaptive_sim.json"
+  --videos "$W/cuts/container_300.h264" "$W/cuts/coastguard_300.h264" "$W/cuts/deadline_300.h264" \
+  --chunk-bytes 3000 --work "$W/adaptive_sim" --output "$R/adaptive_sim.json"
 [ -e "$R/adaptive_e2e.json" ] || step adaptive_e2e $PY -B -m benchmark.latticezk_adaptive_e2e \
-  --covers "$W/cuts/container_200.h264" "$W/cuts/coastguard_200.h264" "$W/cuts/deadline_200.h264" \
-  --work "$W/adaptive" --output "$R/adaptive_e2e.json"
+  --covers "$W/cuts/container_300.h264" "$W/cuts/coastguard_300.h264" "$W/cuts/deadline_300.h264" \
+  --chunk-bytes 3000 --work "$W/adaptive" --output "$R/adaptive_e2e.json"
 
 uneven=$W/cuts/uneven_cif_q22_g1_300f.h264
 [ -e "$uneven" ] || ffmpeg -hide_banner -loglevel error -y \

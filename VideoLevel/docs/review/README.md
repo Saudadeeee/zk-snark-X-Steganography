@@ -92,12 +92,12 @@ Chạy mọi thứ từ `VideoLevel/` với Python 3.12, `numpy`,
 `pqcrypto==1.0.0` và `pytest` (`pip install -r requirements.txt`). Không cần
 ffmpeg: các test pipeline dùng một fake transport trong bộ nhớ.
 
-| Nội dung | Lệnh | Kỳ vọng (commit `18c5123`, Windows 11, CPython 3.12) |
+| Nội dung | Lệnh | Kỳ vọng (đo lại 2026-11-20 trên `e5d2c45` cộng các thay đổi chưa commit, Windows 11, CPython 3.12) |
 |---|---|---|
-| Toàn bộ test lattice-ZK | `python -B -m pytest -p no:cacheprovider -q src/runtest/test_latticezk_*.py` | `209 passed, 1 skipped` trong khoảng 50 s. Mục skip là một test file-mode POSIX trên Windows. |
+| Toàn bộ test lattice-ZK | `python -B -m pytest -p no:cacheprovider -q src/runtest/test_latticezk_*.py` | `367 passed, 2 skipped` trong khoảng 110 s. Hai mục skip: một test file-mode POSIX trên Windows, và test CNN khi không cài `torch`. |
 | Chỉ phần lõi mật mã | `python -B -m pytest -p no:cacheprovider -q src/runtest/test_latticezk_ring.py src/runtest/test_latticezk_bdlop.py src/runtest/test_latticezk_equality.py src/runtest/test_latticezk_kat.py src/runtest/test_latticezk_linkage.py src/runtest/test_latticezk_video_proof.py` | tất cả đều pass |
 | Tái tạo và so sánh KAT | `python -B research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V3 > /tmp/kat.json && diff /tmp/kat.json research/bdlop_params/kat_v3.json` (tương tự `BDLOP_OPEN_128_V1`/`_V2` với `kat_v1.json`/`kat_v2.json`) | không có diff (`kat.py` không có cờ `--check`; `test_latticezk_kat.py` thực hiện cùng phép so sánh) |
-| Session store và chunk framing | `python -B -m pytest -p no:cacheprovider -q src/runtest/test_zkp_sessions.py src/runtest/test_blind_payload_chunks.py` | `22 passed` |
+| Session store và chunk framing | `python -B -m pytest -p no:cacheprovider -q src/runtest/test_zkp_sessions.py src/runtest/test_blind_payload_chunks.py` | `24 passed` |
 | Registry (test kiểu script) | `python -B src/runtest/test_zkp_registry.py` | `7/7 passed` |
 | Ước lượng core-SVP (script CRYSTALS) | `git clone https://github.com/pq-crystals/security-estimates && git -C security-estimates checkout 75c26949 && python research/bdlop_params/estimate.py --estimator security-estimates` | tái tạo `research/bdlop_params/bdlop_open_128_v3.estimate.json` (với `--parameter-set BDLOP_OPEN_128_V2` / `_V1`: `bdlop_open_128_v2.estimate.json` / `bdlop_open_128.estimate.json`) |
 | Đối chiếu chéo với lattice-estimator (Sage) | xem `research/bdlop_params/CROSSCHECK.md` | `research/bdlop_params/lattice_estimator_crosscheck_v3.json` (v2: `_v2.json`, v1: `lattice_estimator_crosscheck.json`) |

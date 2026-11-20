@@ -38,26 +38,36 @@ Update this file when a step finishes. Times are local (UTC+7).
 - Waiter (background) starts `scripts/ops/run_v3_extras.sh` when `progress.txt` says ALL DONE: Groth16 re-run,
   GOP, adaptive carriers, adaptive chunks, unit tests (JUnit), `repro.py small --security-checks`, system E2E of
   every mode, summary report. Output in `tmp/v3_extras.out` and `tmp/v3/logs/extra_*.log`.
+- v3 sweep finished 06:27 (2026-11-20): 23/23 run cases verify ok (`verify_reason: ok`), city CIF magnitude
+  skipped (envelope does not fit); replay and 1-bit tamper rejected in all 12 checked cases. Quality vs cover:
+  average PSNR 41.1-56.0 dB, modified frames 39.4-47.9 dB, worst frame 31.3-42.0 dB, SSIM >= 0.997,
+  VMAF mean 95.2-99.99 (min frame 89.1), size change 0-4 B. `benchmark/results/q2_v3/` deleted after the check.
+- Extras (`scripts/ops/run_v3_extras.sh`): Groth16 re-run (prove 767 ms, verify 393 ms; PLONK prove 6.93 s),
+  GOP (TOY params, coastguard; `reg_gop8` is the real v3 GOP>1 run), adaptive sim and E2E (9/9 verify ok),
+  adaptive chunk E2E and 4CIF plan, unit tests 483 passed / 2 skipped + 5 script suites, repro_small ok.
+  GOP cases moved from the missing `foreman_cif_300f.y4m` to coastguard; deadline cover encoded with
+  `prepare_data.sh --only`; adaptive runs use 300-frame cuts and `--chunk-bytes 3000`.
+- System E2E (`benchmark/results/v3/system_e2e_check.json`): 8/8 modes verify from the video alone and reject
+  replay and 1-bit tamper. `inband_range32` (63 094 B, 3 000 frames) hit the old 60-minute timeout while sharing
+  the CPU, then ran alone in 41 minutes (embed 898 s, verify 387 s); timeout raised to 7200 s.
+- CABAC and robust tests by hand: 92 passed, 30 skipped, every skip for the missing `foreman_cif_300f.y4m`.
+- Frames exported (`explainer/img/frames/`): container frame 38 (33.69 dB), coastguard T1 frame 63 (36.15 dB),
+  harbour 4CIF frame 36 (34.82 dB). Real export written to `explainer/data/results.js` (24 cases, 8 tables,
+  includes `system_e2e`). Report has a system-mode table (`systemTable()` in `report.js`).
+- Page checks on the real export (11:40-11:55): `run_tests.mjs` passed; `check_pages.mjs` report in vi, en and
+  CLICK=1 (vi, en) clean; chapters 0-23 in vi clean in batches (ch06 needed one rerun for the known loopback
+  flake). `check_pages.mjs` takes `PORT=` because Windows sometimes refuses an ephemeral IPv4 listen (EACCES).
+- Docs updated to v3: README status, ARTIFACT section 7, handoff 05 (section 0 system E2E table, section 6),
+  `docs/GOP_HD_SUPPORT.md`, `docs/CARRIERS_VA_CHUNKING.md`, review README test counts (line ranges still refer
+  to 18c5123, as the doc says), ALTERNATIVES timings, TALKING_POINTS.
 
 ## In progress
 
-- v3 sweep (`scripts/ops/run_v3_eval.sh`, started 2026-11-19 23:20, ETA about 08:00). Progress:
-  `tmp/v3/logs/sweep.log`, output `benchmark/results/v3/`. At 01:00: container, coastguard, hall, deadline,
-  coastguard3000f, container in-band done; container q18 running.
+- Commit to `feature/lattice-pq-stack` (force-add `benchmark/results/v3/*`).
 
-## To do (after sweep and extras)
+## Open points for the meeting (2026-11-20 15:00)
 
-1. Check every v3 report (valid, security checks, envelope sizes), then delete `benchmark/results/q2_v3/`.
-2. Fill ARTIFACT.md section 7 and README status (unit counts, system E2E); refresh the test counts in
-   `docs/review/README.md` (still quotes commit 18c5123); GOP tables in `docs/GOP_HD_SUPPORT.md`;
-   rewrite `docs/handoff/05_ket_qua.md` with v3 numbers.
-3. `docs/review/ALTERNATIVES.md`: structure done (v3 paths, section 1.3 core-SVP table next to ML-KEM/ML-DSA,
-   Hachi, FAEST, C2PA 2.3/2.4, RFC 9964/10073, Video Seal, Groth16 row). Still to fill from v3 results:
-   BDLOP prove/verify (line "about 220 ms / 50 ms"), ML-DSA 44/65 timings, "about 50 ms" verify, Groth16 times.
-4. `explainer/tools/export_frames.py` written and checked (container frame 38, 33.69 dB = report).
-   Run it on the final cases (magnitude CIF, T1, 4CIF) after the sweep; commit PNGs and manifest.
-5. Real export; replace the dev `explainer/data/results.js` (never commit the dev export).
-6. Page checks on the real export: `run_tests.mjs`, `check_pages.mjs` (vi, en, CLICK=1), in batches.
-7. CABAC and robust tests by hand.
-8. Commit results (force-add `benchmark/results/v3/*`). Talking points drafted in `docs/TALKING_POINTS_vi.md`;
-   fill the ⟨v3⟩ placeholders (case count, VMAF, unit count, Groth16 prove).
+- GOP E2E section 6 uses TOY parameters; only `reg_gop8` is a real v3 GOP>1 run.
+- CNN steganalysis numbers are v1 (`benchmark/results/cnn_v1/`, need a GPU to re-run).
+- `high-frequency` adaptive cost was simulated only, not measured end to end.
+- `foreman_cif_300f.y4m` is not reproducible from the manifest; 30 CABAC/robust tests skip on it.

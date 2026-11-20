@@ -193,8 +193,10 @@ def main() -> int:
         meta.write_text(json.dumps(counts[clip], indent=2), encoding="utf-8")
         per_clip[clip] = result["features"]
     report = {
-        "protocol": "simulated embedding of the registered envelope (2 x 100 frames per clip), "
-                    "real stable carriers, coefficient features, FLD ensemble, leave-one-clip-out",
+        "protocol": ("simulated embedding of the registered envelope (chunk-bytes %d, 100-frame segments), "
+                     "real stable carriers, coefficient features, FLD ensemble, leave-one-clip-out"
+                     % arguments.chunk_bytes),
+        "chunk_bytes": arguments.chunk_bytes,
         "constraint_height": arguments.height,
         "clips": counts,
         "detection": evaluate(per_clip),

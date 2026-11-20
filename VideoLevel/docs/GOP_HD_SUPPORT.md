@@ -173,49 +173,52 @@ ffmpeg -i data/raw/<clip>.y4m -frames:v N -c:v libx264 -profile:v baseline -code
 ```
 
 Lượt chạy end-to-end dùng bộ tham số **TOY** (registered, envelope 413 byte) vì
-envelope BDLOP_OPEN_128 8 165 byte (7 589 B với v1) không vừa một clip CIF
+envelope registered `bdlop-open-128-v3` 8 741 byte không vừa một clip CIF
 GOP > 1 200-300 khung (xem "số khung cần"); các đường mã transport, digest và
 statement là như nhau. Chất lượng là luma PSNR của stego đã giải mã so với cover
 đã giải mã, mọi khung kể cả khung P. Mỗi dòng là một lượt với một sync key ngẫu
 nhiên, nên các carrier (và PSNR) khác nhau giữa các lượt: một lượt container GOP
-8 trước đó cho 46.80 / 43.96 / 38.67 dB.
+8 trước đó cho 47.02 / 44.18 / 40.91 dB. Ca chuyển động là coastguard: nguồn foreman
+300 khung trước đây không tái lập được từ manifest. Một lượt GOP > 1 với envelope v3 thật
+(container 3 000 khung, GOP 8) nằm trong kiểm tra toàn hệ (`system_e2e_check.json`, ca `reg_gop8`).
 
 | clip (khung) | GOP | seg. | bit carrier /100 kh | bit /IDR | reg. 128-bit cần (khung) | carrier dùng / IDR chạm | khung đổi | PSNR all | PSNR đổi | khung tệ nhất |
 |---|---|---|---|---|---|---|---|---|---|---|
-| container (200) | 1 | 100 | 50 757 | 508 | 120 | 3 600 / 100 | 100 | 63.71 | 60.70 | 55.58 |
-| container (200) | 8 | 104 | 6 376 | 510 | 953 | 3 600 / 13 | 104 | 47.02 | 44.18 | 40.91 |
-| container (200) | 25 | 100 | 2 030 | 507 | 2 992 | 3 896 / 8 | 200 | 39.25 | 39.25 | 32.02 |
-| foreman (300) | 1 | 100 | 14 178 | 142 | 429 | 3 600 / 100 | 100 | 58.87 | 54.09 | 42.39 |
-| foreman (300) | 8 | 152 | 1 793 | 142 | 3 387 | 3 896 / 38 | 300 | 53.21 | 53.21 | 44.57 |
-| foreman (300) | 25 | 100 | 522 | 131 | 11 631 | không vừa (TOY cần 16 segment 27 B) | – | – | – | – |
+| container (200) | 1 | 100 | 50 757 | 508 | 138 | 3 600 / 100 | 100 | 64.00 | 60.99 | 56.37 |
+| container (200) | 8 | 104 | 6 376 | 510 | 1 097 | 3 600 / 13 | 104 | 44.93 | 42.09 | 37.52 |
+| container (200) | 25 | 100 | 2 030 | 507 | 3 446 | 3 896 / 8 | 200 | 41.24 | 41.24 | 36.44 |
+| coastguard (300) | 1 | 100 | 31 404 | 314 | 223 | 3 600 / 100 | 100 | 54.84 | 50.07 | 39.13 |
+| coastguard (300) | 8 | 152 | 4 557 | 360 | 1 535 | 3 600 / 19 | 152 | 43.86 | 40.91 | 36.76 |
+| coastguard (300) | 25 | 100 | 1 472 | 368 | 4 752 | không vừa (TOY cần 4 segment 112 B, clip có 3) | – | – | – | – |
 
 Mọi lượt verify blind; replay, một tamper một-bit ngẫu nhiên và một lật một-bit
 trong một slice P của một carrier segment đều bị từ chối (lý do: sai khớp
 statement, tức digest, không phải lỗi parse); mọi slice P giống hệt từng byte
-(175/175, 192/192, 262/262). Nhúng / verification mất 8-14 s / 4.7-6.3 s cho
-GOP > 1 so với 16-46 s / 13-42 s all-intra (chỉ slice IDR được parse).
+(175/175, 192/192, 262/262). Nhúng / verification mất 5.8-9.6 s / 2.9-7.6 s cho
+GOP > 1 so với 31-41 s / 28-36 s all-intra (chỉ slice IDR được parse).
 
 **Dung lượng.** Một ảnh IDR mang những gì một khung all-intra cùng nội dung
 mang (508 so với 510 bit cho container), và các slice P không mang gì, nên dung
-lượng mỗi khung giảm theo độ dài GOP. Envelope registered 128-bit cần ~1 000
-khung (40 s ở 25 fps) cho container ở GOP 8, ~3 000 (2 phút) ở GOP 25; foreman
-ít kết cấu cần 3 400 và 11 600 khung.
+lượng mỗi khung giảm theo độ dài GOP. Envelope registered v3 cần ~1 100
+khung (44 s ở 25 fps) cho container ở GOP 8, ~3 450 (2.3 phút) ở GOP 25; coastguard
+cần 1 535 và 4 752 khung.
 
 **Drift.** Các slice P không bị chạm nhưng dự đoán từ IDR đã sửa, nên mọi khung
 của một GOP mà IDR của nó thay đổi đều khác cover (`khung đổi` = GOP x IDR
-chạm). Trong một GOP lỗi không tăng cũng không giảm nhiều: container mất 0.04 dB
-qua 7 khung P ở GOP 8 và 0.09 dB qua 24 ở GOP 25
-(`luma_psnr_by_gop_position_in_modified_gops_db`); foreman, có chuyển động, hồi
-phục 0.6 dB vào cuối GOP. Khung tệ nhất là một IDR hoặc một khung P muộn của một
+chạm). Trong một GOP lỗi không tăng cũng không giảm nhiều: container mất 0.03 dB
+qua 7 khung P ở GOP 8 và 0.14 dB qua 24 ở GOP 25
+(`luma_psnr_by_gop_position_in_modified_gops_db`); coastguard, có chuyển động, mất
+0.14 dB qua 7 khung P ở GOP 8. Khung tệ nhất là một IDR hoặc một khung P muộn của một
 GOP dày.
 
 **Chi phí chất lượng so với all-intra.** Nó đến từ mật độ, không từ tích lũy
 drift: cùng envelope được nhồi vào số ảnh ít hơn GOP lần (container: 36 carrier
 mỗi IDR ở GOP 1, 277 ở GOP 8, 487 ở GOP 25), và méo của mỗi ảnh bị sửa rồi được
 chép vào GOP-1 khung P. Với cùng envelope, PSNR trên khung đổi của container
-giảm từ 60.7 dB xuống 44.2 và 39.3 dB, khung tệ nhất từ 55.6 xuống 40.9 (38.7 ở
-lượt khác) và 32.0 dB. Foreman, có các IDR nghèo carrier, giữ ở 53-54 dB vì số
-thay đổi mỗi IDR nhỏ dù thế nào.
+giảm từ 61.0 dB xuống 42.1 và 41.2 dB, khung tệ nhất từ 56.4 xuống 37.5 (40.9 ở
+lượt khác) và 36.4 dB. Coastguard giảm từ 50.1 xuống 40.9 dB ở GOP 8 (khung tệ nhất
+39.1 xuống 36.8 dB). Vị trí carrier ngẫu nhiên theo sync key, nên khung tệ nhất dao
+động vài dB giữa các lượt.
 
 ## Mức sẵn sàng HD
 
@@ -307,9 +310,9 @@ giải mã) dưới tranh chấp.
   với `-keyint_min G -sc_threshold 0`, GOP đóng, không khung B); các recovery
   point open-GOP, slice B, FMO/ASO và ảnh dư bị từ chối.
 * Drift tới mọi khung của một GOP bị chạm. Guard chất lượng operating-envelope
-  (mọi khung bị sửa >= 40 dB) đạt cho foreman ở GOP 8 (tệ nhất 44.6 dB), biên
-  giới cho container ở GOP 8 (40.9 / 38.7 dB trong hai lượt) và thất bại ở GOP 25
-  (32.0 dB), kể cả với envelope 413 byte; trải envelope qua nhiều GOP hơn (chunk
+  (mọi khung bị sửa >= 40 dB) không đạt ở GOP 8 cho cả container (37.5 / 40.9 dB
+  trong hai lượt) và coastguard (36.8 dB), và không đạt ở GOP 25 (container 36.4 dB),
+  kể cả với envelope 413 byte; trải envelope qua nhiều GOP hơn (chunk
   nhỏ hơn, clip dài hơn) là đòn bẩy, như với all-intra.
 * Bộ nhớ HD tăng theo `frames_per_segment x MB mỗi ảnh` (phân tích giữ offset
   của mọi block mã hóa); chọn segment ngắn ở 1080p.

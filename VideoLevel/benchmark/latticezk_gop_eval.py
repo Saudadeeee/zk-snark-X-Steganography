@@ -6,7 +6,7 @@ capacity, runs the end-to-end embed/verify (``latticezk_video_e2e``) under the
 case's GOP policy, and measures per-frame quality including P-frame drift.
 
     python -m benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json
-    python -m benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json --only foreman_g8
+    python -m benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json --only coastguard_g8
 
 Outputs ``<results>/gop_<name>.json`` per case and ``<results>/gop_summary.json``.
 Run one case at a time on a memory-constrained machine (ZKSTEGO_ANALYSIS_WORKERS=2

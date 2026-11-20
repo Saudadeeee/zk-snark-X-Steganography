@@ -8,10 +8,11 @@ verifier session challenge and an ML-DSA-65-signed relation registry. It is
 post-quantum (lattice M-SIS/M-LWE) and self-implemented from the published
 protocol (Baum et al., SCN 2018); **unaudited**, a research prototype.
 
-**Status (2026-10-26):** production parameter set `bdlop-open-128-v3`
-(binding 172/156, hiding 164/150 bit core-SVP). Unit suite **1217 passed /
-123 skipped**; full-system end-to-end check **8/8 modes** verify from the video
-and reject replay + tamper. Code: `src/lattice_zk/`, `src/transport/`, `src/registry/`.
+**Status (2026-11-20):** production parameter set `bdlop-open-128-v3`
+(binding 172/156, hiding 164/150 bit core-SVP). Unit suite **483 passed /
+2 skipped** plus 5 script suites; full-system end-to-end check
+(`benchmark/results/v3/system_e2e_check.json`): **8/8 modes** verify from the video
+alone and reject replay + 1-bit tamper. Code: `src/lattice_zk/`, `src/transport/`, `src/registry/`.
 
 **Runtime:** Python 3.12, `ffmpeg` 8.x, packages in `requirements.lock`.
 

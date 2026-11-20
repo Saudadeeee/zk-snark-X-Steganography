@@ -9,6 +9,7 @@
 //   THEME=dark ...                                           check the dark theme
 //   CLICK=1 ...                                              also press every button, select and slider
 //   UI_LANG=vi ...                                           check the Vietnamese version (?lang=vi)
+//   PORT=18765 ...                                           serve on a fixed port instead of a free one
 //
 // Needs Node 22+ (global WebSocket) and a Chromium-based browser. No npm packages.
 
@@ -43,7 +44,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end("not found");
   }
 });
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+// PORT=18765 picks a fixed port: Windows sometimes refuses an ephemeral IPv4 listen (EACCES).
+await new Promise((resolve) => server.listen(Number(process.env.PORT) || 0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}/`;
 // The page in the chosen language; UI_LANG, not LANG, because LANG is the locale on most systems.
 const page = base + "index.html" + (process.env.UI_LANG ? `?lang=${encodeURIComponent(process.env.UI_LANG)}` : "");

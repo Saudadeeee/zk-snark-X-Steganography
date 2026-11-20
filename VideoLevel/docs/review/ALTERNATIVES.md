@@ -59,7 +59,7 @@ norm and a challenge-difference factor), not exact.
 
 | Scheme | Proof size | Prove / verify | Setup | Assumption | PQ | Maturity | Fits magnitude budget? |
 |---|---|---|---|---|---|---|---|
-| **This work, BDLOP opening, v3** | 8 672 B proof, 8 741 B ZKLR (measured) | about 220 ms / 50 ms in pure Python (measured) | transparent (seeded key) | MSIS, MLWE | yes | self-implemented, unaudited | yes, about 140 to 700 frames |
+| **This work, BDLOP opening, v3** | 8 672 B proof, 8 741 B ZKLR (measured) | prove median 137 to 144 ms (p95 330 to 380 ms, rejection sampling, 6.5 attempts on average) / verify 18 ms, pure Python (measured, `crypto_bench.json`, `baselines.json`) | transparent (seeded key) | MSIS, MLWE | yes | self-implemented, unaudited | yes, about 140 to 700 frames |
 | LNP22 framework (Lyubashevsky, Nguyen, Plançon, CRYPTO 2022) | "a few dozen KB" for exact-norm statements (reported) | not compared | transparent | MSIS, MLWE | yes | paper; C code in LaZer; Go port failed soundness probe (survey) | marginal, roughly 300 to 4 000 frames at 20 to 50 KB |
 | LNS21 (PKC 2021) | under about 50 KB, then about 30% smaller (reported) | not compared | transparent | MSIS, MLWE | yes | paper | marginal |
 | LaBRADOR (Beullens, Seiler, CRYPTO 2023) | 47 to 58 KB for 2^10 to 2^20 R1CS constraints (reported) | not compared | transparent | MSIS | yes | C code needs AVX-512; size results without ZK masking (survey) | marginal, about 750 to 4 600 frames; T1 fits in about 90 frames |
@@ -132,8 +132,8 @@ Reading it:
 
 | Scheme | Proof / signature size | Prove / verify | Setup | Assumption | Notes |
 |---|---|---|---|---|---|
-| Groth16 BN254 (prior StegoZKP project, re-run on the v3 host) | 129 B proof (measured) | see `benchmark/results/v3/groth16_rerun.json` (snarkjs, CPU only) | trusted, per circuit | pairings, knowledge of exponent; about 100 to 110 classical bits after exTNFS | smallest; broken by Shor |
-| PLONK (ePrint 2019/953) | about 0.5 to 1 KB (reported) | seconds | universal trusted setup | pairings | broken by Shor |
+| Groth16 BN254 (prior StegoZKP project, re-run on the v3 host) | 129 B proof (measured) | prove median 767 ms (p95 797 ms, about 4.5 cores busy) / verify 393 ms, snarkjs 0.7.6 on CPU, wall time including Node start-up (measured, `groth16_rerun.json`) | trusted, per circuit | pairings, knowledge of exponent; about 100 to 110 classical bits after exTNFS | smallest; broken by Shor |
+| PLONK (ePrint 2019/953), same circuit re-run | 2 254 B proof JSON (measured; about 0.5 to 1 KB compact, reported) | prove median 6.93 s / verify 395 ms, snarkjs on CPU (measured, `groth16_rerun.json`) | universal trusted setup | pairings | broken by Shor |
 | Bulletproofs (ePrint 2017/1066) | about 672 B for a 64-bit range proof (reported) | linear verify | transparent | discrete log | broken by Shor |
 
 Groth16 fits in a handful of frames and is about 60 times smaller than the v3
@@ -146,8 +146,8 @@ times are an upper bound for Groth16; GPU or native provers are faster.
 
 | Scheme | Signature | Public key | Sign / verify | Status |
 |---|---|---|---|---|
-| ML-DSA-44 (FIPS 204) | 2 420 B | 1 312 B | 18.6 ms / 0.33 ms (measured) | NIST standard |
-| ML-DSA-65 (FIPS 204) | 3 309 B | 1 952 B | 25.3 ms / 0.52 ms (measured) | NIST standard; already used for the registry |
+| ML-DSA-44 (FIPS 204) | 2 420 B | 1 312 B | 5.7 ms / 0.10 ms median (measured, `baselines.json`) | NIST standard |
+| ML-DSA-65 (FIPS 204) | 3 309 B | 1 952 B | 7.8 ms / 0.16 ms median (measured, `baselines.json`) | NIST standard; already used for the registry |
 | Falcon-512 (FN-DSA, draft FIPS 206) | about 666 B | 897 B | fast (reported) | standard in progress; floating-point signing is hard to make constant time |
 | SLH-DSA-128s (FIPS 205) | 7 856 B | 32 B | slow signing (reported) | NIST standard; hash-only assumption |
 
@@ -159,7 +159,7 @@ ML-DSA-65 key listed in the registry. That gives:
 
 - about 3.3 KB in the carrier instead of 8.7 KB (2.6 times smaller), so
   roughly 55 to 270 CIF frames with magnitude carriers;
-- about 0.5 ms verify instead of about 50 ms;
+- about 0.16 ms verify instead of about 18 ms (about 110 times faster);
 - a standardised, audited primitive instead of self-implemented code.
 
 What the ZK design adds over a plain signature:

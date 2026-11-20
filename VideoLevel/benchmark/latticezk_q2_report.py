@@ -282,6 +282,14 @@ def build() -> str:
     if baselines:
         base = json.loads(baselines[-1].read_text(encoding="utf-8"))
         bdlop, groth, isw = base["bdlop_open_128"], base["groth16_bn128"], base["isw21_recorded"]
+        groth_label = "Groth16 (BN128)"
+        rerun_path = RESULTS / "groth16_rerun.json"
+        if rerun_path.exists():
+            # Measured re-run of the earlier project's circuit on this host (snarkjs, CPU).
+            rerun = json.loads(rerun_path.read_text(encoding="utf-8"))["groth16"]
+            groth = {"proof_bearing_payload_bytes": rerun["compact_proof_bytes"],
+                     "prove_time_ms": rerun["prove_ms_median"], "verify_time_ms": rerun["verify_ms_median"]}
+            groth_label = "Groth16 (BN254, re-run, snarkjs CPU)"
         headers = ["Scheme", "PQ", "ZK", "In-video bytes", "Prove (ms)", "Verify (ms)", "Setup"]
         rows = [
             ["BDLOP (this work, registered)", "yes", "yes", _fmt(bdlop["in_video_envelope_bytes"]["registered"]),
@@ -290,7 +298,7 @@ def build() -> str:
             ["BDLOP (this work, in-band)", "yes", "yes", _fmt(bdlop["in_video_envelope_bytes"]["in_band"]),
              _fmt(bdlop["timings_ms"]["prove"]["median"], 0), _fmt(bdlop["timings_ms"]["verify"]["median"], 1),
              "transparent"],
-            ["Groth16 (BN128)", "no", "yes", _fmt(groth.get("proof_bearing_payload_bytes")),
+            [groth_label, "no", "yes", _fmt(groth.get("proof_bearing_payload_bytes")),
              _fmt(groth.get("prove_time_ms"), 0), _fmt(groth.get("verify_time_ms"), 0), "trusted, per circuit"],
             ["ML-DSA-44 (signature)", "yes", "no", _fmt(base["ml_dsa"]["ml_dsa_44"]["signature_bytes"]),
              _fmt(base["ml_dsa"]["ml_dsa_44"]["sign"]["median_ms"], 1),

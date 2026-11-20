@@ -1,6 +1,6 @@
 """Real E2E comparison: direct magnitude carriers vs. adaptive (STC) carriers.
 
-For each cover (an all-intra CIF cut of <= 200 frames) and each carrier mode it
+For each cover (an all-intra CIF cut of <= 300 frames) and each carrier mode it
 runs, sequentially and resumably:
 
 1. ``latticezk_video_e2e`` with the registered envelope (``--registered``,

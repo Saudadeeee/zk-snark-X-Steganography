@@ -43,6 +43,8 @@ const sizeDeltas = lay.map((c) => c.size_delta_bytes).filter((x) => typeof x ===
 const maxSizeDelta = sizeDeltas.length ? Math.max(...sizeDeltas.map(Math.abs)) : null;
 const coverSizes = lay.map((c) => c.cover_bytes).filter((x) => typeof x === "number");
 const attack = v3.attack_suite;
+const sysE2e = v3.system_e2e;
+const sysModes = (sysE2e && sysE2e.scenarios) || [];
 const tests = data.unit_tests && data.unit_tests.last_run;
 const cc = data.crosscheck_v3;
 const est = (data.estimates || {})["bdlop-open-128-v3"];
@@ -162,6 +164,11 @@ function sectionTrust() {
       t("Transplant proof to another video, re-encode, cut, drop or duplicate frames, wrong key, forged registry, downgrade to toy parameters, random bit flips", "Chuyển bằng chứng sang video khác, nén lại, cắt, bỏ hoặc nhân đôi khung, sai khóa, registry giả, hạ xuống tham số đồ chơi, lật bit ngẫu nhiên"),
       attack ? t(`${attack.summary.passed}/${attack.summary.attacks} as expected; bit flips ${attack.summary.bit_flips_rejected}`, `${attack.summary.passed}/${attack.summary.attacks} đúng kỳ vọng; lật bit ${attack.summary.bit_flips_rejected}`) : NA(),
       "benchmark/results/v3/attack_suite.json"],
+    [t("Every system mode", "Mọi chế độ của hệ thống"),
+      t("One run per mode: registered and in-band, magnitude, T1, STC, adaptive chunks, codec policy v1, GOP 8, payload range proof", "Một lần chạy mỗi chế độ: registered và in-band, magnitude, T1, STC, chunk thích ứng, codec policy v1, GOP 8, range proof cho payload"),
+      sysModes.length ? t(`${sysModes.filter((s) => s.verified_from_video_alone).length}/${sysModes.length} verified; replay ${sysModes.filter((s) => s.replay_rejected).length}/${sysModes.length}, tamper ${sysModes.filter((s) => s.tamper_rejected).length}/${sysModes.length} rejected`,
+        `${sysModes.filter((s) => s.verified_from_video_alone).length}/${sysModes.length} xác minh đúng; phát lại ${sysModes.filter((s) => s.replay_rejected).length}/${sysModes.length}, sửa bit ${sysModes.filter((s) => s.tamper_rejected).length}/${sysModes.length} bị từ chối`) : NA(),
+      "benchmark/results/v3/system_e2e_check.json"],
     [t("One parameter set everywhere", "Một bộ tham số cho mọi kết quả"),
       t("Every result file names the same parameter_id", "Mọi file kết quả ghi cùng một parameter_id"),
       data.consistency ? (data.consistency.all_production ? t(`${files} files, all bdlop-open-128-v3`, `${files} file, tất cả là bdlop-open-128-v3`) : t("MIXED parameter sets", "LẪN bộ tham số")) : NA(),
@@ -190,9 +197,37 @@ function sectionTrust() {
     dataTable([t("Check", "Kiểm tra"), t("What it tests", "Kiểm cái gì"), t("Result", "Kết quả"), t("Evidence", "Bằng chứng")],
       rows.map(([a, b, c, d]) => [el("b", {}, a), b, c, el("code", {}, d)])),
     attackTable(),
+    systemTable(),
     callout("warn", t(
       "<b>Not verified yet.</b> (1) The security proof is in the classical random oracle model; a quantum random oracle (QROM) proof for this Fiat–Shamir-with-aborts protocol is not written. (2) Soundness is the usual relaxed form for lattice proofs: a cheating prover is bound to a slightly larger opening. (3) The code is pure Python and not constant time, so it does not resist timing side channels. (4) Nobody outside the project has audited it.",
       "<b>Chưa được kiểm.</b> (1) Chứng minh bảo mật nằm trong mô hình random oracle cổ điển; chứng minh trong mô hình QROM cho giao thức Fiat–Shamir-with-aborts này chưa viết. (2) Soundness ở dạng nới lỏng thông thường của bằng chứng lattice: người gian lận bị ràng buộc với một lời mở lớn hơn một chút. (3) Code là Python thuần, không chạy thời gian hằng, nên không chống side channel thời gian. (4) Chưa có ai ngoài dự án audit.")));
+}
+
+const SYSTEM_MODES = {
+  reg_magnitude: t("registered, magnitude carriers", "registered, carrier magnitude"),
+  inband_magnitude: t("in-band, magnitude, credential linkage", "in-band, magnitude, liên kết credential"),
+  reg_t1: t("registered, T1 sign carriers", "registered, carrier dấu T1"),
+  reg_stc: t("registered, STC coding", "registered, mã hóa STC"),
+  reg_adaptive_chunk: t("registered, adaptive chunks (ZKBC v2)", "registered, chunk thích ứng (ZKBC v2)"),
+  reg_codec_v1: t("registered, codec policy v1", "registered, codec policy v1"),
+  reg_gop8: t("registered, GOP 8 (IDR + P)", "registered, GOP 8 (IDR + P)"),
+  inband_range32: t("in-band + payload range proof (32 B)", "in-band + range proof payload (32 B)"),
+};
+
+function systemTable() {
+  if (!sysModes.length) return callout("note", t("System modes: not measured in this export.", "Các chế độ hệ thống: chưa có trong bản xuất này."));
+  const flag = (v) => (v === true ? yes() : v === false ? no() : part("—"));
+  return widget(t("Every system mode, one end-to-end run each", "Mọi chế độ hệ thống, mỗi chế độ một lần chạy end-to-end"),
+    dataTable([t("Mode", "Chế độ"), t("Frames", "Khung"), t("Proof (B)", "Bằng chứng (B)"), t("Verified", "Xác minh"),
+      t("Replay rej.", "Từ chối phát lại"), t("Tamper rej.", "Từ chối sửa bit"), t("PSNR mod. / worst (dB)", "PSNR khung sửa / tệ nhất (dB)"),
+      t("Embed / verify (s)", "Nhúng / xác minh (s)")],
+      sysModes.map((s) => [SYSTEM_MODES[s.scenario] || s.scenario, fmtInt(s.frames), fmtInt(s.envelope_bytes),
+        flag(s.verified_from_video_alone), flag(s.replay_rejected), flag(s.tamper_rejected),
+        `${dec(s.psnr_modified_db)} / ${dec(s.psnr_worst_db)}`,
+        s.timings_s ? `${Math.round(s.timings_s.embed_s)} / ${Math.round(s.timings_s.verify_s)}` : "—"]), { num: [1, 2, 7] }),
+    el("p", { class: "small muted" }, t(
+      `Production parameters bdlop-open-128-v3 in every mode. Times are pure Python on ${(data.host && data.host.cpu) || "one CPU"}.`,
+      `Mọi chế độ dùng tham số sản xuất bdlop-open-128-v3. Thời gian đo bằng Python thuần trên ${(data.host && data.host.cpu) || "một CPU"}.`)));
 }
 
 const ATTACK_GROUPS = {

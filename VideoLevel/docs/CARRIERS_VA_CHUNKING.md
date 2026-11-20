@@ -117,13 +117,12 @@ block, cap theo IDR, bộ lọc vùng dưới, coding hoặc cost model lạ, he
 
 ### Kết quả
 
-Thiết lập: envelope BDLOP registered (7 589 B, `bdlop-open-128-v1`; chưa đo lại
-dưới v2), `--chunk-bytes 3800`, hai segment 100 khung mỗi clip, các cắt CIF QP 22
-all-intra của 200 khung đầu của container, coastguard và deadline (city và hall
-không vừa envelope trong 200 khung với cả hai contract). Bộ dò và đặc trưng là
-của `latticezk_ml_steganalysis` (kẻ tấn công huấn luyện trên đúng các cặp
-cover/stego từ cùng bộ mã hóa và biết khung nào mang bit); 600 cặp khung mỗi chế
-độ, leave-one-clip-out (LOCO, 3 fold 200 cặp) và một paired half split.
+Thiết lập: envelope BDLOP registered (8 741 B, `bdlop-open-128-v3`), `--chunk-bytes 3000`, ba segment
+100 khung mỗi clip, các cắt CIF QP 22 all-intra của 300 khung đầu của container, coastguard và deadline.
+Cắt 300 khung vì segment 100 khung đầu của coastguard chỉ có 31 404 carrier magnitude, không đủ cho nửa
+envelope v3 (36 296 bit kể cả framing). Bộ dò và đặc trưng là của `latticezk_ml_steganalysis` (kẻ tấn
+công huấn luyện trên đúng các cặp cover/stego từ cùng bộ mã hóa và biết khung nào mang bit); 900 cặp
+khung mỗi chế độ, leave-one-clip-out (LOCO, 3 fold 300 cặp) và một paired half split.
 
 #### Mô phỏng dùng để chọn mô hình chi phí
 
@@ -132,16 +131,18 @@ bitstream không dựng lại; `benchmark/results/v3/adaptive_sim.json`):
 
 | Quy tắc | Thay đổi (container / coastguard / deadline) | LOCO FLD P_E (hệ số) |
 |---|---|---|
-| trực tiếp (hiện tại) | 30 503 / 30 575 / 30 542 | 0.394 |
-| STC, chi phí uniform | 16 123 / 22 633 / 16 709 | **0.444** |
-| STC, magnitude `1/q` | 18 194 / 23 310 / 18 530 | 0.426 |
-| STC, texture `1/(1+T/32)` | 17 388 / 23 075 / 18 018 | 0.428 |
-| STC, texture-magnitude-v1 | 19 005 / 23 787 / 19 322 | 0.423 |
-| STC, `1/q^2`, `1/(q^2 (1+T/32))`, `1/k` | 21 344 / ... | 0.430, 0.433, 0.439 |
+| trực tiếp (hiện tại) | 35 487 / 35 226 / 35 215 | 0.400 |
+| STC, chi phí uniform | 16 538 / 19 712 / 16 882 | **0.453** |
+| STC, magnitude `1/q` | 19 667 / 21 321 / 19 596 | 0.447 |
+| STC, texture `1/(1+T/32)` | 18 068 / 20 603 / 18 400 | 0.440 |
+| STC, texture-magnitude-v1 | 20 466 / 22 223 / 20 497 | 0.430 |
+| STC, `1/q^2` | 24 153 / 23 926 / 23 463 | 0.431 |
+| STC, `1/(q^2 (1+T/32))` | 24 504 / 24 573 / 23 786 | 0.422 |
+| STC, high-frequency `1/k` | 20 183 / 22 071 / 21 368 | 0.463 |
 
-Mọi chi phí theo nội dung mua "chỗ tốt hơn" của nó bằng 10-35 % thay đổi nhiều
-hơn, và trước các bộ dò này số thay đổi chiếm ưu thế. Do đó `uniform` là mặc
-định; `texture-magnitude-v1` vẫn có sẵn và được đo thật.
+Mọi chi phí theo nội dung cần 4-48 % thay đổi nhiều hơn uniform. `high-frequency` cho P_E mô phỏng cao
+hơn uniform 0.010, nhỏ hơn sai số chuẩn một fold (khoảng 0.03), với 12-27 % thay đổi nhiều hơn; chưa đo
+E2E. Do đó `uniform` vẫn là mặc định; `texture-magnitude-v1` vẫn có sẵn và được đo thật.
 
 #### E2E thật (`benchmark/results/v3/adaptive_e2e.json`)
 
@@ -149,37 +150,32 @@ Cả chín lượt verify từ video stego một mình (`verify_reason: ok`).
 
 | Clip | Chế độ | Carrier | Hệ số đổi | Thay đổi / bit | PSNR (dB) | Khung tệ nhất (dB) | Embed / verify (s) |
 |---|---|---|---|---|---|---|---|
-| container | trực tiếp | 61 304 | 30 491 | 0.502 | 44.03 | 34.35 | 179 / 80 |
-| container | STC uniform | 101 439 | **16 167** | 0.266 | **45.83** | 36.51 | 179 / 83 |
-| container | STC texture | 101 439 | 19 125 | 0.315 | 45.85 | 35.65 | 187 / 80 |
-| coastguard | trực tiếp | 61 304 | 30 673 | 0.505 | 41.85 | 32.65 | 227 / 104 |
-| coastguard | STC uniform | 71 303 | **22 618** | 0.373 | **43.22** | 33.93 | 226 / 104 |
-| coastguard | STC texture | 71 303 | 23 777 | 0.392 | 42.92 | 33.32 | 232 / 104 |
-| deadline | trực tiếp | 61 304 | 30 531 | 0.503 | 39.43 | 28.74 | 184 / 84 |
-| deadline | STC uniform | 95 332 | **16 750** | 0.276 | **41.82** | 32.48 | 231 / 101 |
-| deadline | STC texture | 95 332 | 19 304 | 0.318 | 40.34 | 29.41 | 204 / 83 |
+| container | trực tiếp | 70 816 | 35 505 | 0.508 | 46.13 | 35.40 | 179 / 81 |
+| container | STC uniform | 149 305 | **16 587** | 0.237 | **47.59** | 36.56 | 175 / 82 |
+| container | STC texture | 149 305 | 20 473 | 0.293 | 46.41 | 34.53 | 185 / 83 |
+| coastguard | trực tiếp | 70 816 | 35 480 | 0.507 | 43.02 | 33.16 | 227 / 106 |
+| coastguard | STC uniform | 108 994 | **19 798** | 0.283 | **45.46** | 35.22 | 224 / 105 |
+| coastguard | STC texture | 108 994 | 22 195 | 0.317 | 44.68 | 34.29 | 231 / 106 |
+| deadline | trực tiếp | 70 816 | 35 521 | 0.508 | 41.14 | 31.28 | 186 / 85 |
+| deadline | STC uniform | 142 661 | **16 911** | 0.242 | **43.40** | 33.32 | 184 / 86 |
+| deadline | STC texture | 142 661 | 20 487 | 0.293 | 41.37 | 30.73 | 190 / 86 |
 
-PSNR là trung bình giải mã toàn video (mọi 200 khung đều bị sửa trong mỗi lượt).
+PSNR là trung bình giải mã toàn video (mọi 300 khung đều bị sửa trong mỗi lượt).
 Steganalysis học máy, P_E (cao hơn là tốt hơn cho người nhúng); dòng "tệ nhất"
-là nhỏ nhất trên sáu tổ hợp bộ dò/đặc trưng:
+là nhỏ nhất trên sáu tổ hợp bộ dò/đặc trưng (logistic và FLD; hệ số, pixel, kết hợp):
 
 | Giao thức | Bộ dò / đặc trưng | trực tiếp | STC uniform | STC texture |
 |---|---|---|---|---|
-| LOCO | FLD, hệ số (340) | 0.406 | **0.431** | 0.404 |
-| LOCO | FLD, pixel SRM-lite (500) | 0.412 | **0.450** | 0.443 |
-| LOCO | FLD, kết hợp | 0.407 | **0.438** | 0.428 |
-| LOCO | tệ nhất | 0.406 | **0.431** | 0.404 |
-| paired split | FLD, hệ số | 0.352 | **0.392** | 0.393 |
-| paired split | FLD, kết hợp | 0.323 | **0.388** | 0.353 |
-| paired split | tệ nhất | 0.323 | **0.388** | 0.353 |
+| LOCO | FLD, hệ số | 0.405 | **0.457** | 0.437 |
+| LOCO | FLD, pixel SRM-lite | 0.445 | **0.453** | 0.450 |
+| LOCO | FLD, kết hợp | 0.413 | **0.457** | 0.439 |
+| LOCO | tệ nhất | 0.405 | **0.453** | 0.437 |
+| paired split | FLD, hệ số | 0.369 | **0.449** | 0.418 |
+| paired split | FLD, kết hợp | 0.347 | **0.419** | 0.404 |
+| paired split | tệ nhất (AUC) | 0.347 (0.695) | **0.419** (0.604) | 0.404 (0.638) |
 
-LOCO theo fold (coastguard / container / deadline), FLD trên đặc trưng hệ số:
-trực tiếp 0.380 / 0.435 / 0.403, STC uniform 0.405 / 0.445 / 0.443; trên đặc
-trưng kết hợp 0.433 / 0.415 / 0.373 so với 0.460 / 0.435 / 0.420. STC chi phí
-uniform dẫn trước ở mọi fold và bộ đặc trưng.
-
-CNN (`latticezk_cnn_steganalysis`, set `b1_magnitude` / `b1_adaptive`, GPU, cùng
-600 cặp khung; `benchmark/results/cnn_v1/adaptive_cnn_*.json`):
+CNN chưa chạy lại dưới v3 (cần GPU). Số cũ (`latticezk_cnn_steganalysis`, set `b1_magnitude` /
+`b1_adaptive`, envelope v1 7 589 B, cắt 200 khung, 600 cặp khung; `benchmark/results/cnn_v1/`):
 
 | Giao thức | trực tiếp frame P_E (AUC) | STC uniform frame P_E (AUC) |
 |---|---|---|
@@ -192,19 +188,19 @@ dựa trên đặc trưng vẫn là cái ràng buộc.
 
 #### Đọc các con số
 
-* Lợi ích là thật nhưng vừa phải: P_E LOCO tệ nhất 0.406 -> 0.431 và P_E paired
-  0.323 -> 0.388 ở cùng payload, với 26-47 % thay đổi ít hơn và +1.4 đến +2.4 dB
-  PSNR. Với 200 cặp test mỗi fold, sai số chuẩn của P_E một fold khoảng 0.03, nên
-  từng fold riêng không có ý nghĩa; tính nhất quán qua mọi fold và bộ đặc trưng
+* Lợi ích là thật nhưng vừa phải: P_E LOCO tệ nhất 0.405 -> 0.453 và P_E paired
+  tệ nhất 0.347 -> 0.419 ở cùng payload, với 44-53 % thay đổi ít hơn và +1.5 đến
+  +2.4 dB PSNR. Với 300 cặp test mỗi fold, sai số chuẩn của P_E một fold khoảng
+  0.03, nên từng fold riêng không có ý nghĩa; tính nhất quán qua mọi bộ đặc trưng
   là bằng chứng.
-* Lợi ích scale theo carrier dư: coastguard (rate 0.86 bit mỗi carrier) tiết
-  kiệm 26 % thay đổi, container và deadline (rate 0.6-0.65) 45-47 %. Nhiều khung
-  hơn mỗi envelope (mật độ thấp hơn) sẽ giúp STC nhiều hơn nhúng trực tiếp, vì
+* Lợi ích scale theo carrier dư: coastguard (rate 0.64 bit mỗi carrier) tiết
+  kiệm 44 % thay đổi, container và deadline (rate 0.47-0.49) 52-53 %. Nhiều khung
+  hơn mỗi envelope (mật độ thấp hơn) giúp STC nhiều hơn nhúng trực tiếp, vì
   STC dùng mọi carrier thay vì một prefix.
-* Chi phí texture/magnitude không giúp: nó dời thay đổi tới các level lớn trong
-  các macroblock nhiều kết cấu nhưng cần 5-18 % nhiều hơn, và các bộ dò này chủ
-  yếu nhạy với số đếm. Một mô hình chi phí có ích sẽ phải học đối với bộ dò, hoặc
-  dùng thông tin phía cover (dưới đây).
+* Chi phí texture không giúp: nó dời thay đổi tới các level lớn trong các
+  macroblock nhiều kết cấu nhưng cần 12-23 % thay đổi nhiều hơn uniform, và các bộ
+  dò này chủ yếu nhạy với số đếm. Một mô hình chi phí có ích sẽ phải học đối với
+  bộ dò, hoặc dùng thông tin phía cover (dưới đây).
 
 ### Giới hạn
 
@@ -222,9 +218,8 @@ dựa trên đặc trưng vẫn là cái ràng buộc.
   quan trọng). Các kiểm tra toàn vẹn của proof không đổi; đây là về độ bền, điều
   lược đồ không bao giờ tuyên bố.
 * Chi phí: khoảng 50 MB và 1 s mỗi segment 50 k-carrier cho Viterbi (`h = 10`);
-  thời gian embed và verify end-to-end trong 5 % của nhúng trực tiếp trừ deadline
-  (+25 % embed, +20 % verify; mỗi cái một lượt).
-* Cỡ bằng chứng: 3 clip x 200 khung, một khóa mỗi lượt, chỉ CIF QP 22. Hành vi
+  thời gian embed và verify end-to-end trong 3 % của nhúng trực tiếp (mỗi cái một lượt).
+* Cỡ bằng chứng: 3 clip x 300 khung, một khóa mỗi lượt, chỉ CIF QP 22. Hành vi
   4CIF và clip dài chưa đo.
 
 ### Test
@@ -243,13 +238,13 @@ các digest ghi với 18c5123.
 ### Tái lập
 
 ```bash
-# cắt 200 khung (all-intra, nên cắt nào cũng chính xác); tương tự cho coastguard, deadline
-ffmpeg -i data/encoded/container_cif_q22_g1.h264 -frames:v 200 -c copy tmp/b1/cuts/container_200.h264
+# cắt 300 khung (all-intra, nên cắt nào cũng chính xác); tương tự cho coastguard, deadline
+ffmpeg -i data/encoded/container_cif_q22_g1.h264 -frames:v 300 -c copy tmp/b1/cuts/container_300.h264
 export ZKSTEGO_ANALYSIS_WORKERS=2
-python -m benchmark.latticezk_adaptive_sim --videos tmp/b1/cuts/{container,coastguard,deadline}_200.h264 \
-    --work tmp/b1/sim --output benchmark/results/v3/adaptive_sim.json          # ~25 phút
-python -m benchmark.latticezk_adaptive_e2e --covers tmp/b1/cuts/{container,coastguard,deadline}_200.h264 \
-    --work tmp/b1/work --output benchmark/results/v3/adaptive_e2e.json          # ~75 phút, tuần tự
+python -m benchmark.latticezk_adaptive_sim --videos tmp/b1/cuts/{container,coastguard,deadline}_300.h264 \
+    --chunk-bytes 3000 --work tmp/b1/sim --output benchmark/results/v3/adaptive_sim.json          # ~25 phút
+python -m benchmark.latticezk_adaptive_e2e --covers tmp/b1/cuts/{container,coastguard,deadline}_300.h264 \
+    --chunk-bytes 3000 --work tmp/b1/work --output benchmark/results/v3/adaptive_e2e.json          # ~75 phút, tuần tự
 python -m benchmark.latticezk_cnn_steganalysis --encoded-dir tmp/b1/cuts --stego-dir tmp/b1/work \
     --reports-dir tmp/b1/work --cache-dir tmp/b1/cnn_cache train --set b1_adaptive --protocol loco \
     --output benchmark/results/cnn_v1/adaptive_cnn_adaptive_loco.json             # ~5 phút trên RTX 3060
@@ -279,8 +274,7 @@ sync key, chunk byte v1 và segmented digest v1 của chúng giống như ở co
 
 ### Vấn đề
 
-Transport cố định tách envelope (8 165 B registered hoặc 14 885 B in-band với
-`bdlop-open-128-v2`; 8 741 / 16 421 B với bộ sản xuất hiện tại
+Transport cố định tách envelope (8 741 B registered hoặc 16 421 B in-band với
 `bdlop-open-128-v3`) thành các chunk một kích thước đã ghim duy nhất,
 `profile.chunk_bytes`. Chunk *i* vào segment 100-khung *i*, nên segment nhỏ nhất
 phải mang một chunk sẽ cap kích thước mọi chunk. Một segment dung lượng thấp
@@ -426,7 +420,7 @@ cái sau:
 
 ### Kết quả
 
-#### E2E thật (CIF, envelope registered `bdlop-open-128-v2`)
+#### E2E thật (CIF, envelope registered `bdlop-open-128-v3`)
 
 Báo cáo: `benchmark/results/v3/adaptive_chunk_e2e_uneven_cif_q22_reg.json`.
 
@@ -446,25 +440,25 @@ python -m benchmark.latticezk_video_e2e --video tmp/uneven_cif_q22_g1_300f.h264 
 
 | mục | giá trị |
 |---|---|
-| envelope | 8 165 B registered, `bdlop-open-128-v2` |
+| envelope | 8 741 B registered, `bdlop-open-128-v3` |
 | dung lượng segment (cover = tính lại từ stego) | 31 404 / 10 501 / 50 757 bit |
-| layout | segment 0: 3 890 B (lấp trong 4 bit), segment 1: **bỏ qua** (1 277 B dùng được < 2 048), segment 2: 4 275 B |
+| layout | segment 0: 3 890 B (lấp trong 4 bit), segment 1: **bỏ qua** (1 277 B dùng được < 2 048), segment 2: 4 851 B |
 | ZKBC v1 cố định, kích thước chunk nào | không vừa (segment 1 cap một chunk ở 1 275 B, nên cần 7 segment) |
 | slice IDR đổi | 200 trên 300; 100 slice của segment 1 giống hệt từng byte |
-| verification blind chỉ từ video | **valid** (`ok`), 217 s; embed 500 s |
+| verification blind chỉ từ video | **valid** (`ok`), 79 s; embed 173 s |
 | replay phiên đã tiêu thụ | từ chối |
 | tamper một-bit (giữa file) | từ chối |
 | tamper một-bit trong segment bị bỏ qua | từ chối |
 | verification dưới plan khác (`min_chunk_bytes` 1 024, registry riêng) | từ chối (segment 1 khi đó phải mang một chunk: "blind payload magic mismatch") |
-| chất lượng giải mã | PSNR 44.08 dB, SSIM 0.9996 |
-| RSS đỉnh | 1.33 GB (`ZKSTEGO_ANALYSIS_WORKERS=2`) |
+| chất lượng giải mã | PSNR 43.52 dB, SSIM 0.9996; luma khung đã sửa 40.00 dB, khung tệ nhất 33.05 dB |
+| RSS đỉnh | 1.33 GB (`ZKSTEGO_ANALYSIS_WORKERS=2`, đo lượt v2; lượt v3 không ghi RSS) |
 
 Cả hai bit tamper rơi vào dữ liệu residual CAVLC, nên parser nghiêm từ chối
 chúng ("untrusted CAVLC parse offsets"). Một thay đổi vào một segment bị bỏ qua
 mà vẫn parse được thì bị bắt bởi `d_i` mức-byte của nó
 (`test_non_carrier_change_or_other_session_is_rejected` trên kênh stand-in).
 Plan mặc định (`min_chunk_bytes` 256) sẽ dùng cả ba segment ở đây
-(3 890 + 1 277 + 2 998 B). Ngưỡng 2 048 B được chọn để kích hoạt việc bỏ qua.
+(3 890 + 1 277 + 3 574 B). Ngưỡng 2 048 B được chọn để kích hoạt việc bỏ qua.
 
 #### Dry run lập kế hoạch dung lượng trên các scan 4CIF
 
@@ -473,27 +467,27 @@ Plan mặc định (`min_chunk_bytes` 256) sẽ dùng cả ba segment ở đây
 sweep, cỡ chunk ở 97 % segment đã scan nhỏ nhất. "best uniform" là một tìm kiếm
 vét cạn trên mọi kích thước chunk cố định.
 
-| case | đã scan | sweep | best uniform | thích ứng, v2 (8 165 B) | thích ứng, v1 (7 589 B) |
+| case | đã scan | sweep | best uniform | thích ứng, v3 (8 741 B) | thích ứng, v1 (7 589 B, tham chiếu) |
 |---|---|---|---|---|---|
-| crew4cif_q22_reg | 6/6 | no | no | **không vừa**: 7 757 B dùng được trong 600 khung, thiếu 408 B | vừa, segment 0–5 |
-| soccer4cif_q22_reg | 3/6 | no | yes | **vừa, segment 0–1** (4 784 + 3 381 B) | vừa, segment 0–1 |
-| crew4cif_q22_reg_d50 | 6/6 | no | no | không vừa (nửa của 7 757 B) | không vừa |
-| crew4cif_q22_reg_d25 | 6/6 | no | no | không vừa | không vừa |
-| soccer4cif_q22_reg_d50 | 3/6 | no | no | chưa xác định: cần thêm 2 828 B từ 3 segment chưa scan | chưa xác định (2 252 B) |
-| soccer4cif_q22_reg_d25 | 3/6 | no | no | chưa xác định: cần thêm 5 532 B | chưa xác định (4 956 B) |
+| crew4cif_q22_reg | 6/6 | no | no | **không vừa**: 7 757 B dùng được trong 600 khung, thiếu 984 B | vừa, segment 0–5 |
+| soccer4cif_q22_reg | 3/6 | no | yes (4 782 B) | **vừa, segment 0–1** (4 784 + 3 957 B) | vừa, segment 0–1 |
+| crew4cif_q22_reg_d50 | 6/6 | no | no | không vừa (3 772 B dùng được) | không vừa |
+| crew4cif_q22_reg_d25 | 6/6 | no | no | không vừa (1 400 B) | không vừa |
+| soccer4cif_q22_reg_d50 | 3/6 | no | no | chưa xác định: cần thêm 3 404 B từ 3 segment chưa scan | chưa xác định |
+| soccer4cif_q22_reg_d25 | 3/6 | no | no | chưa xác định: cần thêm 6 108 B | chưa xác định |
 | crew4cif_q18_reg (tham chiếu) | 6/6 | yes | yes | vừa, segment 0–1 | vừa |
 | city4cif_q22_reg (tham chiếu) | 3/6 | yes | yes | vừa, segment 0 | vừa |
 | harbour4cif_q22_reg (tham chiếu) | 3/6 | yes | yes | vừa, segment 0–1 | vừa |
 
 Đọc:
 
-* **soccer Q22** nay vừa trong 200 khung. Quy tắc uniform thất bại chỉ vì segment
+* **soccer Q22** vừa trong 200 khung. Quy tắc sweep thất bại chỉ vì segment
   2 đã scan giữ 3 501 bit. Một chunk cố định chính xác (4 782 B) cũng sẽ vừa,
   nhưng plan thích ứng không cần lựa chọn kích thước phụ thuộc scan.
 * **crew Q22**: tuyên bố "tổng dung lượng đủ" không đúng cho envelope sản xuất.
-  Sáu segment cộng lại 63 756 bit = 7 969 B, dưới envelope 8 165 B ngay cả trước
+  Sáu segment cộng lại 63 756 bit = 7 969 B, dưới envelope v3 8 741 B ngay cả trước
   framing. Không cách chunking nào vừa nó vào 600 khung này; cái này cần nhiều
-  carrier hơn (một carrier khác, QP thấp hơn, hoặc một clip dài hơn). Với
+  carrier hơn (carrier T1, QP thấp hơn như crew Q18, hoặc một clip dài hơn). Với
   envelope v1 7 589 B, cái mà scan dung lượng gốc được cỡ cho, plan thích ứng vừa
   dùng cả sáu segment, và không kích thước chunk cố định nào vừa.
 * **crew d50/d25** dùng nửa hoặc một phần tư của một dung lượng vốn đã không đủ,
