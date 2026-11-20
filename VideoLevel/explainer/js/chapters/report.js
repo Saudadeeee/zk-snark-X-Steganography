@@ -62,20 +62,53 @@ function ratio(ok, all) {
 
 // ------------------------------------------------------------------ sections
 
+// Conclusion first: what a reviewer should take away, each point linked to its evidence.
+function sectionBottomLine() {
+  const modPsnr = lay.map((c) => c.luma_psnr_modified_frames_db);
+  const worst = lay.map((c) => c.luma_psnr_worst_frame_db);
+  const fq = (v3.frame_quality && v3.frame_quality.cases) || [];
+  const mag = fq.filter((c) => !/t1/.test(c.case));
+  const outside = mag.map((c) => c.mean_error_outside_changed_blocks);
+  const pct = (x) => (typeof x === "number" ? dec(100 * x, 0) : "?");
+  const see = (id, label) => el("a", { href: `#report-${id}`, class: "see" }, label);
+  const point = (title, body, ...links) => el("li", {}, el("b", {}, title), " ", html(body), " ",
+    el("span", { class: "small" }, t("See: ", "Xem: "), ...links.flatMap((l, i) => (i ? [", ", l] : [l]))));
+  return el("section", { id: "report-bottom", class: "card bottom-line" },
+    el("h2", {}, t("Main conclusions (read this first)", "Kết luận chính (đọc phần này trước)")),
+    el("ol", {},
+      point(t("It works and it is secure.", "Hệ thống chạy đúng và an toàn."), t(
+        `${ratio(verified.length, ran.length)} end-to-end runs verify from the stego video alone; replay and 1-bit tamper are rejected in every checked run; the attack suite passes ${attack ? ratio(attack.summary.passed, attack.summary.attacks) : "?"}. The cheapest known quantum attack costs 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"}, between ML-KEM-512 and ML-KEM-768.`,
+        `${ratio(verified.length, ran.length)} lần chạy end-to-end xác minh đúng chỉ từ video stego; phát lại và sửa 1 bit bị từ chối ở mọi lần có kiểm tra; bộ tấn công đạt ${attack ? ratio(attack.summary.passed, attack.summary.attacks) : "?"}. Tấn công lượng tử rẻ nhất tốn 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"}, nằm giữa ML-KEM-512 và ML-KEM-768.`),
+        see("verdict", t("key numbers", "số liệu chính")), see("trust", t("reliability", "độ tin cậy")), see("lwe", "LWE")),
+      point(t("No other method in the survey has all three properties.", "Trong khảo sát, không phương pháp nào khác có đủ cả ba tính chất."), t(
+        "This is the only one that is <b>post-quantum</b>, <b>zero-knowledge</b> and <b>inside the picture data</b> (no sidecar, survives metadata stripping). Its proof (8.7 kB) is 5–10× smaller than general post-quantum proofs (45–110 kB), because it proves one fixed relation.",
+        "Đây là phương pháp duy nhất vừa <b>hậu lượng tử</b>, vừa <b>zero-knowledge</b>, vừa <b>nằm trong dữ liệu ảnh</b> (không cần file kèm, không mất khi xóa metadata). Bằng chứng 8,7 kB nhỏ hơn 5–10 lần các hệ chứng minh hậu lượng tử tổng quát (45–110 kB), vì chỉ chứng minh một quan hệ cố định."),
+        see("survey", t("comparison (survey)", "so sánh (survey)"))),
+      point(t("Invisible on average; some single frames drop to 31–36 dB, and the cause is measured.", "Trung bình không nhìn thấy; một số khung riêng lẻ tụt xuống 31–36 dB, và nguyên nhân đã đo được."), t(
+        `Modified frames average ${dec(min(modPsnr))}–${dec(max(modPsnr))} dB, VMAF ${dec(min(lay.map(vmafOf)), 1)} or more, file size changes by at most ${maxSizeDelta ?? "?"} B. The worst frame is ${dec(min(worst))} dB. It is not caused by more embedded bits: intra prediction copies each change into neighbouring blocks${outside.length ? ` (${pct(min(outside))}–${pct(max(outside))} % of the error lies outside the changed blocks)` : ""}.`,
+        `Khung bị sửa trung bình ${dec(min(modPsnr))}–${dec(max(modPsnr))} dB, VMAF từ ${dec(min(lay.map(vmafOf)), 1)} trở lên, kích thước file lệch tối đa ${maxSizeDelta ?? "?"} B. Khung tệ nhất ${dec(min(worst))} dB. Nguyên nhân không phải do nhúng nhiều bit hơn: intra prediction chép mỗi thay đổi sang các khối lân cận${outside.length ? ` (${pct(min(outside))}–${pct(max(outside))} % lỗi nằm ngoài các khối bị sửa)` : ""}.`),
+        see("quality", t("video quality", "chất lượng video"))),
+      point(t("Not yet done.", "Chưa làm được."), t(
+        "Surviving re-encoding (main mode is fragile by design), constant-time code, an external audit, a QROM proof. Pure Python takes minutes per video.",
+        "Sống qua nén lại (chế độ chính cố ý mong manh), code thời gian hằng, audit bên ngoài, chứng minh QROM. Python thuần mất vài phút mỗi video."),
+        see("limits", t("limits", "giới hạn")), see("perf", t("speed", "tốc độ")))));
+}
+
 function sectionContents() {
   const items = [
+    ["bottom", t("Main conclusions", "Kết luận chính")],
     ["what", t("What the system does", "Hệ thống làm gì")],
-    ["verdict", t("Results at a glance", "Kết quả tóm tắt")],
-    ["trust", t("How reliable the results are", "Độ tin cậy của kết quả")],
+    ["verdict", t("Key numbers", "Số liệu chính")],
+    ["survey", t("Comparison with other methods (survey)", "So sánh với các phương pháp khác (survey)"), true],
     ["quality", t("Video quality", "Chất lượng video")],
+    ["trust", t("How reliable the results are", "Độ tin cậy của kết quả")],
     ["lwe", t("Lattice (LWE) security", "Bảo mật lattice (LWE)")],
-    ["research", t("Comparison: lattice research", "So sánh: nghiên cứu cùng nền tảng")],
-    ["deployed", t("Comparison: deployed methods", "So sánh: phương pháp đang dùng")],
     ["perf", t("Speed and hardware cost", "Tốc độ và chi phí phần cứng")],
     ["limits", t("Limits and next steps", "Giới hạn và bước tiếp theo")],
+    ["talk", t("Presentation route (extra)", "Lộ trình trình bày (phụ)")],
   ];
   return el("nav", { class: "card report-toc" },
-    el("ol", {}, items.map(([id, title]) => el("li", {}, el("a", { href: `#report-${id}` }, title)))));
+    el("ol", {}, items.map(([id, title, key]) => el("li", {}, el("a", { href: `#report-${id}` }, key ? el("b", {}, title) : title)))));
 }
 
 function sectionWhat() {
@@ -116,24 +149,8 @@ function sectionVerdict() {
     stat(t("Proof in the video", "Bằng chứng trong video"), sizes.opening_proof ? fmtBytes((v3.baselines?.bdlop_open_128?.in_video_envelope_bytes?.registered) || 8741) : NA(),
       t("registered mode; in-band 16.4 kB", "chế độ registered; in-band 16,4 kB")),
   ];
-  return section("verdict", t("Results at a glance", "Kết quả tóm tắt"),
-    el("div", { class: "grid3 scorecard" }, cards),
-    el("ul", { class: "verdict" },
-      el("li", {}, html(t(
-        "<b>Works end to end.</b> Every run that had room for the proof verified from the stego video alone, under the production parameter set <code>bdlop-open-128-v3</code>.",
-        "<b>Chạy đúng từ đầu đến cuối.</b> Mọi lần chạy có đủ chỗ chứa bằng chứng đều xác minh được chỉ từ video stego, với bộ tham số sản xuất <code>bdlop-open-128-v3</code>."))),
-      el("li", {}, html(t(
-        `<b>Invisible.</b> Modified frames average ${dec(min(lay.map((c) => c.luma_psnr_modified_frames_db)))} dB PSNR or more, VMAF against the cover stays at ${dec(min(lay.map(vmafOf)), 2)} or more out of 100, and the file size changes by at most ${maxSizeDelta ?? "?"} bytes.`,
-        `<b>Không nhìn thấy.</b> Khung bị sửa trung bình từ ${dec(min(lay.map((c) => c.luma_psnr_modified_frames_db)))} dB PSNR trở lên, VMAF so với cover từ ${dec(min(lay.map(vmafOf)), 2)}/100 trở lên, kích thước file lệch tối đa ${maxSizeDelta ?? "?"} byte.`))),
-      el("li", {}, html(t(
-        `<b>Quantum-resistant at the level of NIST lattice standards.</b> The cheapest known attack costs about 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"} quantum operations: above ML-KEM-512 and ML-DSA-44, slightly below ML-KEM-768 and ML-DSA-65.`,
-        `<b>Kháng lượng tử ngang tầm chuẩn lattice của NIST.</b> Tấn công rẻ nhất đã biết tốn khoảng 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"} phép tính lượng tử: cao hơn ML-KEM-512 và ML-DSA-44, thấp hơn ML-KEM-768 và ML-DSA-65 một chút.`))),
-      el("li", {}, html(t(
-        "<b>Smallest transparent post-quantum proof in the comparison</b> (8.7 kB against 45–110 kB for general lattice or hash proofs), because it proves one fixed relation, not an arbitrary circuit.",
-        "<b>Bằng chứng hậu lượng tử minh bạch nhỏ nhất trong bảng so sánh</b> (8,7 kB so với 45–110 kB của các hệ chứng minh lattice hoặc hash tổng quát), vì nó chỉ chứng minh một quan hệ cố định, không phải mạch tùy ý."))),
-      el("li", {}, html(t(
-        "<b>Not yet:</b> survives re-encoding (fragile by design), constant-time code, an independent audit, a quantum random oracle (QROM) proof.",
-        "<b>Chưa có:</b> sống qua nén lại (thiết kế mong manh), code chạy thời gian hằng, audit độc lập, chứng minh trong mô hình QROM.")))));
+  return section("verdict", t("Key numbers", "Số liệu chính"),
+    el("div", { class: "grid3 scorecard" }, cards));
 }
 
 function sectionTrust() {
@@ -262,6 +279,7 @@ function attackTable() {
 function sectionQuality() {
   const psnr = lay.map((c) => c.luma_psnr_modified_frames_db);
   const worst = lay.map((c) => c.luma_psnr_worst_frame_db);
+  const vmafs = lay.map(vmafOf);
   const worstCase = lay.find((c) => c.luma_psnr_worst_frame_db === min(worst));
   const rows = lay.map((c) => [
     el("code", {}, c.case), c.resolution, `${fmtInt(c.frames_modified)}/${fmtInt(c.frames)}`,
@@ -269,23 +287,88 @@ function sectionQuality() {
     dec(c.luma_psnr_modified_frames_db), dec(c.luma_psnr_worst_frame_db),
     dec(c.ssim_all, 5), dec(vmafOf(c), 2), typeof c.size_delta_bytes === "number" ? `${c.size_delta_bytes > 0 ? "+" : ""}${c.size_delta_bytes} B` : NA(),
   ]);
-  const metric = (name, what, rule) => el("div", { class: "card" }, el("b", {}, name), el("p", {}, what), el("p", { class: "small muted" }, rule));
   return section("quality", t("Video quality", "Chất lượng video"),
-    el("div", { class: "grid3" },
-      metric("PSNR", t("Pixel difference in decibels; higher means closer to the original.", "Độ lệch điểm ảnh tính bằng decibel; càng cao càng giống gốc."), t("Above 40 dB: no visible difference.", "Trên 40 dB: mắt không thấy khác.")),
-      metric("SSIM", t("Similarity of structure and texture; 1 means identical.", "Độ giống về cấu trúc và kết cấu; 1 là giống hệt."), t("Above 0.99: indistinguishable.", "Trên 0,99: không phân biệt được.")),
-      metric("VMAF", t("Netflix's model of viewer opinion, 0–100.", "Mô hình điểm người xem của Netflix, thang 0–100."), t("A gap under 1 point is not noticed.", "Chênh dưới 1 điểm thì người xem không nhận ra."))),
-    el("p", {}, html(t(
-      `Compared with the original encoded video (cover). Only frames that carry proof bits change. Over all runs the modified frames average <b>${dec(min(psnr))}–${dec(max(psnr))} dB</b>.`,
-      `So với video mã hóa gốc (cover). Chỉ các khung mang bit bằng chứng bị thay đổi. Trên mọi lần chạy, khung bị sửa trung bình <b>${dec(min(psnr))}–${dec(max(psnr))} dB</b>.`))),
-    lay.length ? dataTable(
-      [t("Run", "Lần chạy"), t("Resolution", "Độ phân giải"), t("Frames changed", "Khung bị sửa"), "Carrier", t("PSNR changed frames (dB)", "PSNR khung sửa (dB)"),
-        t("Worst frame (dB)", "Khung tệ nhất (dB)"), "SSIM", "VMAF", t("Size change", "Đổi kích thước")],
-      rows, { num: [4, 5, 6, 7, 8] }) : callout("note", NA()),
-    worstCase ? callout("note", t(
-      `<b>Worst single frame:</b> ${dec(worstCase.luma_psnr_worst_frame_db)} dB in <code>${worstCase.case}</code>. A frame that carries many bits in flat areas drops below 40 dB; it is still above 30 dB, the usual "good quality" threshold, and lasts one frame.`,
-      `<b>Khung tệ nhất:</b> ${dec(worstCase.luma_psnr_worst_frame_db)} dB ở <code>${worstCase.case}</code>. Khung mang nhiều bit ở vùng phẳng xuống dưới 40 dB; vẫn trên 30 dB (ngưỡng "chất lượng tốt" thông dụng) và chỉ kéo dài một khung.`)) : null,
-    frameGallery());
+    callout("good", t(
+      `<b>Conclusion.</b> On average the change is invisible: modified frames ${dec(min(psnr))}–${dec(max(psnr))} dB PSNR, VMAF ${dec(min(vmafs), 1)} or more, file size changes by at most ${maxSizeDelta ?? "?"} B. Some single frames drop below 40 dB (worst ${dec(min(worst))} dB${worstCase ? ` in <code>${worstCase.case}</code>` : ""}). The cause is measured below: it is how H.264 intra prediction spreads each change, not the number of embedded bits.`,
+      `<b>Kết luận.</b> Trung bình mắt không thấy thay đổi: khung bị sửa ${dec(min(psnr))}–${dec(max(psnr))} dB PSNR, VMAF từ ${dec(min(vmafs), 1)} trở lên, kích thước file lệch tối đa ${maxSizeDelta ?? "?"} B. Một số khung riêng lẻ xuống dưới 40 dB (tệ nhất ${dec(min(worst))} dB${worstCase ? ` ở <code>${worstCase.case}</code>` : ""}). Nguyên nhân đã đo ở dưới: do cách intra prediction của H.264 làm lan mỗi thay đổi, không phải do số bit nhúng.`)),
+    el("div", { class: "grid3 scorecard" },
+      stat(t("Modified frames, PSNR", "Khung bị sửa, PSNR"), `${dec(min(psnr))}–${dec(max(psnr))} dB`, t("above 40 dB: no visible difference", "trên 40 dB: mắt không thấy khác")),
+      stat(t("VMAF against the cover", "VMAF so với cover"), `${dec(min(vmafs), 1)}–${dec(max(vmafs), 1)}`, t("out of 100; a gap under 1 point is not noticed", "trên 100; chênh dưới 1 điểm thì không nhận ra")),
+      stat(t("Worst single frame", "Khung tệ nhất"), `${dec(min(worst))}–${dec(max(worst))} dB`, t("depends on the run; explained below", "tùy lần chạy; giải thích ở dưới"))),
+    el("p", { class: "small muted" }, t(
+      "Compared with the original encoded video (cover). Only frames that carry proof bits change. PSNR: pixel difference in decibels. SSIM: structural similarity, 1 means identical. VMAF: Netflix's model of viewer opinion, 0–100.",
+      "So với video mã hóa gốc (cover). Chỉ các khung mang bit bằng chứng bị thay đổi. PSNR: độ lệch điểm ảnh tính bằng decibel. SSIM: độ giống cấu trúc, 1 là giống hệt. VMAF: mô hình điểm người xem của Netflix, thang 0–100.")),
+    worstFrameAnalysis(),
+    frameGallery(),
+    lay.length ? el("details", { class: "coderef" },
+      el("summary", {}, t("Details: quality of every run", "Chi tiết: chất lượng từng lần chạy")),
+      dataTable(
+        [t("Run", "Lần chạy"), t("Resolution", "Độ phân giải"), t("Frames changed", "Khung bị sửa"), "Carrier", t("PSNR changed frames (dB)", "PSNR khung sửa (dB)"),
+          t("Worst frame (dB)", "Khung tệ nhất (dB)"), "SSIM", "VMAF", t("Size change", "Đổi kích thước")],
+        rows, { num: [4, 5, 6, 7, 8] })) : null);
+}
+
+// Per-frame measurement (benchmark/latticezk_frame_quality.py): why some frames fall below 40 dB.
+function worstFrameAnalysis() {
+  const fq = (v3.frame_quality && v3.frame_quality.cases) || [];
+  if (!fq.length) return null;
+  const mag = fq.filter((c) => !/t1/.test(c.case));
+  const spread = fq.find((c) => /spread/.test(c.case));
+  const pc = (x) => (typeof x === "number" ? `${dec(100 * x, 0)} %` : NA());
+  const rho = (c, k) => (c.spearman_mse_vs ? c.spearman_mse_vs[k] : null);
+  const range = (xs, f) => `${f(min(xs))}–${f(max(xs))}`;
+  const r2 = (x) => dec(x, 2);
+  const wc = mag.find((c) => c.psnr_worst_db === min(mag.map((x) => x.psnr_worst_db))) || mag[0];
+  const [w, h] = (wc.resolution || "0x0").split("x").map(Number);
+  const outside = mag.map((c) => c.mean_error_outside_changed_blocks);
+  const coeffRho = mag.map((c) => rho(c, "changed_coefficients"));
+  const bigRho = mag.map((c) => rho(c, "error_from_pixels_off_by_4_or_more"));
+  const topRho = mag.map((c) => rho(c, "error_in_top_1pct_blocks"));
+  const finding = (title, body) => el("li", {}, el("b", {}, title), " ", html(body));
+  const rows = fq.map((c) => [
+    el("code", {}, c.case),
+    dec(c.psnr_worst_db, 2), dec(c.psnr_median_modified_db, 2),
+    `${fmtInt(c.frames_below_40_db)}/${fmtInt(c.frames_modified)}`,
+    `${fmtInt(c.worst_frame.changed_coefficients)} / ${fmtInt(c.median_frame.changed_coefficients)}`,
+    r2(rho(c, "changed_coefficients")),
+    pc(c.mean_error_outside_changed_blocks),
+    r2(rho(c, "error_from_pixels_off_by_4_or_more")),
+    `${dec(c.worst_frame.cover_std_at_changed_blocks)} / ${dec(c.worst_frame.cover_std_frame)}`,
+  ]);
+  return el("div", {},
+    el("h3", {}, t("Why some frames fall below 40 dB (measured)", "Vì sao một số khung xuống dưới 40 dB (đã đo)")),
+    el("p", {}, t(
+      `Every frame of ${fq.length} stego videos was compared with the same cover frame, and the coefficients of both were parsed to find exactly which 4×4 blocks the embedder changed.`,
+      `So từng khung của ${fq.length} video stego với đúng khung đó của cover; hệ số của cả hai được parse để biết chính xác khối 4×4 nào bị bộ nhúng sửa.`)),
+    el("ol", {},
+      finding(t("Not more bits.", "Không phải do nhúng nhiều bit hơn."), t(
+        `In most videos the worst frame gets about as many coefficient changes as a typical frame. In <code>${wc.case}</code> the worst frame (${dec(wc.psnr_worst_db)} dB) has ${fmtInt(wc.worst_frame.changed_coefficients)} changes and the median frame (${dec(wc.psnr_median_modified_db)} dB) has ${fmtInt(wc.median_frame.changed_coefficients)}. The rank correlation between frame error and change count is weak and differs between videos (${range(coeffRho, r2)}).`,
+        `Ở đa số video, khung tệ nhất nhận số thay đổi hệ số gần bằng một khung bình thường. Ở <code>${wc.case}</code>, khung tệ nhất (${dec(wc.psnr_worst_db)} dB) có ${fmtInt(wc.worst_frame.changed_coefficients)} thay đổi, khung trung vị (${dec(wc.psnr_median_modified_db)} dB) có ${fmtInt(wc.median_frame.changed_coefficients)}. Tương quan hạng giữa lỗi của khung và số thay đổi yếu và khác nhau giữa các video (${range(coeffRho, r2)}).`)),
+      finding(t("The error spreads through intra prediction.", "Lỗi lan theo intra prediction."), t(
+        `The stego video is not re-encoded. The decoder predicts each block from the decoded pixels to its left and above, so a changed block passes its error to the blocks to the right and below. ${range(outside, pc)} of the error lies outside the changed 4×4 blocks. In the worst frame of <code>${wc.case}</code> ${fmtInt(wc.worst_frame.changed_pixels)} of ${fmtInt(w * h)} pixels differ from the cover.`,
+        `Video stego không được mã hóa lại. Decoder dự đoán mỗi khối từ các điểm ảnh đã giải mã ở bên trái và bên trên, nên khối bị sửa truyền lỗi sang các khối bên phải và bên dưới. ${range(outside, pc)} lỗi nằm ngoài các khối 4×4 bị sửa. Trong khung tệ nhất của <code>${wc.case}</code>, ${fmtInt(wc.worst_frame.changed_pixels)} trên ${fmtInt(w * h)} điểm ảnh khác cover.`)),
+      finding(t("Bad frames are frames where the spread grows.", "Khung tệ là khung mà lỗi lan bị khuếch đại."), t(
+        `Frame error rises with the share of pixels that are off by 4 or more grey levels (rank correlation ${range(bigRho, r2)}) and falls with the share held by the worst 1 % of blocks (${range(topRho, r2)}). So a bad frame has error spread widely and amplified, not a few badly damaged blocks.`,
+        `Lỗi của khung tăng theo tỉ lệ điểm ảnh lệch từ 4 mức xám trở lên (tương quan hạng ${range(bigRho, r2)}) và giảm theo phần lỗi của 1 % khối tệ nhất (${range(topRho, r2)}). Nghĩa là khung tệ có lỗi lan rộng và lớn dần, không phải vài khối hỏng nặng.`)),
+      finding(t("Magnitude changes are in textured areas, not flat ones.", "Thay đổi magnitude nằm ở vùng có kết cấu, không phải vùng phẳng."), t(
+        `In the worst frames of the magnitude runs the cover around the changed blocks has a standard deviation of ${range(mag.map((c) => c.worst_frame.cover_std_at_changed_blocks), (x) => dec(x, 0))} grey levels, against ${range(mag.map((c) => c.worst_frame.cover_std_frame), (x) => dec(x, 0))} for the whole frame. T1 sign changes are spread more evenly.`,
+        `Trong khung tệ nhất của các lần chạy magnitude, cover tại các khối bị sửa có độ lệch chuẩn ${range(mag.map((c) => c.worst_frame.cover_std_at_changed_blocks), (x) => dec(x, 0))} mức xám, so với ${range(mag.map((c) => c.worst_frame.cover_std_frame), (x) => dec(x, 0))} của cả khung. Thay đổi dấu T1 rải đều hơn.`))),
+    callout("note", t(
+      `<b>What helps.</b> ${spread ? `Spreading T1 sign changes over more frames already keeps the worst frame at ${dec(spread.psnr_worst_db)} dB (<code>${spread.case}</code>). ` : ""}A carrier cost that accounts for how far a change propagates, or compensating the drift in neighbouring blocks, should lift the worst frames further. Neither is implemented yet.`,
+      `<b>Cách cải thiện.</b> ${spread ? `Rải thay đổi dấu T1 ra nhiều khung hơn đã giữ khung tệ nhất ở ${dec(spread.psnr_worst_db)} dB (<code>${spread.case}</code>). ` : ""}Chọn carrier có tính đến mức lan của thay đổi, hoặc bù sai lệch ở khối lân cận, sẽ nâng các khung tệ lên thêm. Cả hai chưa được cài đặt.`)),
+    el("details", { class: "coderef" },
+      el("summary", {}, t("Details: per-video numbers behind these findings", "Chi tiết: số liệu từng video đằng sau các kết luận trên")),
+      dataTable(
+        [t("Run", "Lần chạy"), t("Worst frame (dB)", "Khung tệ nhất (dB)"), t("Median modified frame (dB)", "Khung sửa trung vị (dB)"),
+          t("Frames < 40 dB", "Khung < 40 dB"), t("Changed coefficients, worst / median frame", "Hệ số bị sửa, khung tệ nhất / trung vị"),
+          t("Corr. error vs change count", "Tương quan lỗi – số thay đổi"),
+          t("Error outside changed blocks", "Lỗi ngoài khối bị sửa"),
+          t("Corr. error vs pixels off by ≥ 4", "Tương quan lỗi – điểm ảnh lệch ≥ 4"),
+          t("Cover std at changed blocks / frame", "Độ lệch chuẩn cover tại khối sửa / cả khung")],
+        rows, { num: [1, 2, 3, 4, 5, 6, 7, 8] }),
+      el("p", { class: "small muted" }, t(
+        "Correlations are Spearman rank correlations over the modified frames of one video. T1 runs change sign bits, not magnitudes, and are shown for contrast. Source: benchmark/results/v3/frame_quality.json (benchmark/latticezk_frame_quality.py).",
+        "Tương quan là tương quan hạng Spearman trên các khung bị sửa của một video. Các lần chạy T1 đổi bit dấu, không đổi độ lớn, được đưa vào để đối chiếu. Nguồn: benchmark/results/v3/frame_quality.json (benchmark/latticezk_frame_quality.py)."))));
 }
 
 function frameGallery() {
@@ -345,51 +428,85 @@ function sectionLwe() {
       `Các lớp khác: không gian thử thách Fiat–Shamir 2^${dec(est.challenge_space_bits, 0)}; chữ ký registry ML-DSA-65 165 bit lượng tử; digest video SHA-256 128 bit trước tìm va chạm lượng tử.`)) : null);
 }
 
-function sectionResearch() {
+// Survey: deployed methods and same-foundation research in one place, conclusion first.
+function sectionSurvey() {
   const isw = v3.baselines && v3.baselines.isw21_recorded;
   const proof = sizes.opening_proof;
-  const rows = [
-    [el("b", {}, t("This work: BDLOP opening proof", "Dự án: bằng chứng mở BDLOP")), "M-SIS, M-LWE", proof ? fmtBytes(proof) : NA(), t("transparent", "minh bạch"), t("prototype, verified end to end in video", "prototype, đã xác minh end-to-end trong video"), yes(), badge("real")],
-    ["LNP22 (CRYPTO 2022)", "M-SIS, M-LWE", t("a few dozen kB", "vài chục kB"), t("transparent", "minh bạch"), t("paper; C code in LaZer", "bài báo; code C trong LaZer"), part(t("long clips / T1", "clip dài / T1")), badge("cited")],
-    ["LaBRADOR (CRYPTO 2023)", "M-SIS", "47–58 kB", t("transparent", "minh bạch"), t("C code, needs AVX-512", "code C, cần AVX-512"), part(t("long clips / T1", "clip dài / T1")), badge("cited")],
-    ["Greyhound (CRYPTO 2024)", "M-SIS", "53–93 kB", t("transparent", "minh bạch"), t("paper and code; polynomial commitment", "bài báo và code; polynomial commitment"), part(t("T1 only", "chỉ T1")), badge("cited")],
-    ["Hachi (ePrint 2026/156)", t("lattice", "lattice"), t("not confirmed", "chưa xác minh"), t("transparent", "minh bạch"), t("new; claims 12.5× faster verify than Greyhound", "mới; công bố verify nhanh hơn Greyhound 12,5 lần"), part("?"), badge("cited")],
-    isw ? ["ISW21 lattice SNARK", "LWE", `${fmtBytes(isw.proof_bytes)} + ${fmtBytes(isw.verifier_key_bytes)} ${t("verifier key", "khóa verifier")}`, t("trusted, per circuit", "tin cậy, theo từng mạch"),
-      t("knowledge assumption has a known quantum attack", "giả định knowledge đã có tấn công lượng tử"), part(t("marginal", "sát giới hạn")), badge("prior", t("measured 2026-10-01", "đo 2026-10-01"))] : null,
-    ["STARK (ePrint 2018/046)", t("hash functions", "hàm hash"), "45–110 kB", t("transparent", "minh bạch"), t("in production (StarkWare)", "đang dùng thật (StarkWare)"), part(t("T1 only", "chỉ T1")), badge("cited")],
-  ].filter(Boolean);
-  return section("research", t("Comparison: lattice research", "So sánh: nghiên cứu cùng nền tảng"),
-    el("p", {}, html(t(
-      "Other post-quantum zero-knowledge proofs on the same foundation. <b>Transparent</b> means no trusted setup: nobody holds a secret that could forge proofs. The carrier budget is about 1.3–6.4 kB per 100 frames for magnitude carriers and 59–69 kB for T1 sign carriers.",
-      "Các bằng chứng zero-knowledge hậu lượng tử khác cùng nền tảng. <b>Minh bạch</b> (transparent) nghĩa là không cần trusted setup: không ai giữ bí mật có thể giả bằng chứng. Ngân sách carrier khoảng 1,3–6,4 kB mỗi 100 khung với carrier magnitude, 59–69 kB với carrier dấu T1."))),
-    dataTable([t("Scheme", "Phương pháp"), t("Problem", "Bài toán"), t("Proof size", "Kích thước bằng chứng"), "Setup", t("Status", "Trạng thái"), t("Fits a short clip", "Vừa clip ngắn"), t("Source", "Nguồn")],
-      rows, { hl: (_, i) => i === 0 }),
-    callout("note", t(
-      "<b>Why ours is 5–10× smaller.</b> LaBRADOR, Greyhound and STARKs prove arbitrary computations, so their size has a large fixed part. This system proves one linear relation (an opening of a commitment, bound to the video), which a sigma-style proof covers in under 9 kB. The price: proving a complex statement (for example \"this video was filmed by a camera in a registry of 65 000\") needs one of the general systems, and LNP22 through LaZer is the planned upgrade path.",
-      "<b>Vì sao bằng chứng của dự án nhỏ hơn 5–10 lần.</b> LaBRADOR, Greyhound và STARK chứng minh tính toán tùy ý, nên kích thước có phần cố định lớn. Hệ thống này chứng minh một quan hệ tuyến tính (lời mở của commitment, gắn với video), một bằng chứng kiểu sigma xử lý trong dưới 9 kB. Cái giá: muốn chứng minh mệnh đề phức tạp (ví dụ \"video này quay bằng một camera nằm trong registry 65 000 máy\") thì cần một hệ tổng quát; LNP22 qua LaZer là hướng nâng cấp đã lên kế hoạch.")));
-}
-
-function sectionDeployed() {
   const robust = data.robust || [];
   // Re-encodes at CRF 23 or lower are the claimed operating range; CRF 28 is reported separately.
   const reencodes = robust.flatMap((r) => Object.entries(r.cases || {}).filter(([k]) => /^x26[45].*crf(\d+)/.test(k)));
   const robustOk = reencodes.filter(([k]) => Number(k.match(/crf(\d+)/)[1]) <= 23).map(([, v]) => v.as_expected);
-  const rows = [
-    [el("b", {}, t("This work", "Dự án này")), t("ZK proof inside the coefficients", "Bằng chứng ZK trong hệ số"), yes(), yes(), yes(), no(), t("8.7 kB in the picture data", "8,7 kB trong dữ liệu ảnh")],
-    [t("This work, robust mode", "Dự án, chế độ bền"), t("same envelope in decoded luma + ECC", "cùng envelope trong độ sáng đã giải mã + ECC"), yes(), yes(), yes(),
-      robustOk.length ? el("span", { class: "ok-cell" }, t(`yes, CRF ≤ 23 (${robustOk.filter(Boolean).length}/${robustOk.length} cases as expected)`, `có, CRF ≤ 23 (${robustOk.filter(Boolean).length}/${robustOk.length} ca đúng kỳ vọng)`)) : part(t("CRF ≤ 23", "CRF ≤ 23")),
-      t("quality 34.6–36.9 dB", "chất lượng 34,6–36,9 dB")],
-    ["C2PA 2.3 Content Credentials", t("signed manifest in file metadata", "manifest có chữ ký trong metadata"), part(t("no PQ algorithm yet", "chưa có thuật toán PQ")), no(), no(), no(), t("deployed by Adobe, Google, camera makers", "đã triển khai bởi Adobe, Google, hãng máy ảnh")],
-    ["Meta Video Seal", t("neural watermark, 256 bits", "watermark neural, 256 bit"), part(t("no cryptography", "không có mật mã")), no(), yes(), yes(), t("cannot carry a proof", "không chở được bằng chứng")],
-    [t("ML-DSA signature file (FIPS 204)", "File chữ ký ML-DSA (FIPS 204)"), t("signature next to the video", "chữ ký đi kèm video"), yes(), no(), no(), no(), "2.4–3.3 kB"],
-    [t("Groth16, earlier project", "Groth16, dự án trước"), t("pairing-based SNARK", "SNARK dựa trên pairing"), no(), yes(), part(t("as sidecar", "dạng sidecar")), no(), t("~128 B, trusted setup", "~128 B, trusted setup")],
+  const na = () => part("—");
+
+  // One matrix: the four properties a reviewer asks about, for every method in the survey.
+  const matrix = [
+    [el("b", {}, t("This work", "Dự án này")), yes(), yes(), yes(), no(), t("8.7 kB proof", "bằng chứng 8,7 kB"), badge("real")],
+    [t("This work, robust mode", "Dự án, chế độ bền"), yes(), yes(), yes(),
+      robustOk.length ? el("span", { class: "ok-cell" }, t(`yes, CRF ≤ 23 (${robustOk.filter(Boolean).length}/${robustOk.length})`, `có, CRF ≤ 23 (${robustOk.filter(Boolean).length}/${robustOk.length})`)) : part("CRF ≤ 23"),
+      t("same envelope; PSNR 34.6–36.9 dB", "cùng envelope; PSNR 34,6–36,9 dB"), badge("real")],
+    ["C2PA 2.3 Content Credentials", no(), no(), no(), no(), t("signed manifest in metadata", "manifest có chữ ký trong metadata"), badge("cited")],
+    ["Meta Video Seal", no(), no(), yes(), yes(), t("256-bit watermark, no cryptography", "watermark 256 bit, không có mật mã"), badge("cited")],
+    [t("ML-DSA-65 signature file", "File chữ ký ML-DSA-65"), yes(), no(), no(), no(), "3.3 kB", badge("cited")],
+    [t("Groth16 SNARK (earlier project)", "Groth16 SNARK (dự án trước)"), no(), yes(), no(), no(), t("129 B, trusted setup", "129 B, trusted setup"), badge("real")],
+    [t("General lattice ZK: LNP22, LaBRADOR, Greyhound", "ZK lattice tổng quát: LNP22, LaBRADOR, Greyhound"), yes(), yes(), na(), na(), t("tens of kB (47–93 kB)", "vài chục kB (47–93 kB)"), badge("cited")],
+    [t("Hash-based ZK: STARK", "ZK dựa trên hash: STARK"), yes(), yes(), na(), na(), "45–110 kB", badge("cited")],
   ];
-  return section("deployed", t("Comparison: deployed methods", "So sánh: phương pháp đang dùng"),
-    dataTable([t("Method", "Phương pháp"), t("What it carries", "Mang gì"), t("Post-quantum", "Hậu lượng tử"), t("Zero-knowledge", "Zero-knowledge"),
-      t("Survives metadata stripping", "Còn khi xóa metadata"), t("Survives re-encoding", "Còn khi nén lại"), t("Note", "Ghi chú")], rows, { hl: (_, i) => i === 0 }),
+
+  // Proof size on a linear scale; general systems shown with their range.
+  const sizeRows = [
+    { name: t("This work (BDLOP opening)", "Dự án (bằng chứng mở BDLOP)"), lo: 8.7, hi: 8.7, kind: "good" },
+    { name: "LaBRADOR", lo: 47, hi: 58, kind: "muted" },
+    { name: "Greyhound", lo: 53, hi: 93, kind: "muted" },
+    { name: "STARK", lo: 45, hi: 110, kind: "muted" },
+    { name: t("ML-DSA-65 signature (not zero-knowledge)", "Chữ ký ML-DSA-65 (không zero-knowledge)"), lo: 3.3, hi: 3.3, kind: "muted" },
+    { name: t("Groth16 (not post-quantum)", "Groth16 (không hậu lượng tử)"), lo: 0.13, hi: 0.13, kind: "bad" },
+  ];
+  const kB = (x) => t(`${x} kB`, `${String(x).replace(".", ",")} kB`);
+  const sizeChart = widget(t("Proof size (kB, smaller is better)", "Kích thước bằng chứng (kB, càng nhỏ càng tốt)"),
+    ...sizeRows.map((r) => el("div", { class: `cmp-row${r.kind === "good" ? " ours" : ""}` },
+      el("div", { class: "name" }, r.name),
+      bar(r.hi / 110, { kind: r.kind, label: r.lo === r.hi ? kB(r.lo) : `${kB(r.lo)} – ${kB(r.hi)}` }))),
+    el("p", { class: "small muted" }, t(
+      "Carrier budget: magnitude carriers hold about 1.3–6.4 kB per 100 frames, T1 sign carriers 59–69 kB. Only proofs under about 10 kB fit a short clip with magnitude carriers.",
+      "Ngân sách carrier: carrier magnitude chứa khoảng 1,3–6,4 kB mỗi 100 khung, carrier dấu T1 59–69 kB. Chỉ bằng chứng dưới khoảng 10 kB mới vừa clip ngắn với carrier magnitude.")));
+
+  const research = [
+    [el("b", {}, t("This work: BDLOP opening proof", "Dự án: bằng chứng mở BDLOP")), "M-SIS, M-LWE", proof ? fmtBytes(proof) : NA(), t("transparent", "minh bạch"), t("prototype, verified end to end in video", "prototype, đã xác minh end-to-end trong video"), yes(), badge("real")],
+    ["LNP22 (CRYPTO 2022)", "M-SIS, M-LWE", t("a few dozen kB", "vài chục kB"), t("transparent", "minh bạch"), t("paper; C code in LaZer", "bài báo; code C trong LaZer"), part(t("long clips / T1", "clip dài / T1")), badge("cited")],
+    ["LaBRADOR (CRYPTO 2023)", "M-SIS", "47–58 kB", t("transparent", "minh bạch"), t("C code, needs AVX-512", "code C, cần AVX-512"), part(t("long clips / T1", "clip dài / T1")), badge("cited")],
+    ["Greyhound (CRYPTO 2024)", "M-SIS", "53–93 kB", t("transparent", "minh bạch"), t("paper and code; polynomial commitment", "bài báo và code; polynomial commitment"), part(t("T1 only", "chỉ T1")), badge("cited")],
+    ["Hachi (ePrint 2026/156)", "lattice", t("not confirmed", "chưa xác minh"), t("transparent", "minh bạch"), t("new; claims 12.5× faster verify than Greyhound", "mới; công bố verify nhanh hơn Greyhound 12,5 lần"), part("?"), badge("cited")],
+    isw ? ["ISW21 lattice SNARK", "LWE", `${fmtBytes(isw.proof_bytes)} + ${fmtBytes(isw.verifier_key_bytes)} ${t("verifier key", "khóa verifier")}`, t("trusted, per circuit", "tin cậy, theo từng mạch"),
+      t("knowledge assumption has a known quantum attack", "giả định knowledge đã có tấn công lượng tử"), part(t("marginal", "sát giới hạn")), badge("prior", t("measured 2026-10-01", "đo 2026-10-01"))] : null,
+    ["STARK (ePrint 2018/046)", t("hash functions", "hàm hash"), "45–110 kB", t("transparent", "minh bạch"), t("in production (StarkWare)", "đang dùng thật (StarkWare)"), part(t("T1 only", "chỉ T1")), badge("cited")],
+  ].filter(Boolean);
+
+  return section("survey", t("Comparison with other methods (survey)", "So sánh với các phương pháp khác (survey)"),
+    callout("good", t(
+      "<b>Conclusion.</b> Among the deployed methods (C2PA, Video Seal, signature files) and the post-quantum proof systems on the same foundation (LNP22, LaBRADOR, Greyhound, STARK), <b>only this work is post-quantum, zero-knowledge and inside the picture data at the same time</b>. Its proof is the smallest post-quantum zero-knowledge proof in the survey. <b>The price:</b> it does not survive re-encoding (the robust mode does, at CRF ≤ 23), and it proves one fixed statement, not an arbitrary one.",
+      "<b>Kết luận.</b> So với các phương pháp đang dùng (C2PA, Video Seal, file chữ ký) và các hệ chứng minh hậu lượng tử cùng nền tảng (LNP22, LaBRADOR, Greyhound, STARK), <b>chỉ dự án này đồng thời hậu lượng tử, zero-knowledge và nằm trong dữ liệu ảnh</b>. Bằng chứng của nó nhỏ nhất trong các bằng chứng zero-knowledge hậu lượng tử được khảo sát. <b>Cái giá:</b> không sống qua nén lại (chế độ bền thì sống qua CRF ≤ 23), và chỉ chứng minh một mệnh đề cố định, không phải mệnh đề tùy ý.")),
+    el("h3", {}, t("1. Which method has which property", "1. Phương pháp nào có tính chất nào")),
+    dataTable([t("Method", "Phương pháp"), t("Post-quantum", "Hậu lượng tử"), "Zero-knowledge",
+      t("Inside the video (no sidecar)", "Nằm trong video (không file kèm)"), t("Survives re-encoding", "Sống qua nén lại"), t("Size / note", "Kích thước / ghi chú"), t("Source", "Nguồn")],
+      matrix, { hl: (_, i) => i === 0 }),
+    el("p", { class: "small muted" }, t(
+      "\"—\": general proof systems are not tied to video; where the proof goes depends on the system that uses them. C2PA has no post-quantum algorithm yet (ML-DSA for COSE is RFC 9964), and most platforms strip its manifest.",
+      "\"—\": hệ chứng minh tổng quát không gắn với video; bằng chứng nằm đâu tùy hệ thống dùng nó. C2PA chưa có thuật toán hậu lượng tử (ML-DSA cho COSE là RFC 9964), và đa số nền tảng xóa manifest của nó.")),
+    el("h3", {}, t("2. Proof size", "2. Kích thước bằng chứng")),
+    sizeChart,
     callout("note", t(
-      "<b>Position.</b> C2PA is the deployed standard, but its manifest lives in metadata that platforms strip, and it has no post-quantum algorithm yet (ML-DSA for COSE is now RFC 9964). Watermarks such as Video Seal survive re-encoding but carry a short identifier with no cryptographic proof. This work sits between them: a post-quantum, zero-knowledge proof that lives in the picture data. It complements C2PA (for example as a soft binding) rather than replacing it.",
-      "<b>Vị trí.</b> C2PA là chuẩn đang được dùng, nhưng manifest nằm trong metadata mà các nền tảng thường xóa, và chưa có thuật toán hậu lượng tử (ML-DSA cho COSE nay là RFC 9964). Watermark như Video Seal sống qua nén lại nhưng chỉ mang một định danh ngắn, không có bằng chứng mật mã. Dự án này nằm giữa: một bằng chứng hậu lượng tử, zero-knowledge, nằm ngay trong dữ liệu ảnh. Nó bổ sung cho C2PA (ví dụ làm soft binding), không thay thế.")));
+      "<b>Why ours is 5–10× smaller.</b> LaBRADOR, Greyhound and STARKs prove arbitrary computations, so their size has a large fixed part. This system proves one linear relation (an opening of a commitment, bound to the video), which a sigma-style proof covers in under 9 kB. Proving a complex statement (for example \"this video was filmed by a camera in a registry of 65 000\") needs one of the general systems; LNP22 through LaZer is the planned upgrade path.",
+      "<b>Vì sao bằng chứng của dự án nhỏ hơn 5–10 lần.</b> LaBRADOR, Greyhound và STARK chứng minh tính toán tùy ý, nên kích thước có phần cố định lớn. Hệ thống này chứng minh một quan hệ tuyến tính (lời mở của commitment, gắn với video), một bằng chứng kiểu sigma xử lý trong dưới 9 kB. Muốn chứng minh mệnh đề phức tạp (ví dụ \"video này quay bằng một camera nằm trong registry 65 000 máy\") thì cần một hệ tổng quát; LNP22 qua LaZer là hướng nâng cấp đã lên kế hoạch.")),
+    callout("note", t(
+      "<b>Relation to C2PA.</b> C2PA is the deployed standard. This work complements it (for example as a soft binding that survives metadata stripping) rather than replacing it.",
+      "<b>Quan hệ với C2PA.</b> C2PA là chuẩn đang được dùng. Dự án này bổ sung cho C2PA (ví dụ làm soft binding không mất khi xóa metadata), không thay thế.")),
+    el("details", { class: "coderef" },
+      el("summary", {}, t("Details: post-quantum proof systems on the same foundation", "Chi tiết: các hệ chứng minh hậu lượng tử cùng nền tảng")),
+      el("p", { class: "small muted" }, t(
+        "Transparent means no trusted setup: nobody holds a secret that could forge proofs.",
+        "Minh bạch (transparent) nghĩa là không cần trusted setup: không ai giữ bí mật có thể giả bằng chứng.")),
+      dataTable([t("Scheme", "Phương pháp"), t("Problem", "Bài toán"), t("Proof size", "Kích thước bằng chứng"), "Setup", t("Status", "Trạng thái"), t("Fits a short clip", "Vừa clip ngắn"), t("Source", "Nguồn")],
+        research, { hl: (_, i) => i === 0 })));
 }
 
 function sectionPerf() {
@@ -435,22 +552,63 @@ function sectionLimits() {
       `Dữ liệu: <code>${data.source}</code>, bộ tham số <code>${data.production}</code>. Các chương sau trang này giải thích từng phần của hệ thống theo từng bước.`))));
 }
 
+// Presentation route: the order used in the progress meeting, with links into this page.
+function sectionTalk() {
+  const go = (id, label) => el("a", { href: `#report-${id}`, class: "see" }, label);
+  const steps = [
+    ["1", t("Opening", "Mở đầu"), [go("bottom", t("main conclusions", "kết luận chính"))], t(
+      "One sentence: a post-quantum zero-knowledge proof (lattice, BDLOP) inside H.264 video, verified from the stego video alone. Read the four main conclusions.",
+      "Một câu: bằng chứng zero-knowledge hậu lượng tử (lattice, BDLOP) nằm trong video H.264, verify chỉ từ video stego. Đọc 4 kết luận chính.")],
+    ["2", t("What changed from the Groth16 project", "Khác dự án Groth16"), [], t(
+      "Groth16 rests on pairings (broken by Shor) and needs a trusted setup per circuit; the old system also needed an ML-DSA signature file. Now the proof is inside the video. Price: 129 B to 8.7 kB, which still fits the carriers. The steganography layer is unchanged and is not presented again.",
+      "Groth16 dựa trên pairing (Shor phá được) và cần trusted setup theo từng mạch; hệ cũ còn cần file chữ ký ML-DSA. Giờ bằng chứng nằm trong video. Cái giá: 129 B lên 8,7 kB, vẫn vừa carrier. Lớp stego giữ nguyên, không trình bày lại.")],
+    ["5", t("Survey (main part)", "Survey (phần chính)"), [go("survey", "survey")], t(
+      "Read the property table by its four columns. Only this work is post-quantum, zero-knowledge and inside the video. Proof 8.7 kB against 45–110 kB. Say the price: fragile to re-encoding, one fixed statement. Complements C2PA, does not replace it.",
+      "Đọc bảng tính chất theo 4 cột. Chỉ dự án này vừa hậu lượng tử, vừa ZK, vừa nằm trong video. Bằng chứng 8,7 kB so với 45–110 kB. Nói luôn cái giá: không sống qua nén lại, một mệnh đề cố định. Bổ sung cho C2PA, không thay thế.")],
+    ["5", t("Cryptographic mechanism", "Cơ chế mật mã"), [go("what", t("what the system does", "hệ thống làm gì"))], t(
+      "BDLOP commitment (hiding from M-LWE, binding from M-SIS). Opening proof by Fiat–Shamir with aborts: w = B0·y, c = H(params, statement, t, w), z = y + c·r, rejection sampling; the verifier checks ‖z‖ and B0·z = w + c·t0.",
+      "BDLOP commitment (hiding dựa trên M-LWE, binding dựa trên M-SIS). Opening proof bằng Fiat–Shamir with aborts: w = B0·y, c = H(params, statement, t, w), z = y + c·r, rejection sampling; verifier kiểm ‖z‖ và B0·z = w + c·t0.")],
+    ["2", t("Binding the proof to the video", "Gắn bằng chứng với video"), [], t(
+      "The statement hashes the canonical video digest, the carrier positions, a one-use session challenge and the ML-DSA-65-signed registry. A copied proof fails; a replay is rejected.",
+      "Statement băm digest chuẩn hoá của video, vị trí carrier, challenge phiên dùng một lần và registry ký ML-DSA-65. Chép bằng chứng thì fail; phát lại thì bị từ chối.")],
+    ["3", t("Security and parameters", "Bảo mật và tham số"), [go("lwe", "LWE"), go("trust", t("reliability", "độ tin cậy"))], t(
+      `Weakest attack 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"} quantum, cross-checked with an independent estimator; between ML-KEM-512 and ML-KEM-768. One commit, one host, reproducible scripts.`,
+      `Tấn công yếu nhất 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"} lượng tử, kiểm chéo bằng estimator độc lập; nằm giữa ML-KEM-512 và ML-KEM-768. Một commit, một máy, script tái lập.`)],
+    ["3", t("Measurements", "Số đo"), [go("verdict", t("key numbers", "số liệu chính")), go("perf", t("speed", "tốc độ")), go("quality", t("quality", "chất lượng"))], t(
+      "End-to-end runs, system modes, attack suite, replay and tamper. Proof timings against end-to-end time. Quality in one sentence; keep the worst-frame explanation for questions.",
+      "Lần chạy end-to-end, các chế độ hệ thống, bộ tấn công, replay và tamper. Thời gian bằng chứng so với thời gian end-to-end. Chất lượng một câu; giải thích khung tệ nhất để dành cho câu hỏi.")],
+    ["2", t("Limits and next steps", "Hạn chế và bước tiếp"), [go("limits", t("limits", "giới hạn"))], t(
+      "Fragile to re-encoding, not audited, classical ROM only, GOP > 1 mostly on TOY parameters. Next: LNP22 through LaZer, C/Rust port, QROM, propagation-aware carriers.",
+      "Fragile với nén lại, chưa audit, chỉ ROM cổ điển, GOP > 1 phần lớn dùng tham số TOY. Tiếp: LNP22 qua LaZer, port C/Rust, QROM, chọn carrier có tính mức lan lỗi.")],
+  ];
+  return section("talk", t("Presentation route (extra)", "Lộ trình trình bày (phụ)"),
+    el("p", { class: "small muted" }, t(
+      "The order used in the progress meeting, about 25 minutes. Minutes are on the left; links jump to the matching section.",
+      "Thứ tự dùng trong buổi báo cáo tiến độ, khoảng 25 phút. Số phút ở bên trái; link nhảy tới phần tương ứng.")),
+    el("details", { class: "coderef" },
+      el("summary", {}, t("Show the route", "Xem lộ trình")),
+      el("ol", {}, steps.map(([mins, title, links, body]) => el("li", {},
+        el("b", {}, `${title} (${mins} ${t("min", "phút")}).`), " ", body,
+        links.length ? el("span", { class: "small" }, " ", t("See: ", "Xem: "), ...links.flatMap((l, i) => (i ? [", ", l] : [l]))) : null)))));
+}
+
 export default {
   async render(root) {
     root.append(
       ...chapterHeader(t("Acceptance report", "Nghiệm thu"), t("Acceptance report: post-quantum zero-knowledge proof inside H.264 video", "Báo cáo nghiệm thu: bằng chứng zero-knowledge hậu lượng tử trong video H.264"),
         t("Every number on this page comes from one run on one commit with the production parameter set <code>bdlop-open-128-v3</code>. Measured values are marked <span class=\"badge real\">measured</span>; figures quoted from papers or standards are marked <span class=\"badge cited\">cited</span>.",
           "Mọi con số trên trang này lấy từ một lần chạy trên một commit với bộ tham số sản xuất <code>bdlop-open-128-v3</code>. Số tự đo có nhãn <span class=\"badge real\">đo thật</span>; số trích từ bài báo hoặc tiêu chuẩn có nhãn <span class=\"badge cited\">trích dẫn</span>.")),
+      sectionBottomLine(),
       sectionContents(),
       sectionWhat(),
       sectionVerdict(),
-      sectionTrust(),
+      sectionSurvey(),
       sectionQuality(),
+      sectionTrust(),
       sectionLwe(),
-      sectionResearch(),
-      sectionDeployed(),
       sectionPerf(),
       sectionLimits(),
+      sectionTalk(),
     );
   },
 };

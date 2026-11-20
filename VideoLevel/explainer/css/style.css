@@ -340,3 +340,7 @@ canvas.plot { max-width: 100%; display: block; border-radius: 6px; background: v
 .bar-fill.muted { background: var(--ink-3); }
 pre.cmd { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; margin: 6px 0 12px; }
 .big-number { font-family: var(--mono); font-size: 1.25rem; font-weight: 650; }
+.bottom-line { border-left: 5px solid var(--accent); }
+.bottom-line h2 { margin-top: 0; }
+.bottom-line ol li { margin: 10px 0; line-height: 1.5; }
+.bottom-line a.see { white-space: nowrap; }

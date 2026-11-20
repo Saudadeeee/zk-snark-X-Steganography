@@ -3,6 +3,43 @@
 Một trang cho buổi gặp. Mọi con số lấy từ `benchmark/results/v3/` (một commit, một máy, một bộ tham số
 `bdlop-open-128-v3`); trang explainer (`#report`) có bảng và nguồn chi tiết.
 
+## 0. Flow trình bày (khoảng 25 phút, bỏ phần stego)
+
+Phần stego (carrier, nhúng hệ số) giống dự án Groth16 trước nên không trình bày lại. Mở trang `#report`
+song song; mỗi bước ghi anchor cần cuộn tới. Bản tóm tắt có link nằm ở cuối trang report ("Lộ trình trình bày").
+
+1. **Mở đầu, 1 phút** (`#report-bottom`). Một câu: bằng chứng zero-knowledge hậu lượng tử (lattice, BDLOP)
+   nằm trong video H.264, verify chỉ từ video stego. Đọc 4 kết luận chính để prof biết chỗ cần nhìn.
+2. **Khác dự án Groth16, 2 phút.** Groth16 dựa trên pairing nên Shor phá được, và cần trusted setup theo từng
+   mạch. Hệ cũ còn phải kèm file chữ ký ML-DSA; hệ mới đưa bằng chứng vào trong video. Cái giá: 129 B lên 8,7 kB
+   (khoảng 67 lần), vẫn vừa dung lượng carrier.
+3. **Survey, 5 phút** (`#report-survey`, phần chính). Đọc bảng theo 4 cột: hậu lượng tử, ZK, nằm trong video,
+   sống qua nén lại. C2PA không có cột nào (manifest trong metadata, bị xóa); Video Seal sống qua nén lại nhưng
+   không có mật mã; file chữ ký ML-DSA lộ payload và cần file kèm; Groth16 không hậu lượng tử; LNP22, LaBRADOR,
+   Greyhound, STARK là hệ tổng quát, không gắn với video. Chỉ dự án này có đủ ba tính chất đầu. Biểu đồ kích
+   thước: 8,7 kB so với 45–110 kB, vì chỉ chứng minh một quan hệ tuyến tính. Nói luôn cái giá: không sống qua
+   nén lại, chỉ một mệnh đề cố định. Với C2PA: bổ sung (soft binding), không thay thế.
+4. **Cơ chế mật mã, 5 phút** (`#report-what`). BDLOP commitment `t0 = B0·r`, `t1 = <b1,r> + m`: hiding dựa trên
+   M-LWE, binding dựa trên M-SIS. Opening proof (Baum et al. SCN 2018), Fiat–Shamir with aborts: chọn `y`,
+   `w = B0·y`, `c = H(params, statement, t, w)`, `z = y + c·r`, rejection sampling để `z` không lộ `r`. Verifier
+   kiểm `‖z‖ ≤ bound` và `B0·z = w + c·t0`.
+5. **Gắn bằng chứng với video, 2 phút.** Statement băm digest chuẩn hoá của video, hash vị trí carrier,
+   challenge phiên dùng một lần và relation registry ký ML-DSA-65. Chép bằng chứng sang video khác thì fail;
+   phát lại thì bị từ chối vì session bị consume nguyên tử.
+6. **Bảo mật và tham số, 3 phút** (`#report-lwe`, `#report-trust`). `bdlop-open-128-v3`: M-SIS 172/156,
+   M-LWE 164/150 bit (cổ điển/lượng tử); yếu nhất dual-hybrid 164,85/150,31, kiểm chéo bằng lattice-estimator
+   độc lập. Cao hơn ML-KEM-512 / ML-DSA-44 (107/112), thấp hơn ML-KEM-768 / ML-DSA-65 (166/165). Một commit,
+   một máy, script tái lập; 483 test pass, 2 skip.
+7. **Số đo, 3 phút** (`#report-verdict`, `#report-perf`, `#report-quality`). 23/23 E2E verify; 8/8 chế độ;
+   45/45 tấn công; replay và sửa 1 bit bị từ chối ở cả 12 ca có kiểm tra. Prove 0,14 s, verify 18 ms; E2E mất
+   vài phút chủ yếu do phân tích carrier bằng Python. Chất lượng một câu: khung bị sửa 39–48 dB, VMAF ≥ 95,
+   file lệch ≤ 4 B.
+8. **Hạn chế và bước tiếp, 2 phút** (`#report-limits`). Fragile với nén lại (robust sống ở CRF ≤ 23); chưa
+   kiểm toán, chưa constant-time; chứng minh chỉ trong ROM cổ điển, soundness relaxed; GOP > 1 phần lớn dùng
+   TOY. Bước tiếp: LNP22 qua LaZer, port sang C/Rust, QROM, chọn carrier có tính mức lan lỗi.
+
+Dự phòng: câu hỏi khung tệ nhất dưới 40 dB xem mục 5 và `#report-quality`.
+
 ## 1. Dự án làm gì (một câu)
 
 Nhúng một bằng chứng zero-knowledge hậu lượng tử (lattice, M-LWE / M-SIS) vào bên trong video H.264, và
@@ -46,8 +83,12 @@ với nội dung video, vị trí nhúng, một thử thách phiên dùng một 
 
 ## 5. Điểm yếu (nói thẳng)
 
-- Khung tệ nhất: PSNR 31–42 dB tuỳ ca, thấp nhất 31,3 dB (container in-band QP 22), do lỗi lan theo intra
-  prediction ở vùng phẳng; mắt thường khó thấy nhưng đo được. Container cũng có VMAF thấp nhất (95,2).
+- Khung tệ nhất: PSNR 31–42 dB tuỳ ca, thấp nhất 31,3 dB (container in-band QP 22); mắt thường khó thấy
+  nhưng đo được. Container cũng có VMAF thấp nhất (95,2). Đã đo nguyên nhân: không phải do nhiều bit (ở đa số video
+  khung tệ nhất sửa số hệ số gần bằng khung trung vị), mà do stego không mã hoá lại nên intra prediction chép lỗi
+  sang khối bên phải và bên dưới: 90–99 % lỗi nằm ngoài khối bị sửa. Thay đổi magnitude nằm ở vùng có kết cấu,
+  không phải vùng phẳng. Rải T1 ra
+  nhiều khung giữ khung tệ nhất ở 40,4 dB; hướng sửa là chọn carrier có tính mức lan lỗi.
 - Video không chịu được nén lại (fragile); chế độ robust riêng thì hỏng ở CRF 28.
 - Mật mã tự cài đặt, chưa kiểm toán, chưa constant-time; Python thuần nên embed mất 1,5–8 phút cho 300 khung CIF
   và 3,5–13 phút cho 600 khung 4CIF (phần lớn là phân tích carrier, không phải mật mã); verify 1,3–6 phút.

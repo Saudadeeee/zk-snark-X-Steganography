@@ -16,6 +16,7 @@ production parameter set ``bdlop-open-128-v3``:
 - ml_eval.json               learned steganalysis
 - attack_suite.json          adversarial verifier checks (benchmark/latticezk_attack_suite.py)
 - system_e2e_check.json      one E2E run of every system mode (scripts/ops/system_e2e_v3.sh)
+- frame_quality.json         per-frame error of stego vs cover (benchmark/latticezk_frame_quality.py)
 - groth16_rerun.json         the earlier Groth16 project re-run on the same host
 - unit_tests.junit.xml       last unit-test run (scripts/repro.py unit-tests)
 
@@ -130,6 +131,15 @@ def scrub(value):
     if isinstance(value, dict):
         return {key: scrub(item) for key, item in value.items()}
     return value
+
+
+def frame_quality(results: Path):
+    """Per-case summaries of frame_quality.json; the per-frame rows stay in the result file."""
+    report = load_json(results / "frame_quality.json")
+    if report is None:
+        return None
+    cases = [{key: value for key, value in case.items() if key != "per_frame"} for case in report.get("cases", [])]
+    return {**{key: value for key, value in report.items() if key != "cases"}, "cases": cases}
 
 
 def load_json(path: Path):
@@ -364,6 +374,7 @@ def main() -> int:
             "ml_eval": load_json(results / "ml_eval.json"),
             "attack_suite": load_json(results / "attack_suite.json"),
             "system_e2e": load_json(results / "system_e2e_check.json"),
+            "frame_quality": frame_quality(results),
         },
         "groth16": load_json(results / "groth16_rerun.json"),
         "robust": robust_runs(),
@@ -383,6 +394,7 @@ def main() -> int:
                                          ("lay_metrics", data["v3"]["lay_metrics"]),
                                          ("attack_suite", data["v3"]["attack_suite"]),
                                          ("system_e2e_check", data["v3"]["system_e2e"]),
+                                         ("frame_quality", data["v3"]["frame_quality"]),
                                          ("groth16_rerun", data["groth16"]), ("frames", data["frames"]))
                if value is None]
     print(f"wrote {arguments.output} ({arguments.output.stat().st_size} bytes, {len(all_cases)} cases, "

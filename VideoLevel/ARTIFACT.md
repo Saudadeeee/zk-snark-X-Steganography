@@ -275,6 +275,7 @@ restart therefore resumes where the run stopped.
 | Proof benchmarks | `latticezk_crypto_bench --runs 30`, `latticezk_binary_proof_bench`, `latticezk_payload_range_proof_bench` | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |
 | ML-DSA-44/65 on the same host | `benchmark.latticezk_baselines --groth16-runs 0` | `baselines.json` |
 | Size, bitrate, VMAF against cover and source | `benchmark.latticezk_lay_metrics --with-source` | `lay_metrics.json` |
+| Per-frame PSNR and the cause of the worst frames (8 stego/cover pairs from `tmp/v3/`) | `benchmark.latticezk_frame_quality --pair NAME COVER STEGO ...` | `frame_quality.json` |
 | Attack suite (45 tampering and misconfiguration cases) | `benchmark.latticezk_attack_suite` | `attack_suite.json` |
 | Groth16 / PLONK of the earlier project, same host | `benchmark.latticezk_groth16_rerun` | `groth16_rerun.json` |
 | GOP > 1 | `benchmark.latticezk_gop_eval --cases benchmark/latticezk_gop_cases.json` | `gop_*.json` |
@@ -321,6 +322,7 @@ file by hand; regenerate it after a rerun.
 | Capacity per clip | `capacity_*.json` |
 | End-to-end runs (sizes, timings, PSNR, SSIM, replay and tamper checks) | `e2e_*.json` (`.skipped.json`: the envelope did not fit) |
 | VMAF, file size, bitrate | `lay_metrics.json` |
+| Why some frames fall below 40 dB (error propagation, changed coefficients per frame) | `frame_quality.json` |
 | Classical steganalysis | `steg_*.json` |
 | Learned steganalysis | `ml_eval.json`; CNN in `../cnn_v1/` |
 | Proof sizes and timings | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |

@@ -79,6 +79,26 @@ Nguồn: `lay_metrics.json` (stego so với cover, tức video gốc đã mã ho
   nơi chính cover cũng chỉ đạt 97.2 so với nguồn Y4M.
 - Kích thước file đổi **0–4 byte**, bitrate giữ nguyên.
 
+### Vì sao khung tệ nhất dưới 40 dB (đã đo)
+
+Nguồn: `frame_quality.json` (`benchmark/latticezk_frame_quality.py`). Script so từng khung stego với khung
+cover tương ứng, đồng thời parse hệ số của cả hai để biết chính xác khối 4×4 nào bị sửa.
+
+- **Không phải do nhúng nhiều bit hơn.** Ở đa số video, khung tệ nhất nhận số thay đổi hệ số gần bằng khung
+  trung vị (container in-band: 209 so với 211; harbour 4CIF: 250 so với 220; ngoại lệ coastguard: 95 so với 54).
+  Tương quan Spearman giữa MSE của khung và số hệ số bị sửa yếu và không ổn định giữa các video (0.05–0.69).
+- **Lỗi lan theo intra prediction.** Stego không được mã hoá lại; decoder dự đoán mỗi khối từ điểm ảnh đã
+  giải mã bên trái và bên trên, nên lỗi của khối bị sửa truyền sang khối bên phải và bên dưới. Với carrier
+  magnitude, 90–99 % năng lượng lỗi nằm ngoài các khối 4×4 bị sửa (T1 68–82 %) và 58–87 % nằm ngoài
+  các macroblock bị sửa.
+- **Khung tệ là khung mà lỗi lan bị khuếch đại.** MSE tương quan mạnh với phần lỗi từ điểm ảnh lệch ≥ 4 mức
+  xám (Spearman 0.49–0.85 với magnitude, 0.93–0.99 với T1) và tương quan âm với phần lỗi của 1 % khối tệ nhất
+  (−0.45 đến −0.91): lỗi lan rộng, không tập trung.
+- **Thay đổi magnitude nằm ở vùng có kết cấu, không phải vùng phẳng.** Trong khung tệ nhất, độ lệch chuẩn
+  cover tại khối bị sửa 30–43, so với 10–14 của cả khung (T1 rải đều hơn). Ghi chú cũ "lỗi ở vùng phẳng" là sai.
+- Rải thay đổi dấu T1 ra nhiều khung (`container_cif_q22_reg_t1_spread`) giữ khung tệ nhất ở 40.4 dB.
+  Hướng cải thiện (chưa cài): chọn carrier có tính mức lan của thay đổi, hoặc bù sai lệch ở khối lân cận.
+
 ## 3. Mật mã: kích thước, bảo mật, thời gian
 
 Nguồn: `src/lattice_zk/params.py`, `docs/LATTICE_ZK_BDLOP_SPEC.md` §2, `research/bdlop_params/`,

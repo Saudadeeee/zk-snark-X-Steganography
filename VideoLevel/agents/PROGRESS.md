@@ -63,7 +63,15 @@ Update this file when a step finishes. Times are local (UTC+7).
 
 ## In progress
 
-- Nothing running. Results, docs and explainer committed in c572bd8 (2026-11-20 12:00).
+- Per-frame quality measurement (`benchmark/latticezk_frame_quality.py`, 8 cases) finished 13:29, exit 0;
+  `benchmark/results/v3/frame_quality.json`. Magnitude runs: 90-99 % of the error outside the changed 4x4 blocks.
+- Presentation route added: `docs/TALKING_POINTS_vi.md` section 0 and a collapsed section at the end of `#report`.
+- Report restructure (2026-11-20 13:00): "Main conclusions" block with links at the top, one survey section
+  (property matrix, proof-size chart, details table collapsed), quality section conclusion first with the
+  measured worst-frame cause; detail tables are in collapsible blocks.
+- Finding: the worst frames come from intra-prediction propagation (90-99 % of the error outside the changed
+  4x4 blocks for magnitude carriers), not from more bits and not from flat areas (changes sit in textured
+  regions). The old "flat areas" note was wrong and is removed from docs and site.
 
 ## Open points for the meeting (2026-11-20 15:00)
 
