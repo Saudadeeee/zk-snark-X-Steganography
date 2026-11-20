@@ -16,7 +16,10 @@ song song; mỗi bước ghi anchor cần cuộn tới. Bản tóm tắt có lin
 3. **Survey, 5 phút** (`#report-survey`, phần chính). Đọc bảng theo 4 cột: hậu lượng tử, ZK, nằm trong video,
    sống qua nén lại. C2PA không có cột nào (manifest trong metadata, bị xóa); Video Seal sống qua nén lại nhưng
    không có mật mã; file chữ ký ML-DSA lộ payload và cần file kèm; Groth16 không hậu lượng tử; LNP22, LaBRADOR,
-   Greyhound, STARK là hệ tổng quát, không gắn với video. Chỉ dự án này có đủ ba tính chất đầu. Biểu đồ kích
+   Greyhound, STARK là hệ tổng quát, không gắn với video. Nghiên cứu gần nhất là Eva (S&P 2025) và zk-Cinema
+   (2026): ZK cho nguồn gốc video H.264, nhưng không hậu lượng tử và bằng chứng nằm ngoài video; nhóm ảnh
+   (PhotoProof, ZK-IMG, VerITAS, VIMz) cũng vậy. Trong phạm vi khảo sát, chỉ dự án này có đủ ba tính chất đầu
+   (không khẳng định là chưa ai làm). Biểu đồ kích
    thước: 8,7 kB so với 45–110 kB, vì chỉ chứng minh một quan hệ tuyến tính. Nói luôn cái giá: không sống qua
    nén lại, chỉ một mệnh đề cố định. Với C2PA: bổ sung (soft binding), không thay thế.
 4. **Cơ chế mật mã, 5 phút** (`#report-what`). BDLOP commitment `t0 = B0·r`, `t1 = <b1,r> + m`: hiding dựa trên
@@ -80,6 +83,14 @@ với nội dung video, vị trí nhúng, một thử thách phiên dùng một 
 | Groth16 (dự án trước) | an toàn trước máy tính lượng tử, không cần trusted setup | lớn hơn khoảng 60 lần (129 B); Groth16 đo lại trên cùng máy: prove 0,77 s, verify 0,39 s (snarkjs, tính cả khởi động Node), BDLOP prove 0,14 s, verify 18 ms |
 | Video Seal (Meta, watermark học máy) | bảo mật chứng minh được bằng mật mã; chở 8 741 B | Video Seal chịu được nén lại, dự án này thì không |
 | LaBRADOR, Greyhound, LNP22 | nhỏ hơn 5–10 lần, đã chạy trong video | chỉ chứng minh mệnh đề đơn giản |
+| Eva (S&P 2025), zk-Cinema (2026): ZK cho nguồn gốc video H.264 | hậu lượng tử; bằng chứng nằm trong video; chứng minh vài phần mười giây thay vì hàng giờ | mệnh đề của họ phong phú hơn nhiều (cả chuỗi chỉnh sửa từ bản gốc C2PA); bằng chứng Eva chỉ 448 B |
+| PhotoProof, ZK-IMG, VerITAS, VIMz: ZK cho ảnh đã chỉnh sửa | hậu lượng tử; nằm trong dữ liệu; dùng cho video | chứng minh được phép chỉnh sửa tùy ý; họ không nhúng, bằng chứng đi kèm |
+| Phát hiện watermark ZK (Adelsbach & Sadeghi, 2001) | không tương tác; chứng minh mệnh đề về nội dung; hậu lượng tử | watermark trải phổ của họ bền hơn |
+
+Nguồn: [Eva](https://eprint.iacr.org/2024/1436), [zk-Cinema](https://eprint.iacr.org/2026/1598),
+[PhotoProof](https://www.tau.ac.il/~tromer/papers/photoproof-oakland16.pdf), [ZK-IMG](https://arxiv.org/abs/2211.04775),
+[VerITAS](https://eprint.iacr.org/2024/1066), [VIMz](https://petsymposium.org/popets/2025/popets-2025-0065.php),
+[ZK watermark detection](https://www.researchgate.net/publication/220722275_Zero-Knowledge_Watermark_Detection_and_Proof_of_Ownership).
 
 ## 5. Điểm yếu (nói thẳng)
 
@@ -103,5 +114,10 @@ LNP22 qua LaZer cho mệnh đề phức tạp hơn; port phần nóng sang C/Rus
 - **LWE là gì?** Cho *A* và *b = A·s + e* với sai số nhỏ *e*, tìm *s*. Không có *e* thì giải ngay; có *e* thì mọi
   thuật toán đã biết, kể cả lượng tử, đều tốn thời gian mũ. ML-KEM và ML-DSA của NIST dựa trên đúng bài toán này.
 - **150 bit có đủ không?** NIST xếp ML-KEM-512 (107 bit cùng thước đo) vào mức 1, khó ngang AES-128.
+- **Có ai làm giống chưa?** Trong phạm vi đã khảo sát thì chưa thấy công trình nào có đủ ba tính chất. Gần nhất là
+  Eva (S&P 2025) và zk-Cinema (2026): chứng minh zero-knowledge rằng video H.264 được tạo từ bản gốc có chữ ký
+  camera qua các chỉnh sửa hợp lệ. Họ dùng folding trên đường cong elliptic (không hậu lượng tử), bằng chứng đi
+  kèm bên cạnh video, chứng minh mất hàng giờ. Hai hướng bổ sung nhau; bản hậu lượng tử của họ cần lattice folding
+  (ví dụ LatticeFold). Đây là khảo sát có giới hạn, không khẳng định là chưa ai làm.
 - **Sao không chỉ ký ML-DSA?** Chữ ký lộ nội dung được ký và cần file kèm; bằng chứng ở đây giữ payload kín và
   nằm trong video.

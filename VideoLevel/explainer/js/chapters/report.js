@@ -81,8 +81,8 @@ function sectionBottomLine() {
         `${ratio(verified.length, ran.length)} lần chạy end-to-end xác minh đúng chỉ từ video stego; phát lại và sửa 1 bit bị từ chối ở mọi lần có kiểm tra; bộ tấn công đạt ${attack ? ratio(attack.summary.passed, attack.summary.attacks) : "?"}. Tấn công lượng tử rẻ nhất tốn 2^${weakestQuantum ? Math.floor(weakestQuantum) : "?"}, nằm giữa ML-KEM-512 và ML-KEM-768.`),
         see("verdict", t("key numbers", "số liệu chính")), see("trust", t("reliability", "độ tin cậy")), see("lwe", "LWE")),
       point(t("No other method in the survey has all three properties.", "Trong khảo sát, không phương pháp nào khác có đủ cả ba tính chất."), t(
-        "This is the only one that is <b>post-quantum</b>, <b>zero-knowledge</b> and <b>inside the picture data</b> (no sidecar, survives metadata stripping). Its proof (8.7 kB) is 5–10× smaller than general post-quantum proofs (45–110 kB), because it proves one fixed relation.",
-        "Đây là phương pháp duy nhất vừa <b>hậu lượng tử</b>, vừa <b>zero-knowledge</b>, vừa <b>nằm trong dữ liệu ảnh</b> (không cần file kèm, không mất khi xóa metadata). Bằng chứng 8,7 kB nhỏ hơn 5–10 lần các hệ chứng minh hậu lượng tử tổng quát (45–110 kB), vì chỉ chứng minh một quan hệ cố định."),
+        "This is the only one that is <b>post-quantum</b>, <b>zero-knowledge</b> and <b>inside the picture data</b> (no sidecar, survives metadata stripping). Its proof (8.7 kB) is 5–10× smaller than general post-quantum proofs (45–110 kB), because it proves one fixed relation. The closest research (Eva, zk-Cinema) proves H.264 video provenance in zero knowledge, but is not post-quantum and keeps the proof outside the video.",
+        "Đây là phương pháp duy nhất vừa <b>hậu lượng tử</b>, vừa <b>zero-knowledge</b>, vừa <b>nằm trong dữ liệu ảnh</b> (không cần file kèm, không mất khi xóa metadata). Bằng chứng 8,7 kB nhỏ hơn 5–10 lần các hệ chứng minh hậu lượng tử tổng quát (45–110 kB), vì chỉ chứng minh một quan hệ cố định. Nghiên cứu gần nhất (Eva, zk-Cinema) chứng minh zero-knowledge nguồn gốc video H.264, nhưng không hậu lượng tử và bằng chứng nằm ngoài video."),
         see("survey", t("comparison (survey)", "so sánh (survey)"))),
       point(t("Invisible on average; some single frames drop to 31–36 dB, and the cause is measured.", "Trung bình không nhìn thấy; một số khung riêng lẻ tụt xuống 31–36 dB, và nguyên nhân đã đo được."), t(
         `Modified frames average ${dec(min(modPsnr))}–${dec(max(modPsnr))} dB, VMAF ${dec(min(lay.map(vmafOf)), 1)} or more, file size changes by at most ${maxSizeDelta ?? "?"} B. The worst frame is ${dec(min(worst))} dB. It is not caused by more embedded bits: intra prediction copies each change into neighbouring blocks${outside.length ? ` (${pct(min(outside))}–${pct(max(outside))} % of the error lies outside the changed blocks)` : ""}.`,
@@ -450,6 +450,15 @@ function sectionSurvey() {
     [t("Groth16 SNARK (earlier project)", "Groth16 SNARK (dự án trước)"), no(), yes(), no(), no(), t("129 B, trusted setup", "129 B, trusted setup"), badge("real")],
     [t("General lattice ZK: LNP22, LaBRADOR, Greyhound", "ZK lattice tổng quát: LNP22, LaBRADOR, Greyhound"), yes(), yes(), na(), na(), t("tens of kB (47–93 kB)", "vài chục kB (47–93 kB)"), badge("cited")],
     [t("Hash-based ZK: STARK", "ZK dựa trên hash: STARK"), yes(), yes(), na(), na(), "45–110 kB", badge("cited")],
+    [t("ZK provenance of H.264 video: Eva (S&P 2025), zk-Cinema (2026)", "ZK cho nguồn gốc video H.264: Eva (S&P 2025), zk-Cinema (2026)"),
+      no(), yes(), no(), part(t("only the encodings and edits it proves", "chỉ các lần mã hoá và chỉnh sửa được chứng minh")),
+      t("Eva: 448 B proof, about 2.4 h to prove a 2-min 720p video; Nova folding on elliptic curves", "Eva: bằng chứng 448 B, chứng minh video 720p dài 2 phút mất khoảng 2,4 giờ; Nova folding trên đường cong elliptic"), badge("cited")],
+    [t("ZK provenance of edited images: PhotoProof (2016), ZK-IMG (2022), VerITAS (2025), VIMz (2025)", "ZK cho nguồn gốc ảnh đã chỉnh sửa: PhotoProof (2016), ZK-IMG (2022), VerITAS (2025), VIMz (2025)"),
+      part(t("no / not claimed", "không / không công bố")), yes(), no(), part(t("only the edits it proves", "chỉ các chỉnh sửa được chứng minh")),
+      t("pairing or elliptic-curve SNARKs; VIMz under 11 kB; proving takes minutes", "SNARK pairing hoặc đường cong elliptic; VIMz dưới 11 kB; chứng minh mất vài phút"), badge("cited")],
+    [t("Zero-knowledge watermark detection (Adelsbach & Sadeghi, 2001)", "Phát hiện watermark zero-knowledge (Adelsbach & Sadeghi, 2001)"),
+      no(), yes(), yes(), part(t("spread-spectrum watermark", "watermark trải phổ")),
+      t("interactive; proves a watermark is present, not a statement about the content", "tương tác; chứng minh có watermark, không chứng minh mệnh đề về nội dung"), badge("cited")],
   ];
 
   // Proof size on a linear scale; general systems shown with their range.
@@ -483,8 +492,11 @@ function sectionSurvey() {
 
   return section("survey", t("Comparison with other methods (survey)", "So sánh với các phương pháp khác (survey)"),
     callout("good", t(
-      "<b>Conclusion.</b> Among the deployed methods (C2PA, Video Seal, signature files) and the post-quantum proof systems on the same foundation (LNP22, LaBRADOR, Greyhound, STARK), <b>only this work is post-quantum, zero-knowledge and inside the picture data at the same time</b>. Its proof is the smallest post-quantum zero-knowledge proof in the survey. <b>The price:</b> it does not survive re-encoding (the robust mode does, at CRF ≤ 23), and it proves one fixed statement, not an arbitrary one.",
-      "<b>Kết luận.</b> So với các phương pháp đang dùng (C2PA, Video Seal, file chữ ký) và các hệ chứng minh hậu lượng tử cùng nền tảng (LNP22, LaBRADOR, Greyhound, STARK), <b>chỉ dự án này đồng thời hậu lượng tử, zero-knowledge và nằm trong dữ liệu ảnh</b>. Bằng chứng của nó nhỏ nhất trong các bằng chứng zero-knowledge hậu lượng tử được khảo sát. <b>Cái giá:</b> không sống qua nén lại (chế độ bền thì sống qua CRF ≤ 23), và chỉ chứng minh một mệnh đề cố định, không phải mệnh đề tùy ý.")),
+      "<b>Conclusion.</b> Among the deployed methods (C2PA, Video Seal, signature files), the post-quantum proof systems on the same foundation (LNP22, LaBRADOR, Greyhound, STARK) and the research on zero-knowledge media provenance (Eva, zk-Cinema, PhotoProof, ZK-IMG, VerITAS, VIMz, zero-knowledge watermark detection), <b>only this work is post-quantum, zero-knowledge and inside the picture data at the same time</b>. Its proof is the smallest post-quantum zero-knowledge proof in the survey. <b>The price:</b> it does not survive re-encoding (the robust mode does, at CRF ≤ 23), and it proves one fixed statement, not an arbitrary one. The claim is limited to the surveyed work; it is not a proof that nothing similar exists.",
+      "<b>Kết luận.</b> So với các phương pháp đang dùng (C2PA, Video Seal, file chữ ký), các hệ chứng minh hậu lượng tử cùng nền tảng (LNP22, LaBRADOR, Greyhound, STARK) và các nghiên cứu zero-knowledge cho nguồn gốc ảnh và video (Eva, zk-Cinema, PhotoProof, ZK-IMG, VerITAS, VIMz, phát hiện watermark zero-knowledge), <b>chỉ dự án này đồng thời hậu lượng tử, zero-knowledge và nằm trong dữ liệu ảnh</b>. Bằng chứng của nó nhỏ nhất trong các bằng chứng zero-knowledge hậu lượng tử được khảo sát. <b>Cái giá:</b> không sống qua nén lại (chế độ bền thì sống qua CRF ≤ 23), và chỉ chứng minh một mệnh đề cố định, không phải mệnh đề tùy ý. Kết luận này chỉ đúng trong phạm vi đã khảo sát, không khẳng định là chưa ai làm.")),
+    callout("note", t(
+      "<b>Closest prior work: Eva and zk-Cinema.</b> Both prove in zero knowledge that an H.264 video was derived from a camera-signed original (C2PA) through allowed encodings and edits. They prove much richer statements than this work, and Eva's proof is only 448 B. But they rely on folding schemes over elliptic curves (not post-quantum; zk-Cinema does not claim it), the proof travels beside the video instead of inside it, and proving takes hours. They answer a different question (\"is this edit chain honest?\") and are complementary: a post-quantum version would need a lattice folding scheme such as LatticeFold. The image systems (PhotoProof, ZK-IMG, VerITAS, VIMz) do the same for still images.",
+      "<b>Nghiên cứu gần nhất: Eva và zk-Cinema.</b> Cả hai chứng minh zero-knowledge rằng một video H.264 được tạo từ bản gốc có chữ ký camera (C2PA) qua các lần mã hoá và chỉnh sửa được phép. Mệnh đề của họ phong phú hơn nhiều so với dự án này, và bằng chứng của Eva chỉ 448 B. Nhưng họ dùng folding scheme trên đường cong elliptic (không hậu lượng tử; zk-Cinema không công bố tính chất này), bằng chứng đi kèm bên cạnh video chứ không nằm trong video, và chứng minh mất hàng giờ. Họ trả lời câu hỏi khác (\"chuỗi chỉnh sửa có trung thực không?\") và bổ sung cho dự án này: bản hậu lượng tử sẽ cần folding scheme trên lattice như LatticeFold. Các hệ cho ảnh (PhotoProof, ZK-IMG, VerITAS, VIMz) làm việc tương tự cho ảnh tĩnh.")),
     el("h3", {}, t("1. Which method has which property", "1. Phương pháp nào có tính chất nào")),
     dataTable([t("Method", "Phương pháp"), t("Post-quantum", "Hậu lượng tử"), "Zero-knowledge",
       t("Inside the video (no sidecar)", "Nằm trong video (không file kèm)"), t("Survives re-encoding", "Sống qua nén lại"), t("Size / note", "Kích thước / ghi chú"), t("Source", "Nguồn")],
@@ -492,6 +504,17 @@ function sectionSurvey() {
     el("p", { class: "small muted" }, t(
       "\"—\": general proof systems are not tied to video; where the proof goes depends on the system that uses them. C2PA has no post-quantum algorithm yet (ML-DSA for COSE is RFC 9964), and most platforms strip its manifest.",
       "\"—\": hệ chứng minh tổng quát không gắn với video; bằng chứng nằm đâu tùy hệ thống dùng nó. C2PA chưa có thuật toán hậu lượng tử (ML-DSA cho COSE là RFC 9964), và đa số nền tảng xóa manifest của nó.")),
+    el("p", { class: "small muted" }, t("Media provenance sources: ", "Nguồn về nguồn gốc ảnh và video: "),
+      ...[
+        ["Eva (IEEE S&P 2025, ePrint 2024/1436)", "https://eprint.iacr.org/2024/1436"],
+        ["zk-Cinema (ePrint 2026/1598)", "https://eprint.iacr.org/2026/1598"],
+        ["PhotoProof (IEEE S&P 2016)", "https://www.tau.ac.il/~tromer/papers/photoproof-oakland16.pdf"],
+        ["ZK-IMG (arXiv 2211.04775)", "https://arxiv.org/abs/2211.04775"],
+        ["VerITAS (ePrint 2024/1066)", "https://eprint.iacr.org/2024/1066"],
+        ["VIMz (PoPETs 2025)", "https://petsymposium.org/popets/2025/popets-2025-0065.php"],
+        [t("ZK watermark detection (Adelsbach & Sadeghi, IH 2001)", "Phát hiện watermark ZK (Adelsbach & Sadeghi, IH 2001)"), "https://www.researchgate.net/publication/220722275_Zero-Knowledge_Watermark_Detection_and_Proof_of_Ownership"],
+      ].flatMap(([label, href], i) => [i ? "; " : "", el("a", { href, target: "_blank", rel: "noopener" }, label)]),
+      "."),
     el("h3", {}, t("2. Proof size", "2. Kích thước bằng chứng")),
     sizeChart,
     callout("note", t(

@@ -72,6 +72,11 @@ Update this file when a step finishes. Times are local (UTC+7).
 - Finding: the worst frames come from intra-prediction propagation (90-99 % of the error outside the changed
   4x4 blocks for magnitude carriers), not from more bits and not from flat areas (changes sit in textured
   regions). The old "flat areas" note was wrong and is removed from docs and site.
+- Survey extended (2026-11-20 14:00) with zero-knowledge media provenance: Eva (S&P 2025) and zk-Cinema
+  (ePrint 2026/1598) for H.264 video, PhotoProof, ZK-IMG, VerITAS and VIMz for images, and zero-knowledge
+  watermark detection (Adelsbach and Sadeghi, IH 2001). None is post-quantum and inside the media at once;
+  Eva and zk-Cinema are the closest work. The novelty claim is now explicitly limited to the surveyed work.
+  Updated `#report` (matrix, conclusion, closest-work note, sources) and TALKING_POINTS sections 0 and 4 and Q&A.
 
 ## Open points for the meeting (2026-11-20 15:00)
 
