@@ -63,7 +63,7 @@ Update this file when a step finishes. Times are local (UTC+7).
 
 ## In progress
 
-- Commit to `feature/lattice-pq-stack` (force-add `benchmark/results/v3/*`).
+- Nothing running. Results, docs and explainer committed in c572bd8 (2026-11-20 12:00).
 
 ## Open points for the meeting (2026-11-20 15:00)
 
