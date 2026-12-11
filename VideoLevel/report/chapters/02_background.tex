@@ -1,25 +1,171 @@
 \chapter{Background}\label{ch:background}
 
-\section{H.264 intra coding and carrier bits}
-\plan{Fig: 4$\times$4 block, zig-zag scan, CAVLC syntax elements
-(coeff\_token, trailing-ones signs, levels, total\_zeros, run\_before) with the
-bits used as carriers highlighted (magnitude LSB, T1 sign). Fig: NAL unit /
-slice / macroblock hierarchy. Text: why intra (IDR) slices.}
+This chapter gives only what later chapters use: the H.264 syntax that holds
+the carriers, the lattice problems behind the proof, BDLOP commitments, and
+the Fiat--Shamir-with-aborts technique.
 
-\section{Lattices: rings, M-SIS and M-LWE}
-\plan{Equations: $\Rq=\Z_q[X]/(X^N+1)$ with $N=\ParamDegree$,
-$q=\ParamModulus$; M-SIS and M-LWE definitions; core-SVP cost model in one line.}
+\section{H.264 intra coding}\label{sec:h264}
 
-\section{BDLOP commitments}
-\plan{Equations: key $(\vect{A}_1,\vect{a}_2)$, commit, open; hiding from
-M-LWE, binding from M-SIS. Small figure: commitment layout.}
+An H.264 stream \citep{ref:h264,ref:wiegand03} is a sequence of NAL units
+(\cref{fig:h264}). Parameter sets (SPS, PPS) describe the picture; slices carry
+the coded pictures. An IDR slice is coded without reference to other pictures,
+so changing it never breaks the decoding of a neighbouring segment. Each
+macroblock ($16\times16$ luma samples) is predicted from its neighbours and the
+residual is transformed and quantised in $4\times4$ blocks. The quantisation
+parameter QP sets the step size: higher QP, fewer and smaller nonzero levels.
 
-\section{Fiat--Shamir with aborts}
-\plan{Protocol figure (prover/verifier columns): mask $\vect{y}$, challenge
-$c=\Hash(\dots)$, response $\vect{z}=\vect{y}+c\vect{r}$, rejection test;
-acceptance probability $\approx\ParamAcceptance$ (\ParamExpectedAttempts{}
-expected attempts).}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=3mm and 3mm, every node/.style={font=\small}]
+  \node[field,minimum width=12mm,fill=gray!10] (sps) {SPS};
+  \node[field,minimum width=12mm,fill=gray!10,right=0mm of sps] (pps) {PPS};
+  \node[field,minimum width=22mm,fill=accentlight,right=0mm of pps] (idr) {IDR slice};
+  \node[field,minimum width=22mm,fill=accentlight,right=0mm of idr] (idr2) {IDR slice};
+  \node[field,minimum width=14mm,right=0mm of idr2] (dots) {\dots};
+  \node[lbl,left=2mm of sps] {NAL units};
+  \node[field,minimum width=16mm,below=10mm of idr.south west,anchor=north west,xshift=-14mm] (hdr) {header};
+  \node[field,minimum width=12mm,fill=accentlight,right=0mm of hdr] (mb1) {MB};
+  \node[field,minimum width=12mm,fill=accentlight,right=0mm of mb1] (mb2) {MB};
+  \node[field,minimum width=12mm,right=0mm of mb2] (mbd) {\dots};
+  \draw[gray] (idr.south west) -- (hdr.north west);
+  \draw[gray] (idr.south east) -- (mbd.north east);
+  \node[lbl,left=2mm of hdr] {slice};
+  % macroblock with 16 blocks
+  \begin{scope}[shift={($(mb2.south)+(-8mm,-6mm)$)}]
+    \foreach \i in {0,...,3} \foreach \j in {0,...,3}
+      \draw[gray!70,fill=white] (\i*4mm,-\j*4mm) rectangle ++(4mm,-4mm);
+    \draw[accent,thick,fill=accentlight] (8mm,-4mm) rectangle ++(4mm,-4mm);
+    \coordinate (blk) at (12mm,-6mm);
+  \end{scope}
+  \draw[gray] (mb2.south west) -- ++(-1.6mm,-6mm);
+  \draw[gray] (mb2.south east) -- ++(4.4mm,-6mm);
+  \node[lbl,anchor=east] at ($(mb2.south)+(-10mm,-14mm)$) {macroblock:\\$4\times4$ luma blocks};
+  % CAVLC elements of one block
+  \node[field,minimum width=17mm,right=8mm of blk,anchor=west] (ct) {coeff\_token};
+  \node[field,minimum width=12mm,fill=okgreenlight,right=0mm of ct] (t1) {T1 signs};
+  \node[field,minimum width=12mm,fill=warmlight,right=0mm of t1] (lev) {levels};
+  \node[field,minimum width=16mm,right=0mm of lev] (tz) {total\_zeros};
+  \node[field,minimum width=15mm,right=0mm of tz] (rb) {run\_before};
+  \draw[arr] (blk) -- (ct.west);
+  \node[lbl,below=1mm of t1.south east,anchor=north east] {T1 carriers};
+  \node[lbl,below=1mm of lev.south west,anchor=north west] {magnitude carriers};
+\end{tikzpicture}
+\caption{From stream to carrier bits. A $4\times4$ block is coded in CAVLC as
+the number of nonzero coefficients and trailing $\pm1$s (\texttt{coeff\_token}),
+the signs of the trailing ones, the remaining levels, and the zero runs. The
+two carrier kinds sit in the shaded elements (\cref{fig:carriers}).}
+\label{fig:h264}
+\end{figure}
+
+Two entropy coders exist. CAVLC (Baseline profile) uses variable-length codes
+whose tables depend on the neighbours' coefficient counts, so a coefficient can
+be patched in place if its new codeword is valid in the same context. CABAC
+(Main and High profiles) is an adaptive arithmetic coder; changing one level
+requires decoding and re-encoding the slice (\cref{sec:cabac}).
+
+\emph{Steganography} hides a message in a cover so that the result (the stego
+object) cannot be told apart from an unmodified cover. Its quality is measured
+by distortion (PSNR, SSIM) and by detectability: the error $P_E$ of the best
+detector, where $P_E=0.5$ means guessing \citep{ref:ensemble}.
+
+\section{Lattice problems}\label{sec:lattices}
+
+All arithmetic is in the ring
+\begin{equation}
+\Rq=\Z_q[X]/(X^N+1),\qquad N=\ParamDegree,\quad q=\ParamModulus\approx2^{\ParamModulusBits}.
+\end{equation}
+Elements are polynomials of degree below $N$; $\infnorm{\cdot}$ is the largest
+coefficient in absolute value (centred mod $q$). Two problems on module
+lattices are assumed hard \citep{ref:ls15}:
+\begin{align}
+\textbf{M-SIS}_{n,k,\beta}:&\quad\text{given uniform } A\in\Rq^{n\times k},
+  \text{ find } x\neq0,\ \infnorm{x}\le\beta,\ Ax=0;\\
+\textbf{M-LWE}_{m,\lambda}:&\quad\text{distinguish } (A,\,As+e)
+  \text{ from uniform, } A\in\Rq^{m\times\lambda},\ s,e \text{ small}.
+\end{align}
+The cost of the best known attacks is estimated by lattice reduction (BKZ) in
+the core-SVP model: a block size $b$ costs about $2^{0.292b}$ operations
+classically and $2^{0.265b}$ quantumly \citep{ref:aps15}. No efficient quantum
+algorithm is known for either problem, which is why they underlie the NIST
+post-quantum standards, including ML-DSA \citep{ref:fips204}.
+
+\section{BDLOP commitments}\label{sec:bdlop-bg}
+
+A commitment scheme lets a party fix a message now and reveal it later. It must
+be \emph{hiding} (the commitment reveals nothing about the message) and
+\emph{binding} (it cannot be opened to two messages). The BDLOP scheme
+\citep{ref:bdlop} commits to $m\in\Rq$ with a short random $r$:
+\begin{equation}
+t=\begin{pmatrix}t_1\\t_2\end{pmatrix}
+=\begin{pmatrix}B_1\\b_2\end{pmatrix}r+\begin{pmatrix}0\\m\end{pmatrix},
+\qquad \infnorm{r}\le1.
+\end{equation}
+Hiding holds because $t$ looks uniform under M-LWE; binding holds because two
+openings give a short $x$ with $B_1x=0$, an M-SIS solution. The concrete form
+used here is \cref{eq:bdlop}.
+
+\section{Zero-knowledge proofs and Fiat--Shamir with aborts}\label{sec:fs-bg}
+
+A proof of knowledge convinces a verifier that the prover knows a witness
+(here, an opening of $t$) without revealing it. \Cref{tab:zk-props} lists the
+three properties used later.
+
+\begin{table}[ht]
+\centering
+\caption{Properties of a zero-knowledge proof of knowledge.}
+\label{tab:zk-props}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Property & Meaning \\
+\midrule
+Completeness & An honest prover with a witness is accepted. \\
+Knowledge soundness & From any prover that is accepted, an extractor (which may rewind it) obtains a witness. \\
+Zero knowledge & A simulator without the witness produces transcripts that look the same. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A three-move protocol (commit $w$, challenge $c$, response $z$) becomes
+non-interactive with the Fiat--Shamir transform \citep{ref:fs86}: the challenge
+is a hash of the statement and $w$, $c=\Hash(x,w)$. Because $x$ is hashed, the
+proof is bound to that statement; this is how the video is bound to the proof.
+
+Over lattices, the response $z=y+cr$ would leak the secret $r$ through its
+distribution. Lyubashevsky's \emph{aborts} \citep{ref:lyu09,ref:lyu12} fix
+this: the prover draws the mask $y$ from a wide box and outputs $z$ only if it
+falls in a smaller box that every shift $cr$ covers entirely
+(\cref{fig:aborts}). The accepted $z$ is then uniform on that box whatever $r$
+is, and the prover simply retries otherwise. \Cref{fig:fsa} gives the protocol
+used here.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8mm,y=1mm]
+  \draw[->,gray] (-75,0) -- (75,0) node[right,font=\scriptsize]{$z$};
+  \fill[accentlight] (-60,0) rectangle (60,10);
+  \draw[accent] (-60,0) rectangle (60,10);
+  \node[lbl,above] at (0,10) {$y+cr$: uniform on $[-\gamma,\gamma]$ shifted by $|cr|\le\kappa$};
+  \fill[okgreenlight] (-48,-1) rectangle (48,-9);
+  \draw[okgreen] (-48,-1) rectangle (48,-9);
+  \node[lbl] at (0,-5) {accept: $|z|\le B=\gamma-\kappa-1$ (uniform, independent of $r$)};
+  \fill[warmlight] (-60,-1) rectangle (-48,-9); \fill[warmlight] (48,-1) rectangle (60,-9);
+  \draw[warm] (-60,-1) rectangle (-48,-9); \draw[warm] (48,-1) rectangle (60,-9);
+  \node[lbl] at (-54,-13) {reject}; \node[lbl] at (54,-13) {reject};
+  \draw[dashed,gray] (-60,10) -- (-60,-9); \draw[dashed,gray] (60,10) -- (60,-9);
+  \node[lbl] at (-60,-13) {};
+\end{tikzpicture}
+\caption{Rejection sampling, one coefficient. The kept window does not depend on
+the shift $cr$, so an accepted $z$ reveals nothing about $r$. Over all
+$kN=\ParamKN$ coefficients one attempt is accepted with probability
+$\ParamAcceptance$.}
+\label{fig:aborts}
+\end{figure}
 
 \section{ML-DSA signatures}
-\plan{Two lines: FIPS 204, used to sign the relation registry; sizes in a
-table with the proof sizes (chapter 9).}
+
+ML-DSA \citep{ref:fips204} is the NIST lattice signature standard (formerly
+Dilithium \citep{ref:dilithium}). The issuer uses ML-DSA-65 to sign the relation
+registry (\cref{sec:registry}); a signature is \SizeMldsaSixtyFive{} bytes. A
+signature authenticates data but is not zero-knowledge, which is why the video
+carries a proof rather than a signature (\cref{tab:comparison}).
