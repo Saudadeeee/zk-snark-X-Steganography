@@ -1,10 +1,68 @@
 \chapter{Related Work}\label{ch:related}
 
-\plan{Table (main content): rows C2PA, Video Seal, PhotoProof, ZK-IMG,
-VerITAS, VIMz, zk-Cinema, Eva, LNP22, LaBRADOR, Greyhound, Groth16 baseline,
-this work; columns post-quantum, zero-knowledge, inside the picture data,
-verifiable from the video alone, survives re-encoding, proof size. Source: the
-survey in \src{explainer/js/chapters/report.js}. Text: positioning in three
-short paragraphs (provenance and watermarking; ZK media proofs; post-quantum
-proof systems) and the limit of the survey (not a proof that nothing similar
-exists).}
+Three lines of work meet in this project: media provenance and watermarking,
+zero-knowledge proofs about media, and post-quantum proof systems.
+\Cref{tab:related} places them on the four properties that matter here.
+
+\newcommand{\Y}{\checkmark}
+\newcommand{\N}{$\times$}
+\newcommand{\Pa}{$\circ$}
+\begin{table}[ht]
+\centering
+\caption{Surveyed methods. \Y{} yes, \N{} no, \Pa{} partly or not claimed.
+``In picture data'': the evidence travels inside the coded pictures, not in
+metadata or a separate file.}
+\label{tab:related}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}ccccL@{}}
+\toprule
+Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Survives\\re-encoding} & Note \\
+\midrule
+\textbf{This work} & \Y & \Y & \Y & \N & \SizeEnvRegistered~B envelope \\
+This work, robust mode (\cref{sec:robust}) & \Y & \Y & \Y & \Pa & same envelope; x264/x265 CRF $\le23$ \\
+\addlinespace
+C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \N & signed manifest in metadata \\
+Video Seal \citep{ref:videoseal} & \N & \N & \Y & \Y & neural watermark, no cryptography \\
+ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \N & \SizeMldsaSixtyFive~B, beside the video \\
+Zero-knowledge watermark detection \citep{ref:adelsbach} & \N & \Y & \Y & \Pa & interactive; proves a watermark is present \\
+\addlinespace
+PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \Pa & \Y & \N & \Pa & proofs about permitted image edits \\
+Eva \citep{ref:eva} & \N & \Y & \N & \Pa & H.264 provenance; folding over elliptic curves \\
+Groth16 \citep{ref:groth16} & \N & \Y & \N & \N & \SizeGroth~B; trusted setup per circuit \\
+\addlinespace
+LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \Y & \Y & -- & -- & general lattice proofs, tens of kB \\
+ISW21 \citep{ref:isw21} & \Pa & \Y & -- & -- & designated verifier, trusted setup \\
+STARK \citep{ref:stark} & \Y & \Y & -- & -- & hash-based, transparent, tens of kB or more \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Provenance and watermarking.} Deployed provenance (C2PA) signs a
+manifest stored in metadata, which is stripped by most re-encodes and is not
+post-quantum. Neural watermarks such as Video Seal survive compression but
+carry a short identifier with no cryptographic guarantee. Adelsbach and
+Sadeghi proved in zero knowledge that a watermark is present, but interactively
+and about the watermark itself, not about a statement on the content.
+
+\paragraph{Zero-knowledge media proofs.} PhotoProof, ZK-IMG, VerITAS and VIMz
+prove that an image was derived from a signed original by permitted edits;
+Eva does the same for H.264 video. They prove much richer statements than this
+work, but use pairing or elliptic-curve SNARKs and folding (not post-quantum),
+the proof travels beside the media, and proving takes minutes to hours. They
+answer a different question (``is this edit chain honest?'') and are
+complementary; a post-quantum version would need a lattice folding scheme such
+as LatticeFold \citep{ref:latticefold}.
+
+\paragraph{Post-quantum proof systems.} General lattice proof systems (LNP22,
+LaBRADOR, Greyhound, implemented in LaZer \citep{ref:lazer}) and hash-based
+STARKs prove arbitrary relations but produce proofs of tens of kilobytes or
+more, beyond what magnitude carriers hold in a short clip (\cref{fig:capacity}).
+This work proves one fixed relation, knowledge of a BDLOP opening bound to a
+statement \citep{ref:bdlop,ref:lyu09}, which keeps the proof at
+\SizeOpeningProof{} bytes.
+
+\paragraph{Position.} Among the surveyed methods, only this work is
+post-quantum, zero-knowledge and inside the picture data at once. The price is
+fragility (only the robust mode survives re-encoding) and a fixed statement.
+The survey covers the cited work only; it does not show that nothing similar
+exists.
