@@ -1,5 +1,56 @@
 \chapter{Discussion and Limitations}\label{ch:discussion}
-\plan{Table: limitation, consequence, next step. Rows: fragile to
-re-encoding (robust mode covers CRF $\le 23$); T1 carriers easier to detect
-(FLD P\textsubscript{E} \FldTOneCombined{}); pure Python, not constant time;
-ROM only; no external review; CNN and HD numbers not re-run under v3.}
+
+The system does what \cref{tab:requirements} asks: a post-quantum,
+zero-knowledge proof travels inside the video and verifies from the stego
+video alone, bound to its bytes, a fresh session and a signed registry. This
+chapter collects what it does \emph{not} do. Each limitation was stated next
+to the claim it limits; \cref{tab:limits} puts them in one place.
+
+\begin{table}[ht]
+\centering
+\caption{Limitations, their consequences and the next step for each.}
+\label{tab:limits}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}LL@{}}
+\toprule
+Limitation & Consequence & Next step \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Security claims}} \\
+Classical ROM only (\cref{sec:qrom}) & ``plausibly post-quantum'': assumptions are lattice-based, but rewinding and programming are not proven in the QROM & check the hypotheses of QROM Fiat--Shamir results for the relaxed extractor and aborting prover \\
+Square-root loss of rewinding (\cref{thm:se}) & with $Q_H=2^{64}$, an extraction probability of $2^{-128}$ bounds a forgery only by about $2^{-32}$ & a tight SelfTargetMSIS argument as for ML-DSA (\cref{thm:auth}, remark) \\
+No external review & self-implemented protocol and proofs; open items D9 (one global commitment key) and D11 (citation) & send the package in \src{docs/review/} to a lattice cryptographer \\
+In-band mode is anonymous & anyone with a live session can embed a valid in-band proof; it shows knowledge of an opening, not who made the video & use registered mode when provenance matters \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Steganography}} \\
+Fragile to re-encoding & any transcode of the main mode destroys the proof; the verifier rejects & robust mode survives x264 CRF${}\le23$ (\RobustAccepted{} accepted, \cref{tab:robust}) but carries a watermark, not the proof \\
+T1 carriers are easier to detect & FLD $P_E$ \FldTOneCombined{} for T1 against \FldMagnitudeCombined{} for magnitude carriers & prefer magnitude, T1 spread or STC carriers (\cref{sec:adaptive}) when covertness matters \\
+Capacity & the registered envelope (\SizeEnvRegistered{}~B) needs about 70\,kbit; short clips need T1 carriers, and one configuration did not fit (\cref{tab:e2e}) & smaller proofs (shorter responses, aggregated proofs) \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Implementation and evaluation}} \\
+Pure Python, not constant time & embedding takes minutes; timing side channels are not addressed & port the ring and proof code to a constant-time native library \\
+No OS sandbox for \texttt{ffmpeg} & limits on time, memory and output exist, but the tool runs with the verifier's rights & deployment decision: run the verifier in a sandbox \\
+Measurements not rerun under v3 & CNN steganalysis is from v1, HD from v2; GOP${}>1$ uses production parameters in one case only & rerun with a GPU and with the HD sources added to the data manifest \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Threats to validity.} All measurements come from one host and a
+limited set of public sequences (\EvalClipsCif{} at CIF; \EvalClipsFourCif{}
+at 4CIF), encoded all-intra at fixed QP. Real videos with longer GOPs, other
+encoders or rate control may give different capacity and detectability. The
+learned detectors were trained on frames from the same small set of clips with
+a leave-one-clip-out protocol; a stronger, better-trained steganalyst could do
+better than the reported $P_E$. Timings depend on the pure-Python
+implementation and say little about an optimised one. Finally, the security
+statements are only as good as the parameter estimates, which come from two
+independent estimators that agree (\cref{tab:estimates}), and as the proofs,
+which have not been checked by anyone else.
+
+\paragraph{What the results support.} The evaluation supports three claims: an
+end-to-end system of this kind is feasible at CIF resolution with envelopes of
+\SizeEnvRegistered{}--\SizeEnvInBand{}~B; its verifier rejects every tampering, replay and misconfiguration
+case that was tried (\cref{tab:attacks-run}); and with magnitude carriers the
+tested detectors reach a combined $P_E$ of \FldMagnitudeCombined{}, where
+$0.5$ is random guessing. It does not support a claim of covertness against
+an arbitrary adversary, nor of security beyond the classical random-oracle
+model.
