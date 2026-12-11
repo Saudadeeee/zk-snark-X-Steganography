@@ -367,12 +367,18 @@ class CAVLCSafetyFilter:
                 fwd_dec.decode_block_cavlc(nC, max_num_coeff=max_num_coeff)
                 if fwd_reader.pos != modified_bits:
                     return False, original_bits, modified_bits
+            except MemoryError:
+                raise
             except Exception:
                 return False, original_bits, modified_bits
 
             return True, original_bits, modified_bits
-            
-        except Exception as e:
+
+        except MemoryError:
+            # Out of memory is not a property of the block; rejecting the
+            # carrier here would silently change the carrier set.
+            raise
+        except Exception:
             # If encoding fails, it's definitely not safe
             # This is EXPECTED for corrupt blocks (TC=16, etc.)
             # Silently reject without printing (too verbose)
@@ -507,6 +513,8 @@ class CAVLCSafetyFilter:
                         override_trailing_ones=t1_override,
                     )
                     original_bit_lengths[cache_key] = writer.get_bit_position()
+                except MemoryError:
+                    raise
                 except Exception:
                     original_bit_lengths[cache_key] = None
             return original_bit_lengths[cache_key]

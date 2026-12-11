@@ -285,6 +285,20 @@ def test_transport_failures_are_reported_as_rejection(tmp_path, pins) -> None:
     assert not result.valid and "RuntimeError" in result.reason
 
 
+def test_out_of_memory_during_extraction_is_a_rejection(tmp_path, pins) -> None:
+    class HungryTransport(FakeTransport):
+        def extract_chunked_video_payload(self, *_arguments, **_options):
+            raise MemoryError
+
+    stego = _embed(tmp_path, pins, b"\x07" * 32)
+    result = pipeline.verify_video_proof(
+        stego, params=TOY, pins=pins, profile=PROFILE, sync_key=SYNC_KEY,
+        transport=HungryTransport(),
+        allow_replay=True, expected_session=b"\x07" * 32, allow_toy_parameters=True,
+    )
+    assert not result.valid and "memory" in result.reason
+
+
 def test_expired_session_is_rejected(tmp_path, pins) -> None:
     store = SessionChallengeStore(tmp_path / "sessions.sqlite3", ttl_seconds=1)
     grant = store.issue(context_binding=pipeline.session_binding(TOY, pins), now=1)

@@ -632,6 +632,8 @@ def verify_video_proof(
             canonical_chunks = tuple(_chunks(extracted.payload, profile))
         else:
             canonical_chunks = _canonical_adaptive_chunks(extracted, plan)
+    except MemoryError:
+        return VerifyResult(False, "extraction rejected: analysis exceeded available memory")
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
         return VerifyResult(False, f"extraction or envelope rejected: {type(error).__name__}: {error}")
     # The carriers must be the unique encoding of the envelope under the pinned
