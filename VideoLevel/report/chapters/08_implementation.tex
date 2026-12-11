@@ -1,14 +1,88 @@
 \chapter{Implementation and Testing}\label{ch:impl}
 
+The system is about \CodeLines{} lines of Python 3.12 (without legacy code),
+with ffmpeg/ffprobe for decoding and libx264 for encoding. Everything,
+including the ring arithmetic and both entropy coders, is implemented in the
+repository; ML-DSA-65 comes from the \texttt{pqcrypto} package. It is a research prototype: not
+audited and not constant time.
+
 \section{Software structure}
-\plan{Fig: module layering (lattice\_zk, transport, registry, core,
-bitstream, robust).}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[layer/.style={blk,minimum width=104mm,minimum height=9mm,text width=100mm,align=left}]
+  \node[layer] (zk) at (0,0) {\textbf{lattice\_zk}\quad ring, BDLOP, opening/equality/binary/range proofs, statement, envelopes, pipeline, CLI};
+  \node[layer,draw=warm,fill=warmlight,below=2mm of zk] (tr) {\textbf{transport}\quad blind sync, ZKBC v1/v2 chunking, GOP policy, canonical digest, CABAC transport};
+  \node[layer,below=2mm of tr] (core) {\textbf{core}\quad carrier analysis, keyed ordering, cost model, CAVLC patching, bounded ffmpeg runner};
+  \node[layer,draw=warm,fill=warmlight,below=2mm of core] (bs) {\textbf{bitstream}\quad H.264 parsing and patching: CAVLC, CABAC (Main/High)};
+  \node[blkg,minimum height=9mm,text width=26mm,right=4mm of zk.north east,anchor=north west] (reg) {\textbf{registry}\\ML-DSA-65 registry, sessions, beacons};
+  \node[blkg,minimum height=9mm,text width=26mm,below=12mm of reg] (rob) {\textbf{robust}\\watermark mode (uses lattice\_zk)};
+  \draw[arr] (zk.east) -- (reg.west |- zk.east);
+  \draw[arr] (rob.west) -- (rob.west -| zk.east);
+\end{tikzpicture}
+\caption{Package layering under \src{src/}. Each layer calls only the layers
+below it; \texttt{registry} is used by the pipeline for pins and sessions.}
+\label{fig:layers}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Packages and size.}
+\label{tab:code}
+\small
+\input{generated/tables/code}
+\end{table}
 
 \section{Hardening}
-\plan{Table: measure vs. threat (bounded ffmpeg runner: timeout, memory cap,
-output bound; raw H.264 input only; fail-closed verification; owner-only key
-files).}
+
+A verifier reads videos from strangers, so every input path is bounded and
+fails closed (\cref{tab:hardening}). The rule that separates the two kinds of
+failure is kept everywhere: a verifier misconfiguration raises
+\texttt{ValueError}; anything about the video's content yields
+\texttt{valid=False} with a reason.
+
+\begin{table}[ht]
+\centering
+\caption{Engineering measures and the threat each addresses.}
+\label{tab:hardening}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}LL@{}}
+\toprule
+Threat & Measure & Where \\
+\midrule
+Hostile video exhausts the host & Every ffmpeg/ffprobe run has a timeout (600~s), a memory cap (8~GiB), bounded output; input size, frame count and frame area are capped; limits set by \texttt{ZKSTEGO\_VIDEO\_*} & \src{src/core/video\_tools.py} \\
+Container tricks, remote protocols & Raw H.264 only: \texttt{-protocol\_whitelist file -f h264} before \texttt{-i} & same \\
+Malformed bitstream & Strict parsers with pinned limits; parser errors mapped to \texttt{ValueError}, then \texttt{valid=False} & \src{src/bitstream/}, \src{cabac\_sync.py} \\
+Weak or wrong configuration & Toy parameters, foreign registry keys, mismatched pins raise \texttt{ValueError} before the video is read & \src{video\_pipeline.py} \\
+Replay & One conditional SQL update per session & \src{zkp\_sessions.py} \\
+Leaked secrets & Key and opening files are owner-only (POSIX mode, Windows DACL) & \src{src/core/private\_files.py} \\
+Silent format drift & Identifiers hash canonical JSON or fixed structs; \KatFiles{} known-answer files pin bytes & \src{research/bdlop\_params/} \\
+Overwriting results & Drivers and the robust embedder refuse to overwrite an output & \src{benchmark/}, \src{src/robust/} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Testing}
-\plan{Table: test groups and counts. Reference run: \TestsPassed{} passed,
-\TestsSkipped{} skipped (\TestsTotal{} cases); KATs; fuzzing of the verifier.}
+
+The unit-test set is an explicit list in \src{scripts/repro.py}: pytest files
+plus \ScriptSuites{} script-style suites. Tests that need the Xiph clips skip
+on a clean checkout; others synthesise an H.264 clip with ffmpeg at test time.
+The reference run (\cref{tab:tests}) has \TestsPassed{} passed,
+\TestsSkipped{} skipped and \TestsFailed{} failed out of \TestsTotal{} cases;
+120 of the skips are H.264 syntax windows that need local data. Continuous
+integration runs the same set on Ubuntu with Python 3.12.
+
+\begin{table}[ht]
+\centering
+\caption[Unit-test cases by group]{Unit-test cases by group, reference run
+(\src{benchmark/results/v3/unit\_tests.junit.xml}).}
+\label{tab:tests}
+\small
+\input{generated/tables/tests}
+\end{table}
+
+Beyond positive cases, the tests check what must fail: one negative test per
+discrepancy D1--D8, 1-bit flips, non-canonical CABAC slices, 200 random bit
+mutations of a real IDR slice (only \texttt{ValueError}, never another
+exception), oversized SPS geometry, and replay through the session store.
+\Cref{ch:eval} reports the end-to-end and attack-suite runs.
