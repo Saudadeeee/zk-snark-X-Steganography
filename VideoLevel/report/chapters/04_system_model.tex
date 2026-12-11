@@ -1,19 +1,170 @@
 \chapter{System and Threat Model}\label{ch:model}
 
+This chapter fixes who takes part, what a valid stego video proves, and what
+the adversary may do. The formal games behind each claim are in
+\cref{app:proofs}; \cref{ch:security} states the resulting bounds.
+
 \section{Roles and flow}
-\plan{Fig: issuer (keys, credential, signed registry), holder (embeds),
-verifier (session challenge, verification); numbered message flow.}
+
+Three parties take part (\cref{fig:roles}). The \emph{issuer} owns an
+ML-DSA-65 key and publishes a signed relation registry: the list of relations
+(parameter set, codec policy, carrier profile and, in registered mode, a
+credential commitment) that verifiers accept. The \emph{holder} embeds a proof
+into a cover video. The \emph{verifier} issues a one-use session challenge and
+later checks the stego video. The channel between holder and verifier is
+untrusted: the video may be copied, cut, re-encoded or edited on the way.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=10mm and 30mm]
+  \node[blk,minimum width=30mm] (iss) {\textbf{Issuer}\\ML-DSA-65 key $(pk_I, sk_I)$};
+  \node[blk,minimum width=30mm,below left=16mm and 8mm of iss] (hol) {\textbf{Holder}\\payload $p$ or credential};
+  \node[blk,minimum width=30mm,below right=16mm and 8mm of iss] (ver) {\textbf{Verifier}\\pins $pk_I$, session store};
+  \node[data,below=24mm of $(hol)!0.5!(ver)$] (ch) {Untrusted channel\\(copy, cut, edit, re-encode)};
+  \draw[arr] ([xshift=-6mm]iss.south) -- node[lbl,above left,pos=0.5]{\textcircled{\scriptsize 1} signed\\registry} ([xshift=8mm]hol.north);
+  \draw[arr] ([xshift=6mm]iss.south) -- node[lbl,above right,pos=0.5]{\textcircled{\scriptsize 1} signed\\registry} ([xshift=-8mm]ver.north);
+  \draw[arr,dashed] ([xshift=-6mm]hol.north) |- node[lbl,above,pos=0.75]{\textcircled{\scriptsize 2} credential $t_c$ (registered)} (iss.west);
+  \draw[arr] ([yshift=2mm]ver.west) -- node[lbl,above]{\textcircled{\scriptsize 3} session challenge $N_s$} ([yshift=2mm]hol.east);
+  \draw[arr] (hol.south) |- node[lbl,pos=0.25,left]{\textcircled{\scriptsize 4} embed:\\stego video} (ch.west);
+  \draw[arr] (ch.east) -| node[lbl,pos=0.75,right]{\textcircled{\scriptsize 5} extract,\\verify, consume $N_s$} (ver.south);
+  \draw[arr,dashed] ([yshift=-2mm]hol.east) -- node[lbl,below]{\textcircled{\scriptsize 6} optional disclosure of $p$} ([yshift=-2mm]ver.west);
+\end{tikzpicture}
+\caption{Parties and messages. Steps 1--2 happen once per relation; steps 3--5
+once per video. Only step 4 carries the proof, and it carries it inside the
+video. Step 6 reveals the payload without revealing the commitment's
+randomness.}
+\label{fig:roles}
+\end{figure}
 
 \section{What is proven}
-\plan{Equation: the statement (relation id, parameter id, codec policy,
-positions hash, canonical video digest, session challenge, commitment).}
+
+A proof is a Fiat--Shamir-with-aborts proof of knowledge of an opening of a
+BDLOP commitment $t=(t_1,t_2)$. The statement $x$ of \cref{eq:statement} is an
+input of the Fiat--Shamir hash, so the proof holds only for that $x$:
+\begin{equation}\label{eq:relation}
+\mathcal{R}_x=\Bigl\{\,t \;;\; (\bar r, f)\ \Big|\
+f\in\bar{\mathcal C},\ \infnorm{\bar r}\le 2B,\ f\,t_1=B_1\bar r \Bigr\},
+\qquad
+h=\Hash_{\mathrm{FS}}\bigl(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w\bigr).
+\end{equation}
+Here $\bar{\mathcal C}$ is the set of differences of two challenges and
+$(\bar r,f)$ is a \emph{relaxed opening}; it fixes one message
+$\bar m=t_2-f^{-1}\langle b_2,\bar r\rangle$ (\cref{sec:sec-props}). Because $x$
+contains the canonical video digest, the carrier positions and the session
+challenge, an accepted video says the statements of \cref{tab:proven}.
+
+\begin{table}[ht]
+\centering
+\caption{What an accepted stego video establishes, and what it does not.}
+\label{tab:proven}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.45\linewidth}L@{}}
+\toprule
+Established (under M-SIS, in the ROM) & Not established \\
+\midrule
+Someone who knew an opening of $t$ computed the proof. &
+That the payload is true, or what it means. \\
+The proof was made for this video: its canonical digest $D$ and carrier
+positions $P$. &
+That a camera recorded the video, or that the encoder was honest. \\
+The proof was made after the verifier issued $N_s$, and $N_s$ is used once. &
+Anything about decoded pixels: $D$ covers bitstream syntax. \\
+The relation, parameters and policy are the ones the issuer signed. &
+Who the holder is, in in-band mode (anyone with a live $N_s$ may embed). \\
+Registered mode: the holder knows the opening of a credential the issuer
+signed. &
+That a human is behind a credential beyond the issuer's own vetting. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Adversary and trust assumptions}
-\plan{Table: adversary capability vs. the check that stops it (forge proof,
-replay, transplant to another video, tamper bits, swap registry, malformed
-input). Trust assumptions as a short list.}
+
+The adversary is a classical probabilistic algorithm. It controls every
+channel, chooses covers and payloads, and knows the synchronisation key (no
+property depends on that key being secret). It may ask honest holders to embed
+proofs for statements of its choice, run the verifier, request links and
+disclosures, and have the issuer sign registries containing descriptors it
+chooses. \Cref{tab:attacks} lists what it can try and which check stops it.
+
+\begin{table}[ht]
+\centering
+\caption{Attacks and the mechanism that defeats each. The right column names
+the result in \cref{ch:security}.}
+\label{tab:attacks}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}L>{\raggedright\arraybackslash}p{0.18\linewidth}@{}}
+\toprule
+Attack & Check that stops it & Result \\
+\midrule
+Forge a proof without an opening & Knowledge extraction gives a relaxed opening or an M-SIS solution & \Cref{thm:se} \\
+Move a proof to another video, or edit the video & $D$ and $\Hash(P)$ are inside $x$; verifier recomputes both & \Cref{thm:integrity} \\
+Flip carrier bits or re-chunk the envelope & Extracted chunks must equal the canonical chunking of $E$; CRC-32 & \Cref{thm:integrity} (D1) \\
+Replay an accepted video & One-use $N_s$, atomic consume in the store & \Cref{thm:replay} \\
+Prepare a proof before the session & $N_s$ is a fresh 256-bit value inside $x$ & \Cref{thm:replay} \\
+Swap or roll back the registry & ML-DSA-65 signature, minimum epoch & \Cref{thm:auth} \\
+Impersonate a registered holder & Signed credential $t_c$; one-wayness of honest commitments & \Cref{thm:auth} \\
+Learn the payload & Commitment hides under M-LWE; fixed envelope size & \Cref{thm:hiding} \\
+Malformed or oversized video & Strict parsing; bounded ffmpeg runs; result \texttt{valid=False} & \Cref{ch:impl} \\
+Detect that a video carries a proof & Not a cryptographic property; measured & \Cref{ch:eval} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trust assumptions:
+\begin{itemize}[nosep]
+\item The issuer and the verifier are honest; the session store is
+  linearizable and durable.
+\item Holder corruption is static. Disclosure is the only adaptive corruption,
+  and disclosed commitments are excluded from the winning conditions.
+\item Out of scope: side channels (the code is not constant time), codec bugs,
+  and transport correctness, which is a functional property whose failure
+  only causes rejection.
+\item The analysis is in the classical random-oracle model; no
+  quantum-random-oracle claim is made (\cref{sec:qrom}).
+\item In-band mode does not bind $N_s$ to a prover, so it does not stop a
+  relay: whoever presents a valid video first consumes the session.
+\end{itemize}
 
 \section{Operating modes}
-\plan{Table: in-band vs. registered (where the commitment lives, envelope
-size \SizeEnvInBand{} vs. \SizeEnvRegistered{}~B, what the verifier needs);
-session store vs. offline epoch beacons.}
+
+Two choices are independent: where the commitment lives
+(\cref{tab:modes}) and how freshness is enforced (\cref{tab:freshness}).
+
+\begin{table}[ht]
+\centering
+\caption{In-band and registered modes.}
+\label{tab:modes}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& In-band (\texttt{ZKLB}) & Registered (\texttt{ZKLR}) \\
+\midrule
+Commitment $t$ & Fresh, in the envelope & Credential $t_c$, in the signed registry \\
+Committed message & Payload, up to \ParamMaxPayloadBytes{}~B & Holder's credential \\
+Envelope size & \SizeEnvInBand{}~B & \SizeEnvRegistered{}~B \\
+Verifier needs & Issuer key, registry, sync key & Same, plus the pinned $t_c$ \\
+Adds & Later disclosure of $p$ & Holder authenticity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Freshness modes.}
+\label{tab:freshness}
+\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+& Session store & Epoch beacon & Stateless \\
+\midrule
+Challenge & One per video, from the verifier & One per time window, signed by the issuer & Fixed by the caller \\
+Replay protection & Global (atomic consume) & Per verifier (local ledger) & None \\
+Interaction & Round trip before embedding & None & None \\
+Code & \src{zkp\_sessions.py} & \src{epoch\_challenges.py} & \texttt{allow\_replay=True} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The stateless mode exists for tests and benchmarks; the API raises
+\texttt{ValueError} unless the caller passes \texttt{allow\_replay=True}.

@@ -97,7 +97,7 @@ configuration and the signed registry; ``recomputed'' values come from the
 received bitstream.}
 \label{tab:statement}
 \small
-\begin{tabularx}{\linewidth}{@{}llX@{}}
+\begin{tabularx}{\linewidth}{@{}llL@{}}
 \toprule
 Field & Source & Meaning \\
 \midrule
@@ -115,9 +115,10 @@ $v_c$ video commitment & recomputed & $\mathrm{SHA\text{-}256}(\text{domain}\,\|
 
 All identifiers are computed the same way:
 \begin{equation}
-\mathit{id} = \Hash_{\mathrm{SHA\text{-}2/3}}\bigl(\text{fixed domain string}\,\|\,
-  \text{canonical JSON (sorted keys, no spaces) or fixed-width struct}\bigr).
+\mathit{id} = \Hash\bigl(\text{domain}\,\|\,\text{encoding of pinned values}\bigr),
 \end{equation}
+where $\Hash$ is SHA-256 or SHA3-256, the domain is a fixed string, and the
+encoding is canonical JSON (sorted keys, no spaces) or a fixed-width struct.
 They never hash module paths or class names, so the code can be reorganised
 without changing any identifier. Known-answer tests
 (\src{research/bdlop\_params/kat\_v3.json}) pin the bytes.
@@ -269,8 +270,8 @@ which is what makes a valid proof authenticate the holder.}
 \label{fig:registry}
 \end{figure}
 
-A session challenge is consumed with one conditional SQL update
-(\texttt{UPDATE \dots{} WHERE consumed\_at IS NULL}), so two concurrent
+A session challenge is consumed with one conditional SQL update that
+succeeds only while the row's \texttt{consumed\_at} is still empty, so two concurrent
 verifications of the same video cannot both succeed. For verifiers without a
 live session service, the issuer can publish signed \emph{epoch beacons}; the
 challenge is derived from the signed fields, and a per-verifier ledger rejects
@@ -287,7 +288,7 @@ anything about the video itself is only ever a rejection with a reason.
 \caption{Verification checks in order, and the result of a failure.}
 \label{tab:rules}
 \small
-\begin{tabularx}{\linewidth}{@{}rXl@{}}
+\begin{tabularx}{\linewidth}{@{}rLl@{}}
 \toprule
 \# & Check & On failure \\
 \midrule

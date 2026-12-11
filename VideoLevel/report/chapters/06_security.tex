@@ -1,32 +1,311 @@
 \chapter{Parameters and Security Analysis}\label{ch:security}
 
-\section{Parameter set}
+This chapter gives the concrete parameters, the cost of the best known
+attacks on them, and the security statements with their proof ideas. Full
+proofs are in \cref{app:proofs}. All results are in the classical
+random-oracle model (ROM).
+
+\section{Commitment and opening proof}\label{sec:scheme}
+
+Let $\mathcal R=\Z[X]/(X^N+1)$ and $\Rq=\mathcal R/q\mathcal R$. The
+commitment key $\mathsf{ck}=(B_1,b_2)$ is expanded from a fixed public seed:
+\begin{equation}\label{eq:bdlop}
+B_1=[\,I_n\mid B_1'\,]\in\Rq^{n\times k},\quad
+b_2=[\,0^n\mid 1\mid b_2'\,]\in\Rq^{1\times k},\quad
+\Com(m;r)=(t_1,t_2)=\bigl(B_1r,\ \langle b_2,r\rangle+m\bigr),
+\end{equation}
+with $k=n+\lambda+1$ and $r\in S_1^k$ (coefficients in $\{-1,0,1\}$).
+Challenges have $\kappa$ coefficients equal to $\pm1$:
+$\Cset=\{c\in\mathcal R:\infnorm{c}=1,\ \norm{c}_1=\kappa\}$, so
+$|\Cset|=\binom{N}{\kappa}2^{\kappa}$. \Cref{fig:fsa} is the opening proof.
+Masks are uniform on $Y=[-\gamma+1,\gamma]^{kN}$ and a response is kept only
+if it lies in $Z=[-B,B]^{kN}$ with $B=\gamma-\kappa-1$; then $z$ is uniform on
+$Z$ whatever $r$ and $c$ are, which is what makes the proof zero-knowledge.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \node[blk,align=left,text width=70mm,anchor=north west] (p) at (0,0) {%
+  \textbf{Prover} $\mathsf P(x,t,r)$\\[2pt]
+  for $i=1,\dots,\Amax$:\\
+  \quad $y\leftarrow Y$ \hfill (hedged mask key)\\
+  \quad $w=B_1y$\\
+  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w)$\\
+  \quad $c=G(h)\in\Cset$ \hfill (\textsf{SampleInBall})\\
+  \quad $z=y+cr$\\
+  \quad if $\infnorm{z}\le B$: return $\pi=(h,z)$\\
+  return $\bot$};
+  \node[blkg,align=left,text width=55mm,anchor=north west] (v) at (76mm,0) {%
+  \textbf{Verifier} $\mathsf V(x,t,\pi)$\\[2pt]
+  parse $\pi=(h,z)$ strictly\\
+  reject if $\infnorm{z}>B$\\
+  $c=G(h)$\\
+  $w'=B_1z-c\,t_1$ \hfill ($=B_1y$)\\
+  accept iff\\
+  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w')$};
+  \draw[arr] (p.east |- v.west) -- node[lbl,above]{$\pi$} (v.west);
+\end{tikzpicture}
+\caption{Fiat--Shamir with aborts for knowledge of an opening of $t$
+(\src{src/lattice\_zk/opening\_proof.py}). The statement $x$ enters the hash,
+so the proof is bound to it. Each attempt succeeds with probability
+$p_{\mathrm{acc}}=\ParamAcceptance$ ($\ParamExpectedAttempts$ attempts on
+average).}
+\label{fig:fsa}
+\end{figure}
+
 \begin{table}[ht]
 \centering
-\caption{Production parameter set \texttt{\ParamSet} (from \src{src/lattice\_zk/params.py}).}
+\caption{Production parameter set \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
 \label{tab:params}
 \input{generated/tables/params}
 \end{table}
 
-\section{Concrete security}
+\section{Concrete security}\label{sec:concrete}
+
+Binding reduces to Module-SIS on $B_1'$ with norm bound $\beta=8\kappa B$;
+hiding reduces to Module-LWE with secret and error in $S_1$.
+\Cref{tab:estimates} gives the cost of the best known attacks from two
+independent estimators. Both instances are above 128 bits against quantum
+attacks. The claimed hiding level is the lowest figure (dual hybrid), not the
+pq-crystals one.
+
 \begin{table}[ht]
 \centering
-\caption{Estimated cost of the best known attacks, in $\log_2$ operations
+\caption{Cost of the best known attacks, in $\log_2$ operations
 (\src{research/bdlop\_params/}). Claimed level: binding from the pq-crystals
-estimate; hiding from the lowest figure (dual hybrid), rounded down.}
+estimate; hiding from the lowest figure, rounded down.}
 \label{tab:estimates}
 \input{generated/tables/estimates}
 \end{table}
-\plan{Short text: binding rests on M-SIS, hiding on M-LWE; the lower
-dual-hybrid figure is the one claimed.}
 
-\section{Security properties}
-\plan{Theorem statements with one-paragraph proof ideas: zero knowledge of
-the aborting proof; knowledge soundness bound to the video statement; relaxed
-binding; payload hiding; replay resistance; registered-mode authenticity;
-video integrity. Assumptions: ROM, no QROM claim. Full proofs:
-\cref{app:proofs}.}
+\begin{table}[ht]
+\centering
+\caption{Derived quantities used in the bounds of \cref{sec:sec-props}.}
+\label{tab:sec-numbers}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Challenge space $|\Cset|$ & $2^{\ParamChallengeBits}$ \\
+Fiat--Shamir seed $h$ & 256 bits \\
+Acceptance $p_{\mathrm{acc}}=\bigl((2B+1)/2\gamma\bigr)^{kN}$, $kN=\ParamKN$ & \ParamAcceptance \\
+Acceptance of the equality proof, $p_{\mathrm{acc}}^2$ & \ParamEqAcceptance \\
+Attempt cap $\Amax$ (opening; equality) & \ParamAttemptCap; \ParamEqAttemptCap \\
+Prover failure $(1-p_{\mathrm{acc}})^{\Amax}$ (opening; equality) & $2^{\ParamAbortFailBits}$; $2^{\ParamEqAbortFailBits}$ \\
+Min-entropy of $w$, $\eta=nN\log_2(2B+1)$ & \ParamEta{} bits \\
+M-SIS norm bound $\beta=8\kappa B$ & $\ParamBeta\approx2^{\ParamBetaBits}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Known discrepancies}
-\plan{Table D1--D11: issue, fix or status (from
-\src{docs/proofs/security\_appendix.tex}).}
+\section{Security properties}\label{sec:sec-props}
+
+\Cref{tab:assumptions} lists what each property rests on. $Q_H$ counts random
+oracle queries, $Q_P$ honest proofs, $Q_I$ issued sessions.
+
+\begin{table}[ht]
+\centering
+\caption{Assumptions behind each property.}
+\label{tab:assumptions}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Property & M-SIS & M-LWE & ML-DSA & SHA-2 CR & ROM \\
+\midrule
+Zero knowledge (\cref{lem:sim}) & & & & & \checkmark \\
+Knowledge soundness (\cref{thm:se}) & \checkmark & & & & \checkmark \\
+Binding (\cref{thm:binding}) & \checkmark & & & & \\
+Hiding (\cref{thm:hiding}) & & \checkmark & & & \checkmark \\
+Replay resistance (\cref{thm:replay}) & & & & \checkmark & \checkmark \\
+Authenticity (\cref{thm:auth}) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+Linkage (\cref{thm:link}) & \checkmark & \checkmark & & & \checkmark \\
+Integrity (\cref{thm:integrity}) & \checkmark & \checkmark & & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Invertible challenge differences]\label{lem:invertible}
+Every $f\in\Cdiff=\{c-c':c\neq c'\in\Cset\}$ is invertible in $\Rq$.
+\end{lemma}
+\noindent\emph{Idea.} $q\equiv5\pmod 8$, so $X^N+1$ splits into two
+irreducible factors mod $q$, and every nonzero $y$ with
+$\infnorm{y}<\sqrt{q/2}\approx23\,170$ is invertible
+\citep{ref:ls18}; here $\infnorm{f}\le2$.
+
+\begin{definition}[Relaxed opening]\label{def:relaxed}
+A relaxed opening of $t$ is $(\bar r,f)$ with $f\in\Cdiff$,
+$\infnorm{\bar r}\le2B$ and $ft_1=B_1\bar r$. Its message is
+$\bar m=t_2-f^{-1}\langle b_2,\bar r\rangle$, unique by \cref{lem:invertible}.
+An honest opening is $(r,1)$ with $r\in S_1^k$.
+\end{definition}
+
+\begin{lemma}[Zero knowledge]\label{lem:sim}
+A simulator that knows only $(x,t)$ and programs $\Hash_{\mathrm{FS}}$ outputs
+proofs whose joint distribution with the oracles is within
+\begin{equation}\label{eq:epszk}
+\epszk(Q_P,Q_H)=2Q_P(Q_H+Q_P)\,2^{-256}+(\Amax+1)\,Q_P\bigl(Q_H+(\Amax+1)Q_P\bigr)\,2^{-\eta}
+\end{equation}
+of $Q_P$ real proofs. The same holds for the equality proof with
+$p_{\mathrm{acc}}^2$.
+\end{lemma}
+\noindent\emph{Idea.} Acceptance does not depend on the witness or on $c$, so
+the simulator samples the number of attempts from a truncated geometric law,
+then $h$ and $z\leftarrow Z$, sets $w=B_1z-G(h)t_1$ and programs the oracle.
+The delicate part is the oracle queries of rejected attempts, which earlier
+analyses of Fiat--Shamir with aborts mishandled \citep{ref:barbosa,ref:devevey}; here they
+are covered because each hidden query contains $w=B_1y$ with min-entropy at
+least $\eta$.
+
+\begin{theorem}[Knowledge soundness bound to the statement]\label{thm:se}
+If an adversary makes the verifier accept a video whose triple $(x^*,t^*,\pi^*)$
+was not produced by an honest prover, with probability $\varepsilon$, then an
+extractor that runs it twice outputs $x^*$ and a relaxed opening of $t^*$ with
+probability $\varepsilon_{\mathsf{ext}}$, where
+\begin{equation}\label{eq:se}
+\varepsilon\le\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}
++\sqrt{Q_H\bigl(\varepsilon_{\mathsf{ext}}+Q_H2^{-256}+2^{-257}\bigr)}.
+\end{equation}
+\end{theorem}
+\noindent\emph{Idea.} Replace honest proofs by simulated ones. Reusing a
+programmed point gives $B_1(z^*-z_i)=0$, an M-SIS solution. Otherwise the
+forking lemma \citep{ref:bn06} gives two accepting proofs with the same
+$(x^*,t^*,w^*)$ and different challenges, hence $B_1(z-z')=(c-c')t_1^*$: a
+relaxed opening. Because the forked query contains $x^*$, the opening is bound
+to the statement the verifier recomputed. The square root is the usual cost of
+rewinding: with $Q_H=2^{64}$, an extraction probability of $2^{-128}$ bounds
+$\varepsilon$ by about $2^{-32}$.
+
+\begin{theorem}[Binding for relaxed openings]\label{thm:binding}
+No adversary outputs $t$ and two openings of $t$ (honest or relaxed) with
+different messages, except with probability $\Adv^{\MSIS}$.
+\end{theorem}
+\noindent\emph{Idea.} $x=f'\bar r-f\bar r'$ satisfies $B_1x=0$, is nonzero by
+\cref{lem:invertible}, and has norm at most $\beta$.
+
+Together, \cref{thm:se,thm:binding} say that whoever produced an accepted
+in-band video is bound to one message $\bar m$, and any later disclosure that
+verifies reveals $p$ with $\mathsf{enc}(p)=\bar m$. A disclosure is $p$ plus an
+equality proof between $t$ and $\Com(\mathsf{enc}(p);0)$, so the recipient
+learns $p$ but no opening of $t$.
+
+\begin{lemma}[One-wayness of honest commitments]\label{lem:row}
+Given $Q$ honest commitments $t^{(j)}=\Com(m_j;r_j)$, no adversary outputs a
+relaxed opening of any of them, except with probability
+$\Adv^{\mathsf{row}}_Q=\Adv^{\MSIS}+Q\bigl(\Adv^{\MLWE}+3^{kN}q^{-(n+1)N}\bigr)$.
+\end{lemma}
+\noindent\emph{Idea.} $x=fr_j-\bar r$ is either a nonzero M-SIS solution, or
+zero, in which case the adversary recovered $r_j$, which an M-LWE
+distinguisher planted at a guessed $j$ detects.
+
+\begin{theorem}[Payload hiding]\label{thm:hiding}
+For payloads of at most \ParamMaxPayloadBytes{} bytes,
+$\Adv^{\mathsf{ind}}\le2\,\epszk(Q_P+1,Q_H)+2\,\Adv^{\MLWE}$.
+\end{theorem}
+\noindent\emph{Idea.} $P$ and $D$ are fixed from a placeholder before the proof,
+and the envelope has a fixed size, so the video depends on $p$ only through
+$E$. Simulate the proof, then replace $t$ by uniform values with one M-LWE
+step. Hiding covers the payload, not the fact that a payload exists; the latter
+is a steganographic property, measured in \cref{ch:eval}.
+
+\begin{theorem}[Replay resistance]\label{thm:replay}
+With a session store, the probability that (i) two verifications accept the
+same $N_s$ or (ii) a verification accepts an $N_s$ that was not issued for
+these pins, or has expired, is at most $\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+Q_I^2\,2^{-257}$.
+The probability that (iii) an accepted proof was computed from an oracle query
+made before $N_s$ was issued is at most $Q_HQ_I\,2^{-256}$.
+\end{theorem}
+\noindent\emph{Idea.} (i) and (ii) follow from the store: rows exist only for
+issued challenges and consumption is one conditional \texttt{UPDATE} inside a
+write transaction. (iii) holds because $N_s$ is part of $x$, so an earlier
+query predicts a uniform 256-bit value. A stateless verifier loses (i): a
+non-interactive proof is transferable.
+
+\begin{theorem}[Registered-mode authenticity]\label{thm:auth}
+An adversary that makes a verifier accept a video under a credential that the
+issuer never registered, or under an honest holder's undisclosed credential,
+succeeds with probability at most
+\begin{equation}\label{eq:auth}
+\Adv^{\mathsf{euf\text{-}cma}}_{\mathsf{ML\text{-}DSA}}+\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}
++\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}
++\sqrt{Q_H\bigl(\Adv^{\mathsf{row}}_{Q_C}+Q_H2^{-256}+2^{-257}\bigr)}.
+\end{equation}
+\end{theorem}
+\noindent\emph{Idea.} An unregistered credential needs an ML-DSA forgery or a
+SHA-256 collision in the descriptor's key hash. An honest credential needs a
+relaxed opening of it, which \cref{thm:se} extracts and \cref{lem:row} rules
+out. The claim is about credentials: the link to a person is only as strong as
+the issuer's vetting. An optional holder digest in the descriptor names both.
+
+\begin{theorem}[Linkage]\label{thm:link}
+A forged equality proof between commitments to different messages succeeds
+with the bound of \cref{thm:se} with $\varepsilon_{\mathsf{ext}}\le\Adv^{\MSIS}$;
+the linked commitments hide their common payload up to
+$2\,\epszk(Q_P+1,Q_H)+4\,\Adv^{\MLWE}$.
+\end{theorem}
+
+\begin{theorem}[Video integrity]\label{thm:integrity}
+Let an honest embedding produce $V_h$ for session $N_s$ and commitment $t$.
+If an adversary outputs $V^*$ accepted for $N_s$ with the same commitment, then
+$\mathsf{Canon}(V^*)=\mathsf{Canon}(V_h)$, $P^*=P_h$ and $E^*=E_h$, except with
+probability at most
+\begin{equation}\label{eq:integrity}
+4\,\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}
++\sqrt{Q_H\bigl(\Adv^{\mathsf{row}}_{Q_P}+Q_H2^{-256}+2^{-257}\bigr)}.
+\end{equation}
+\end{theorem}
+\noindent\emph{Idea.} If $x^*\ne x_h$, the triple is new and extraction opens an
+honest commitment. If $x^*=x_h$, the positions hash and $D$ match; the digest
+serialization is uniquely decodable and a carrier level is
+$\mathrm{sgn}(\ell)(2\lfloor|\ell|/2\rfloor+b)$, so $(D,P,E)$ fixes the
+segmentation, every byte outside carrier blocks, and every carrier block's
+coefficients. This needs the carrier bits to be the unique encoding of $E$,
+which the canonical-chunking check enforces (D1).
+
+What integrity does \emph{not} cover: bytes that do not survive the pinned
+segmenter (container data, other streams); alternative CAVLC codewords for the
+same coefficient vector; the emulation-prevention layer (the digest covers
+RBSP); decoded pixels. In in-band mode, anyone with a live $N_s$ can re-embed
+an edited video under a fresh commitment of their own; integrity binds content
+to a commitment, not to a person.
+
+\section{Quantum adversaries}\label{sec:qrom}
+
+Every statement above is classical-ROM. Rewinding (\cref{thm:se}) and adaptive
+programming (\cref{lem:sim}) do not carry over to the quantum ROM as stated.
+QROM analyses of Fiat--Shamir exist for suitable $\Sigma$-protocols
+\citep{ref:dfms19,ref:lz19}, but their hypotheses have not been checked for the
+relaxed extractor and aborting prover used here. The claim is therefore
+``plausibly post-quantum'': every reduction targets M-SIS, M-LWE, ML-DSA or hash
+collisions, none of which has a known efficient quantum attack at these
+parameters.
+
+\section{Known discrepancies}\label{sec:discrepancies}
+
+A line-by-line check of the specification against the code found eleven items
+(\cref{tab:discrepancies}). Each fix came with a negative test.
+
+\begin{table}[ht]
+\centering
+\caption{Specification--code discrepancies (\src{docs/proofs/security\_appendix.tex}).
+Severity: M medium, L low, I informational.}
+\label{tab:discrepancies}
+\small
+\begin{tabularx}{\linewidth}{@{}l c L L@{}}
+\toprule
+& Sev. & Issue & Status \\
+\midrule
+D1 & M & A single-chunk envelope let the 16-bit \texttt{chunk\_size} field and its CRC be rewritten: up to 48 carriers changed with $E$, $P$, $D$ unchanged. & Fixed: extracted chunks must equal the canonical chunking under the pinned size. \\
+D2 & M & Registered descriptor bound a commitment, not a holder. & Fixed: optional holder digest in the descriptor. \\
+D3 & M & Disclosure revealed the randomness $r$, letting the recipient prove anew. & Fixed: zero-randomness equality proof. \\
+D4 & L & Equality proof reused the cap 512 with $p_{\mathrm{acc}}^2$ (failure $2^{-35}$). & Fixed: own cap \ParamEqAttemptCap{} ($2^{\ParamEqAbortFailBits}$). \\
+D5 & L & Digest scope: untagged raw segments, RBSP after the stop bit, unpinned segmenter. & Fixed in codec policy v2; v1 kept byte-identical. \\
+D6 & L & API accepted pins and credential separately. & Fixed: verifier recomputes the relation id. \\
+D7 & I & Hedged-mask hash had no domain tag. & Fixed (tag, protocol label, parameter id). \\
+D8 & I & Unreduced commitments accepted by the serializer. & Fixed: range check in \texttt{Commitment}. \\
+D9 & I & One global commitment key for all users. & Open (amortized precomputation). \\
+D10 & I & \texttt{verify\_statement\_binding} serves only the legacy suite. & Open; production uses \texttt{pins\_from\_registry}. \\
+D11 & I & Spec wording of a bijection; one citation unchecked. & Wording fixed; citation open. \\
+\bottomrule
+\end{tabularx}
+\end{table}

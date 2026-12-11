@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import glob
 import json
+import math
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -29,6 +30,7 @@ RESEARCH = ROOT / "research" / "bdlop_params"
 OUT = REPORT / "generated"
 
 sys.path.insert(0, str(ROOT))
+from src.lattice_zk import equality_proof, opening_proof  # noqa: E402
 from src.lattice_zk import params as P  # noqa: E402
 
 
@@ -72,6 +74,22 @@ def parameter_numbers(m: Macros) -> None:
     m.add("ParamAcceptance", f"{p.acceptance_probability:.4f}", src)
     m.add("ParamExpectedAttempts", f"{1 / p.acceptance_probability:.2f}", src)
     m.add("ParamMaxPayloadBytes", num(p.max_payload_bytes), src)
+
+    # Derived quantities used by the security bounds (docs/proofs/security.tex, Table 1).
+    kn = p.width * p.degree
+    p_acc = p.acceptance_probability
+    m.add("ParamResponseBound", num(p.response_bound), src)
+    m.add("ParamBeta", num(p.binding_norm_bound), src)
+    m.add("ParamBetaBits", f"{math.log2(p.binding_norm_bound):.2f}", src)
+    m.add("ParamEta", num(p.msis_rank * p.degree * math.log2(2 * p.response_bound + 1), 2), src)
+    m.add("ParamKN", num(kn), src)
+    m.add("ParamEqAcceptance", f"{p_acc ** 2:.4f}", src)
+    m.add("ParamAttemptCap", num(opening_proof.MAX_ATTEMPTS), "src/lattice_zk/opening_proof.py")
+    m.add("ParamEqAttemptCap", num(equality_proof.MAX_ATTEMPTS), "src/lattice_zk/equality_proof.py")
+    m.add("ParamAbortFailBits",
+          f"{opening_proof.MAX_ATTEMPTS * math.log2(1 - p_acc):.1f}", "derived")
+    m.add("ParamEqAbortFailBits",
+          f"{equality_proof.MAX_ATTEMPTS * math.log2(1 - p_acc ** 2):.1f}", "derived")
 
 
 def write_params_table() -> None:

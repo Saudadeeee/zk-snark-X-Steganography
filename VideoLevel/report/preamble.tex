@@ -21,6 +21,7 @@
 % ---------------------------------------------------------------- tables, figures
 \usepackage{booktabs}
 \usepackage{tabularx}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}  % ragged-right X column
 \usepackage{multirow}
 \usepackage{graphicx}
 \graphicspath{{figures/}{../benchmark/results/v3/report/figures/}}
@@ -68,9 +69,26 @@
 \newcommand{\infnorm}[1]{\lVert #1 \rVert_\infty}
 \newcommand{\vect}[1]{\bm{#1}}
 \newcommand{\Hash}{\mathsf{H}}
+\newcommand{\Com}{\mathsf{Com}}
+\newcommand{\Adv}{\mathsf{Adv}}
+\newcommand{\MSIS}{\mathsf{MSIS}}
+\newcommand{\MLWE}{\mathsf{MLWE}}
+\newcommand{\epszk}{\varepsilon_{\mathsf{zk}}}
+\newcommand{\Amax}{A_{\max}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Cdiff}{\bar{\mathcal{C}}}
 
-% Source-file reference, e.g. \src{src/lattice_zk/video_pipeline.py}
-\newcommand{\src}[1]{\texttt{\small #1}}
+% Source-file reference, e.g. \src{src/lattice\_zk/video\_pipeline.py}.
+% Line breaks are allowed after "/" and "_" so long paths do not overflow.
+\ExplSyntaxOn
+\tl_new:N \l__report_src_tl
+\NewDocumentCommand{\src}{m}{
+  \tl_set:Nn \l__report_src_tl {#1}
+  \tl_replace_all:Nnn \l__report_src_tl {/} {/\allowbreak}
+  \tl_replace_all:Nnn \l__report_src_tl {\_} {\_\allowbreak}
+  {\small\ttfamily \tl_use:N \l__report_src_tl}
+}
+\ExplSyntaxOff
 
 % ---------------------------------------------------------------- drafting
 % \plan{...} shows planned content while the report is being written.
