@@ -20,7 +20,7 @@ from src.robust import features
 from src.robust import pipeline as robust
 
 ROOT = Path(__file__).resolve().parents[2]
-FOREMAN = "data/raw/foreman_cif_300f.y4m"
+COVER = "data/raw/coastguard_cif.y4m"
 CONTAINER = "data/raw/container_cif.y4m"
 
 
@@ -30,8 +30,8 @@ def _ffmpeg(*arguments: str) -> None:
 
 @pytest.fixture(scope="module")
 def short_cover(tmp_path_factory) -> Path:
-    path = tmp_path_factory.mktemp("robust") / "foreman30.y4m"
-    _ffmpeg("-i", str(ROOT / FOREMAN), "-frames:v", "30", str(path))
+    path = tmp_path_factory.mktemp("robust") / "coastguard30.y4m"
+    _ffmpeg("-i", str(ROOT / COVER), "-frames:v", "30", str(path))
     return path
 
 
@@ -59,7 +59,7 @@ def _fingerprint(path, spec):
     return features.compute(decoded.y, spec, decoded.u, decoded.v)
 
 
-@pytest.mark.needs_data(FOREMAN)
+@pytest.mark.needs_data(COVER)
 def test_fingerprint_is_stable_under_crf23(short_cover, tmp_path) -> None:
     transcoded = tmp_path / "crf23.mp4"
     _ffmpeg("-i", str(short_cover), "-c:v", "libx264", "-crf", "23", str(transcoded))
@@ -93,7 +93,7 @@ def test_stream_info_validation() -> None:
     assert video_io.file_url("clip.mp4").startswith("file:") and video_io.file_url("-x.mp4").endswith("-x.mp4")
 
 
-@pytest.mark.needs_data(FOREMAN)
+@pytest.mark.needs_data(COVER)
 def test_decode_budget_and_output_hygiene(short_cover, tmp_path, issuer) -> None:
     prefix = video_io.decode(short_cover, max_frames=5)
     assert prefix.frames == 5 and prefix.u.shape == (5, 144, 176)
@@ -125,7 +125,7 @@ def test_decode_budget_and_output_hygiene(short_cover, tmp_path, issuer) -> None
     assert video_io.decode(dashed, max_frames=2).frames == 2
 
 
-@pytest.mark.needs_data(FOREMAN)
+@pytest.mark.needs_data(COVER)
 def test_toy_in_band_round_trip_survives_recompression(short_cover, tmp_path, issuer) -> None:
     profile = robust.RobustProfile.recommended(registered=False)
     pins = _pins(issuer, TOY, profile)
@@ -156,7 +156,7 @@ def test_toy_in_band_round_trip_survives_recompression(short_cover, tmp_path, is
     assert not verify(stego, session_store=None, allow_replay=True, expected_session=b"x" * 32).valid
 
 
-@pytest.mark.needs_data(FOREMAN)
+@pytest.mark.needs_data(COVER)
 def test_toy_registered_profile_rejects_tampering(short_cover, tmp_path, issuer) -> None:
     profile = robust.RobustProfile.recommended(registered=True)
     credential = _credential(TOY)

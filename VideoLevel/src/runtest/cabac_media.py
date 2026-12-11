@@ -18,17 +18,17 @@ RAW = ROOT / "data" / "raw"
 
 _X264_G1 = ["-c:v", "libx264", "-coder", "1", "-g", "1", "-bf", "0", "-preset", "medium"]
 CLIPS: dict[str, tuple[str, list[str]]] = {
-    "foreman_cif_cabac_main_g1_30f.h264": (
-        "foreman_cif_300f.y4m", ["-frames:v", "30", *_X264_G1, "-profile:v", "main", "-qp", "22"]),
-    "foreman_cif_cabac_high_g1_30f.h264": (
-        "foreman_cif_300f.y4m",
+    "coastguard_cif_cabac_main_g1_30f.h264": (
+        "coastguard_cif.y4m", ["-frames:v", "30", *_X264_G1, "-profile:v", "main", "-qp", "22"]),
+    "coastguard_cif_cabac_high_g1_30f.h264": (
+        "coastguard_cif.y4m",
         ["-frames:v", "30", *_X264_G1, "-profile:v", "high", "-qp", "22", "-x264-params", "8x8dct=1"]),
-    "foreman_cif_cabac_high_g8_48f.h264": (
-        "foreman_cif_300f.y4m",
+    "coastguard_cif_cabac_high_g8_48f.h264": (
+        "coastguard_cif.y4m",
         ["-frames:v", "48", "-c:v", "libx264", "-coder", "1", "-profile:v", "high", "-g", "8",
          "-keyint_min", "8", "-sc_threshold", "0", "-qp", "22", "-preset", "medium"]),
-    "foreman_cif_cabac_high_g1_300f.h264": (
-        "foreman_cif_300f.y4m", [*_X264_G1, "-profile:v", "high", "-qp", "22"]),
+    "coastguard_cif_cabac_high_g1_300f.h264": (
+        "coastguard_cif.y4m", [*_X264_G1, "-profile:v", "high", "-qp", "22"]),
     "container_cif_cabac_high_slices4_12f.h264": (
         "container_cif.y4m",
         ["-frames:v", "12", *_X264_G1, "-profile:v", "high", "-qp", "26", "-x264-params", "slices=4"]),

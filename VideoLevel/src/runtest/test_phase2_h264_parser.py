@@ -2,7 +2,7 @@
 test_phase2_h264_parser.py - Phase 2: H.264 Bitstream Parsing & CAVLC Block Extraction
 
 Tests:
-  1. video_file_exists         - test video is present
+  1. video_file_exists         - synthetic test clip (ffmpeg testsrc2, CAVLC) is made
   2. nal_units_found           - parser.parse() returns > 0 NAL units
   3. sps_pps_present           - SPS (type 7) and PPS (type 8) both detected
   4. idr_frames_detected       - at least 1 IDR slice (type 5) present
@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from src.runtest._helpers import section, run_test, summarise, get_video
+from src.runtest._helpers import section, run_test, summarise, synthetic_cavlc_clip
 
 from src.bitstream.h264          import H264BitstreamParser
 from src.bitstream.h264 import TraceableCAVLCParser
@@ -28,7 +28,6 @@ from src.bitstream.bitstream_ops import BitstreamReconstructor
 
 # -- Fixtures (parsed once, reused across tests) ------------------------- #
 
-VIDEO = get_video('foreman_cif_q22_g1.h264')
 _parsed   = None   # (nal_units, sps, pps)
 _traceable = None  # (coefficients, nC_map, nal_length_map)
 
@@ -37,7 +36,7 @@ def _ensure_parsed():
     global _parsed
     if _parsed is not None:
         return
-    parser = H264BitstreamParser(VIDEO)
+    parser = H264BitstreamParser(synthetic_cavlc_clip())
     parser.parse()
     rec = BitstreamReconstructor()
     sps = pps = None
@@ -88,8 +87,9 @@ def _ensure_traceable():
 # -- Tests -------------------------------------------------------------- #
 
 def t_video_file_exists():
-    assert os.path.exists(VIDEO), f"Test video not found: {VIDEO}"
-    assert os.path.getsize(VIDEO) > 0, "Test video is empty"
+    video = synthetic_cavlc_clip()
+    assert os.path.exists(video), f"Test video not found: {video}"
+    assert os.path.getsize(video) > 0, "Test video is empty"
 
 
 def t_nal_units_found():

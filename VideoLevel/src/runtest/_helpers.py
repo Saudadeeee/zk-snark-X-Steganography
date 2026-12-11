@@ -7,10 +7,13 @@ Usage in every test file:
 """
 
 from dataclasses import dataclass
+import atexit
 import io
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 
 
 # -- Path setup ----------------------------------------------------------- #
@@ -32,6 +35,34 @@ def setup_path():
 
 def get_video(name: str = 'foreman_cif_q22_g1.h264') -> str:
     return os.path.join(get_project_root(), 'data', 'encoded', name)
+
+
+_synthetic_dir = None
+
+
+def synthetic_cavlc_clip(frames: int = 48, gop: int = 8) -> str:
+    """Encode a small CIF Baseline (CAVLC) clip from ffmpeg's testsrc2 and return its path.
+
+    The clip is made once per process in a temporary folder that is removed at exit, so
+    suites that use it need no file under data/. Calls SKIP when ffmpeg is missing, so
+    call it from inside a test function run by run_test.
+    """
+    global _synthetic_dir
+    if shutil.which('ffmpeg') is None:
+        SKIP('synthetic clip', 'ffmpeg not on PATH')
+    if _synthetic_dir is None:
+        _synthetic_dir = tempfile.mkdtemp(prefix='zkstego-clips-')
+        atexit.register(shutil.rmtree, _synthetic_dir, True)
+    path = os.path.join(_synthetic_dir, f'testsrc2_cif_g{gop}_{frames}f.h264')
+    if not os.path.exists(path):
+        subprocess.run(
+            ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
+             '-f', 'lavfi', '-i', 'testsrc2=size=352x288:rate=30', '-frames:v', str(frames),
+             '-c:v', 'libx264', '-profile:v', 'baseline', '-g', str(gop), '-keyint_min', str(gop),
+             '-sc_threshold', '0', '-bf', '0', '-qp', '22', '-threads', '1', '-f', 'h264', path],
+            check=True, timeout=120,
+        )
+    return path
 
 
 def get_output(name: str) -> str:

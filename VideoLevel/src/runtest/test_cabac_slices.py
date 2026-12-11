@@ -24,8 +24,8 @@ from src.runtest.cabac_media import cabac_clip, psnr_y, strict_decode_errors
 from src.transport.cabac_sync import CabacMagnitudeContract, _analyze, inspect_cabac_segment
 
 CLIPS = [
-    "foreman_cif_cabac_main_g1_30f.h264",
-    "foreman_cif_cabac_high_g1_30f.h264",
+    "coastguard_cif_cabac_main_g1_30f.h264",
+    "coastguard_cif_cabac_high_g1_30f.h264",
     "container_cif_cabac_high_slices4_12f.h264",
     "akiyo_cif_cabac_main_crf18_aq_12f.h264",
     "football_cif_cabac_high_qp4_6f.h264",
@@ -151,7 +151,7 @@ def test_i_pcm_macroblocks_decode_to_their_exact_samples(tmp_path) -> None:
 
 
 def _encode(path: Path, *options: str) -> Path:
-    raw = cabac_clip("foreman_cif_cabac_main_g1_30f.h264")
+    raw = cabac_clip("coastguard_cif_cabac_main_g1_30f.h264")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(raw), "-frames:v", "2",
                     *options, str(path)], check=True, capture_output=True)
     return path
@@ -174,7 +174,7 @@ def test_unsupported_streams_are_refused(tmp_path) -> None:
 
 
 def test_gop_stream_needs_the_inter_raw_policy() -> None:
-    data = cabac_clip("foreman_cif_cabac_high_g8_48f.h264").read_bytes()
+    data = cabac_clip("coastguard_cif_cabac_high_g8_48f.h264").read_bytes()
     with pytest.raises(ValueError, match="non-IDR slice in an all-intra"):
         inspect_cabac_segment(data, "all-intra")
     structure = inspect_cabac_segment(data, "idr-carriers-inter-raw-v1")

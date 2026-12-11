@@ -9,7 +9,7 @@ Tests:
   5. sign_bit_positions_marked_neg  - sign-bit positions use ~coeff_idx convention
   6. embed_extract_roundtrip        - embed N random bytes -> extract -> byte-perfect
   7. zero_coeffs_never_modified     - embedding never changes a 0-coeff to non-zero
-  8. capacity_covers_groth16_blob   - raw capacity >= 2192 bits (274-byte Groth16 blob)
+  8. single_idr_capacity_nonzero    - the first IDR has at least one embeddable block
 
 Run:
     python src/runtest/test_phase3_safety_embed.py
@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from src.runtest._helpers import section, run_test, summarise, get_video
+from src.runtest._helpers import section, run_test, summarise, synthetic_cavlc_clip
 
 from src.core.stego import CAVLCSafetyFilter
 from src.core.stego import PayloadEmbedder
@@ -31,8 +31,6 @@ from src.bitstream.bitstream_ops   import BitstreamPatcher
 
 # -- Extract real blocks from video (shared fixture) --------------------- #
 
-VIDEO = get_video('foreman_cif_q22_g1.h264')
-
 _blocks_cache = None   # (coefficients, nC_map, nal_length_map, t1_override_map)
 
 
@@ -41,7 +39,7 @@ def _get_blocks():
     if _blocks_cache is not None:
         return _blocks_cache
 
-    parser = H264BitstreamParser(VIDEO)
+    parser = H264BitstreamParser(synthetic_cavlc_clip())
     parser.parse()
     rec = BitstreamReconstructor()
     sps = pps = None
@@ -218,8 +216,7 @@ def t_zero_coeffs_never_modified():
                     f"Zero at ({mb},{bi},{idx}) was changed to {v} during embedding"
 
 
-def t_capacity_covers_groth16_blob():
-    from src.legacy.zk_proof import blob_bit_length
+def t_single_idr_capacity_nonzero():
     coefficients, nC_map, nal_length_map, t1_omap = _get_blocks()
     sf   = CAVLCSafetyFilter()
     spos = sf.get_safe_positions(
@@ -227,18 +224,9 @@ def t_capacity_covers_groth16_blob():
         nC_map=nC_map, nal_length_map=nal_length_map,
         t1_override_map=t1_omap,
     )
-    # Only 1 bit per block (max_modifications_per_block=1)
-    from collections import Counter
+    # One bit per block (max_modifications_per_block=1).
     blocks_with_safe = len({(mb, bi) for mb, bi, _ in spos})
-    capacity_bits = blocks_with_safe   # 1 bit per block
-    # Note: single-IDR capacity may be lower than full video - check sufficient
-    required_bits = blob_bit_length(b"Hello ZK-Stego")   # 2192 bits
-    # Single IDR may not hold 2192 bits; use full video _get_blocks only covers IDR-1.
-    # We just assert capacity > 0 and print a note when it's below full blob size.
-    assert capacity_bits > 0, "Capacity is 0 - no embeddable positions found"
-    if capacity_bits < required_bits:
-        print(f"         [NOTE] Single-IDR capacity {capacity_bits} < {required_bits}"
-              f" - full pipeline uses 7 IDR frames")
+    assert blocks_with_safe > 0, "Capacity is 0 - no embeddable positions found"
 
 
 # -- Main --------------------------------------------------------------- #
@@ -253,7 +241,7 @@ def main():
         run_test("sign_bit_positions_marked_neg", t_sign_bit_positions_marked_neg),
         run_test("embed_extract_roundtrip",       t_embed_extract_roundtrip),
         run_test("zero_coeffs_never_modified",    t_zero_coeffs_never_modified),
-        run_test("capacity_covers_groth16_blob",  t_capacity_covers_groth16_blob),
+        run_test("single_idr_capacity_nonzero",   t_single_idr_capacity_nonzero),
     ]
     sys.exit(summarise(results, "Phase 3"))
 

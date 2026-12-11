@@ -33,7 +33,7 @@ from src.transport.cabac_sync import (
 KEY = bytes(range(32))
 CONTRACT = CabacMagnitudeContract()
 POLICY = "all-intra"
-CLIP = "foreman_cif_cabac_main_g1_30f.h264"  # 22 x 18 MBs, one IDR slice per picture
+CLIP = "coastguard_cif_cabac_main_g1_30f.h264"  # 22 x 18 MBs, one IDR slice per picture
 FUZZ_ITERATIONS = 200
 
 

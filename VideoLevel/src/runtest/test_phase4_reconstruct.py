@@ -21,11 +21,10 @@ from src.bitstream.bitstream_ops import BitstreamReconstructor
 from src.core.pipeline import extract_all_idr_blocks
 from src.core.stego import PayloadEmbedder
 from src.core.carrier_gate import strict_validate_h264_decode as _strict_validate_h264_decode
-from src.runtest._helpers import get_output, get_video, run_test, section, summarise
+from src.runtest._helpers import get_output, run_test, section, summarise, synthetic_cavlc_clip
 
 # -- Fixtures ----------------------------------------------------------- #
 
-VIDEO      = get_video('foreman_cif_g8_300f_b800k.h264')
 STEGO_OUT  = get_output('test_phase4_stego.h264')
 
 _fixture = None   # (modified_coeffs, frame_verified_data, safe_positions, stats)
@@ -40,7 +39,7 @@ def _build_fixture():
 
     rec = BitstreamReconstructor()
     coefficients, fvd, nC_map, nal_length_map, t1_map = extract_all_idr_blocks(
-        VIDEO, rec)
+        synthetic_cavlc_clip(), rec)
 
     embedder = PayloadEmbedder()
     modified, bits_embedded = embedder.embed_payload(
@@ -65,7 +64,7 @@ def _build_fixture():
     root_logger.addHandler(handler)
     try:
         stats = rec.reconstruct_video(
-            VIDEO, modified, STEGO_OUT,
+            synthetic_cavlc_clip(), modified, STEGO_OUT,
             max_slices=None,
             frame_verified_data=fvd,
         )
@@ -117,7 +116,7 @@ def t_patcher_zero_skips():
 
 def t_file_size_within_bounds():
     _build_fixture()
-    orig_size  = os.path.getsize(VIDEO)
+    orig_size  = os.path.getsize(synthetic_cavlc_clip())
     stego_size = os.path.getsize(STEGO_OUT)
     ratio = abs(stego_size - orig_size) / orig_size
     assert ratio <= 0.02, \

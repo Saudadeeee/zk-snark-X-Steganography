@@ -24,7 +24,7 @@ from src.robust import pipeline as robust
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTAINER = "data/raw/container_cif.y4m"
-FOREMAN = "data/raw/foreman_cif_300f.y4m"
+COVER = "data/raw/coastguard_cif.y4m"
 # Fewest CIF frames whose channel carries a ``recommended`` envelope.
 REGISTERED_FRAMES = 153
 IN_BAND_FRAMES = 285
@@ -241,7 +241,7 @@ def test_registered_flow_end_to_end(tmp_path, capsys) -> None:
 
 
 @pytest.mark.skipif(_FFMPEG is None, reason="robust verify decodes with ffmpeg")
-@pytest.mark.needs_data(FOREMAN)
+@pytest.mark.needs_data(COVER)
 def test_in_band_flow_end_to_end_with_disclosure(tmp_path, capsys) -> None:
     issuer_public, issuer_private = _issuer(tmp_path, capsys)
     registry, database = tmp_path / "registry.json", tmp_path / "sessions.sqlite3"
@@ -251,7 +251,7 @@ def test_in_band_flow_end_to_end_with_disclosure(tmp_path, capsys) -> None:
     _, grant = _run(capsys, "session-issue", "--database", database, *verifier)
 
     cover = tmp_path / "cover.y4m"
-    _ffmpeg_trim(ROOT / FOREMAN, IN_BAND_FRAMES, cover)
+    _ffmpeg_trim(ROOT / COVER, IN_BAND_FRAMES, cover)
     payload = tmp_path / "payload.bin"
     payload.write_bytes(b"hidden record")
     stego, opening = tmp_path / "stego.mp4", tmp_path / "opening.json"

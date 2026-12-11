@@ -11,13 +11,15 @@ if str(ROOT) not in sys.path:
 
 from src.bitstream.bitstream_io import BitstreamReader, BitstreamWriter
 from src.bitstream.cavlc import CAVLCDecoder, CAVLCEncoder
-from src.runtest._helpers import get_video, run_test, section, summarise
+from src.runtest._helpers import run_test, section, summarise, synthetic_cavlc_clip
 
 
 def t_tracing_maps_trailing_signs_and_regular_levels_to_encoded_bits() -> None:
-    # Keep one regular level followed by two trailing-one coefficients. This
-    # pattern is round-trip stable in the repository's current encoder/decoder.
-    source = [2, -1, 1] + [0] * 13
+    # One regular level followed by two trailing-one coefficients. The regular
+    # level is 3, not 2: with fewer than three trailing ones, H.264 codes the
+    # first regular level as |level| - 1, so a 2 takes one bit (level_prefix 0)
+    # and the length check below would not tell it from a sign flag.
+    source = [3, -1, 1] + [0] * 13
     writer = BitstreamWriter()
     CAVLCEncoder(writer).encode_block_cavlc(source, nC=0)
 
@@ -68,7 +70,7 @@ def t_traceable_h264_parser_retains_absolute_ranges_only_when_requested() -> Non
     from src.bitstream.bitstream_ops import BitstreamReconstructor
     from src.bitstream.h264 import H264BitstreamParser, TraceableCAVLCParser
 
-    parser = H264BitstreamParser(get_video("foreman_cif_q22_g1.h264"))
+    parser = H264BitstreamParser(synthetic_cavlc_clip())
     parser.parse()
     reconstructor = BitstreamReconstructor()
     sps = pps = None

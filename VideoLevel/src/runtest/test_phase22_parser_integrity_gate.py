@@ -8,15 +8,15 @@ from src.bitstream.h264 import H264BitstreamParser, TraceableCAVLCParser
 from src.core import pipeline as video_pipeline
 
 
+@pytest.mark.needs_data("data/encoded/deadline_cif_q22_g1.h264")
 def test_deadline_chroma_dc_fixture_parses_without_recovery():
     """Regression: chroma-DC total_zeros must preserve the next MB boundary."""
     video = (
         Path(__file__).resolve().parents[2]
         / "data"
         / "encoded"
-        / "deadline_cif_q22_g1_600f.h264"
+        / "deadline_cif_q22_g1.h264"
     )
-    assert video.is_file(), f"required H.264 regression fixture is missing: {video}"
 
     parser = H264BitstreamParser(str(video))
     parser.parse()
@@ -42,15 +42,15 @@ def test_deadline_chroma_dc_fixture_parses_without_recovery():
     assert result["offsets"]
 
 
+@pytest.mark.needs_data("data/encoded/coastguard_cif_q22_g1.h264")
 def test_supported_all_intra_cavlc_fixture_parses_without_recovery():
     """Keep a real, independently decodable success fixture for the trust gate."""
     video = (
         Path(__file__).resolve().parents[2]
         / "data"
         / "encoded"
-        / "foreman_cif_q22_g1.h264"
+        / "coastguard_cif_q22_g1.h264"
     )
-    assert video.is_file(), f"required H.264 success fixture is missing: {video}"
 
     parser = H264BitstreamParser(str(video))
     parser.parse()
@@ -75,6 +75,8 @@ def test_supported_all_intra_cavlc_fixture_parses_without_recovery():
     assert result["offsets"]
 
 
+# The exact stream that desynced; it is not reproducible from scripts/data_manifest.json.
+@pytest.mark.needs_data("data/encoded/foreman_cif_g8_300f_b800k.h264")
 def test_i16x16_luma_dc_context_uses_neighboring_luma_4x4_blocks():
     """A valid GOP8 fixture previously desynced at MB 53 on the DC nC context."""
     video = (
@@ -83,7 +85,6 @@ def test_i16x16_luma_dc_context_uses_neighboring_luma_4x4_blocks():
         / "encoded"
         / "foreman_cif_g8_300f_b800k.h264"
     )
-    assert video.is_file(), f"required H.264 regression fixture is missing: {video}"
 
     parser = H264BitstreamParser(str(video))
     parser.parse()

@@ -60,11 +60,32 @@ LATTICE_ZK_PYTEST = (
     "test_latticezk_ml_steganalysis.py",
     "test_latticezk_q2_sweep.py",
     "test_hardening_d5_d7_d8.py",
+    "test_latticezk_binary_proof.py",
+    "test_latticezk_payload_range_proof.py",
+    "test_latticezk_envelope_attachment.py",
+    "test_latticezk_pipeline_attach_offline.py",
+    "test_latticezk_cli_codec_wiring.py",
+    "test_latticezk_cli_offline_attach.py",
+    "test_latticezk_cnn_steganalysis.py",  # skips without torch
+    "test_epoch_challenges.py",
 )
 # Modules the lattice-ZK pipeline changed or depends on directly: carrier
 # analysis (analysis_cache, stego, blind_sync), chunk framing, RBSP patching,
-# sessions and the relation registry.
+# canonical digest, H.264 parsing, sessions and the relation registry.
 TOUCHED_MODULE_PYTEST = (
+    "test_h264_syntax.py",
+    "test_cavlc_tables.py",
+    "test_parallel_analysis_equivalence.py",
+    "test_perf_fastpath_equivalence.py",
+    "test_adaptive_carriers.py",
+    "test_blind_sync_applied_blocks.py",
+    "test_blind_sync_parser_reuse.py",
+    "test_extract_bits_parser_reuse.py",
+    "test_patchability.py",
+    "test_phase22_parser_integrity_gate.py",
+    "test_pipeline_coeff_storage.py",
+    "test_safety_filter.py",
+    "test_stable_blind_candidate_selection.py",
     "test_non_cif_carrier_capacity.py",
     "test_signbit_fast_analysis.py",
     "test_analysis_cache_bounded.py",
@@ -83,17 +104,40 @@ TOUCHED_MODULE_PYTEST = (
     "test_zkp_sessions.py",
     "test_zkp_session_http.py",
 )
+# CABAC (Main/High) transport and the semi-fragile robust mode. Tests that need
+# a raw Xiph source under data/raw skip on a clean checkout.
+CABAC_ROBUST_PYTEST = (
+    "test_cabac_engine.py",
+    "test_cabac_slices.py",
+    "test_cabac_pipeline.py",
+    "test_cabac_robustness.py",
+    "test_robust_ecc.py",
+    "test_robust_watermark.py",
+    "test_robust_pipeline.py",
+    "test_robust_cli.py",
+)
 # Script-style suites print [PASS]/[FAIL] lines; exit 0 = pass, 1 = fail,
 # 2 = incomplete (a case was skipped).
 SCRIPT_SUITES = (
     "test_lattice_pq_stack.py",
     "test_zkp_registry.py",
+    # CAVLC parser, safety filter, embed and patcher on a clip made with ffmpeg testsrc2.
+    "test_phase2_h264_parser.py",
+    "test_cavlc_coefficient_bit_ranges.py",
+    "test_phase3_safety_embed.py",
+    "test_phase4_reconstruct.py",
+    # Script-style suites for the canonical digest, matrix embedding and carrier analysis.
+    "test_video_canonicalization.py",
+    "test_cost_guided_matrix_embedding.py",
+    "test_phase15_payload_bits.py",
+    "test_phase16_blind_analysis_single_pass.py",
+    "test_phase18_blind_patchability_contract.py",
     "legacy/test_video_zkp_contract.py",
     "legacy/test_video_zkp_context_relation.py",
     "legacy/test_lattice_zkp.py",
 )
 COMPILE_TARGETS = ("src/lattice_zk", "src/transport", "src/registry", "src/core", "src/bitstream",
-                   "research/bdlop_params", "benchmark", "scripts")
+                   "src/robust", "research/bdlop_params", "benchmark", "scripts")
 
 
 # --------------------------------------------------------------------------- #
@@ -173,7 +217,10 @@ def unit_tests(arguments: argparse.Namespace) -> int:
     results: list[tuple[str, int]] = [("syntax check (" + ", ".join(COMPILE_TARGETS) + ")", _syntax_check())]
     python = sys.executable
 
-    pytest_files = [f"{RUNTEST}/{name}" for name in LATTICE_ZK_PYTEST + TOUCHED_MODULE_PYTEST]
+    pytest_files = [
+        f"{RUNTEST}/{name}"
+        for name in LATTICE_ZK_PYTEST + TOUCHED_MODULE_PYTEST + CABAC_ROBUST_PYTEST
+    ]
     command = [python, "-B", "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", *pytest_files]
     if arguments.junit_xml:
         command += ["--junit-xml", str(_resolve(arguments.junit_xml))]

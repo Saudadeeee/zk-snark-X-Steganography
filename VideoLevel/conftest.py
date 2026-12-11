@@ -18,11 +18,8 @@ import pytest
 ROOT = Path(__file__).resolve().parent
 
 # node id suffix -> data files the test reads (paths relative to VideoLevel/)
-KNOWN_DATA_TESTS: dict[str, tuple[str, ...]] = {
-    "test_video_only_blind_sync_integration.py::test_stego_video_alone_rederives_carriers_and_extracts_payload": (
-        "data/encoded/foreman_cif_g8_300f_b800k.h264",
-    ),
-}
+# (empty since the last such test moved to a synthesized clip; kept for future use)
+KNOWN_DATA_TESTS: dict[str, tuple[str, ...]] = {}
 
 
 def _required_paths(item: pytest.Item) -> tuple[str, ...]:

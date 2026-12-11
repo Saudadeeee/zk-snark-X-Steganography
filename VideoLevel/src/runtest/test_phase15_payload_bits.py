@@ -53,9 +53,9 @@ def t_embed_bits_rejects_non_binary_values() -> None:
 
 
 def t_payload_bit_tests_are_registered_in_full_runner() -> None:
-    from src.runtest.run_all import PHASES
+    from scripts.repro import SCRIPT_SUITES
 
-    assert any(filename == "test_phase15_payload_bits.py" for _, _, filename in PHASES)
+    assert "test_phase15_payload_bits.py" in SCRIPT_SUITES
 
 
 def main() -> None:

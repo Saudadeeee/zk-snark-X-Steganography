@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,7 +27,7 @@ from src.core.analysis_cache import (
     load_or_build_video_analysis,
 )
 from src.core.pipeline import _extract_bits_from_decoded_analysis, extract_bits_direct
-from src.runtest._helpers import get_video
+from src.runtest._helpers import synthetic_cavlc_clip
 from src.transport.video_canonicalization import canonical_video_sha256
 
 
@@ -97,8 +98,11 @@ def test_stable_signbit_profile_derives_one_trailing_sign_per_block(monkeypatch)
     assert metadata.stable_candidate_count == 3
 
 
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is required")
 def test_stego_video_alone_rederives_carriers_and_extracts_payload():
-    source = get_video("foreman_cif_g8_300f_b800k.h264")
+    # 48-frame GOP-8 CAVLC clip from ffmpeg testsrc2; this used to read a Foreman cover
+    # that the data manifest cannot reproduce.
+    source = synthetic_cavlc_clip()
     payload = bytes.fromhex("5a17c09e31b46d82")
     envelope = pack_blind_payload(payload)
     payload_bits = len(envelope) * 8
