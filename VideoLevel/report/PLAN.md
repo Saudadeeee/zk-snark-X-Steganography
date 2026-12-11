@@ -52,21 +52,23 @@ can replace `preamble.tex` and `frontmatter/cover.tex` later.
 
 1. Skeleton: layout, cover, preamble, bibliography, `make_numbers.py`, v3
    figures; compiles. (done 2026-12-11)
-2. Core: chapters 5, 4, 6.
-3. Results: chapter 9, then 7 and 8.
-4. Context: chapters 2 and 3.
-5. Appendices A and B (translation of the proofs).
-6. Chapters 1, 10, 11 and the abstract.
-7. Checks: numbers match the result files, no broken references, readability
-   pass, review with the `academic-paper-reviewer` skill.
-
-Each step is one commit, shown to the user before the next.
+2. Core: chapters 5, 4, 6. (done 2026-12-11)
+3. Results: chapter 9, then 7 and 8. (done 2026-12-11)
+4. Context: chapters 2 and 3. (done 2026-12-11)
+5. Appendices A and B (translation of the proofs), C, D, E. (done 2026-12-11)
+6. Chapters 1, 10, 11 and the abstract. (done 2026-12-11)
+7. Checks: short captions, glossary, plan boxes off; no undefined reference,
+   citation or overfull box; hand-typed numbers in the chapters checked
+   against the result files. (done 2026-12-11) Open: an outside reading, for
+   example with the `academic-paper-reviewer` skill, and the university
+   template when it is chosen.
 
 ## Build
 
 ```bash
 cd report
 python tools/make_numbers.py      # from VideoLevel/.venv312 or any Python 3.12 with the project deps
+python tools/make_figures.py      # matplotlib figures in figures/
 latexmk -pdf main.tex
 ```
 

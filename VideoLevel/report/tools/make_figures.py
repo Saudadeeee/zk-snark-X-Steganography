@@ -126,7 +126,7 @@ def fig_capacity(env_reg: int, env_inb: int) -> None:
     ax2.set_ylabel("kbit per 100 frames")
     ax2.legend(loc="upper right")
     grid(ax2, "y")
-    figure.savefig(OUT / "fig_capacity.pdf")
+    figure.savefig(OUT / "fig_capacity.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
@@ -179,7 +179,7 @@ def fig_quality() -> None:
               label="worst frame")
     axis.legend(loc="lower center", bbox_to_anchor=(0.35, 1.0), ncol=3)
     grid(axis)
-    figure.savefig(OUT / "fig_quality.pdf")
+    figure.savefig(OUT / "fig_quality.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
@@ -217,7 +217,7 @@ def fig_steganalysis() -> None:
     axis.set_ylabel("Detection error $P_E$ (higher hides better)")
     axis.legend(loc="upper left", ncol=3, bbox_to_anchor=(0, 1.16))
     grid(axis, "y")
-    figure.savefig(OUT / "fig_steganalysis.pdf")
+    figure.savefig(OUT / "fig_steganalysis.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
