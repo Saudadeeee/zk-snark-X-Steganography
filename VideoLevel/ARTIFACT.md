@@ -187,10 +187,9 @@ with a reason when the file is absent (`conftest.py`, marker `needs_data`). CI
 runs the same script.
 
 The reference run on the v3 host is `benchmark/results/v3/unit_tests.junit.xml`
-(2026-11-20, before the test lists were extended on 2026-12-10). With the
-local data the extended set took 28.5 minutes on that host on 2026-12-11
-(1 228 passed, 123 skipped, all 14 script suites OK); the two
-300-frame CABAC end-to-end runs with production parameters take about 14.
+(2026-12-11, local data present): 1 228 passed, 123 skipped, pytest 28.5
+minutes, all 14 script suites OK. The two 300-frame CABAC end-to-end runs with
+production parameters take about 14 of those minutes.
 
 ### 4.2 Known-answer vectors (about 10 s)
 
@@ -366,10 +365,13 @@ PSNR 43.79 dB, SSIM 0.9951, luma worst frame 39.29 dB. Embed 109 s, verify
 93 s, about 6 minutes for the whole command including the cut and the checks.
 
 The unit-test reference run (`benchmark/results/v3/unit_tests.junit.xml`, same
-host, Windows 11, CPython 3.12) gives 483 passed and 2 skipped pytest cases
-(485 in total, 632 s) and every script-style suite passing. The two skips are
-the POSIX file-mode test, which cannot run on Windows, and a test that needs
-the gitignored cover `foreman_cif_g8_300f_b800k.h264`.
+host, Windows 11, CPython 3.12, 2026-12-11) gives 1 228 passed and 123 skipped
+pytest cases (1 351 in total, 1 710 s) and every script-style suite passing.
+Of the skips, 120 are `test_h264_syntax` windows that extend past the end of
+the fixture clip; the others are the POSIX file-mode test (cannot run on
+Windows), the CNN steganalysis tests (no `torch`), and the one test that needs
+the gitignored cover `foreman_cif_g8_300f_b800k.h264`. The earlier reference
+run (2026-11-20, 485 cases before the lists were extended) is in git history.
 
 On 2026-12-10 the CABAC and robust tests joined the CI lists and moved from
 the unreproducible `foreman_cif_300f.y4m` to `coastguard_cif.y4m` from the
