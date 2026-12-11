@@ -305,8 +305,8 @@ người nhận chọn, nên một disclosure tạo cho người nhận này ho�
 verify cho người/video khác. Người nhận tính lại `t'` từ `p` và verify `π_eq`
 với cam kết đã có (`verify_disclosure_proof` cho một envelope,
 `verify_commitment_disclosure` cho một credential; CLI `disclose` và
-`disclosure-verify`). Kích thước: 39 byte + `|p|` + 16 160 byte cho bộ sản
-xuất. Chứng minh có thể chuyển nhượng: một bên thứ ba tin rằng nonce là mới
+`disclosure-verify`). Kích thước: 39 byte + `|p|` + 17 312 byte cho bộ sản
+xuất (`bdlop-open-128-v3`; 16 160 byte với v2). Chứng minh có thể chuyển nhượng: một bên thứ ba tin rằng nonce là mới
 cũng được thuyết phục. `self_check_opening` (trước là `verify_disclosure`) kiểm
 `(p, r)` trực tiếp và chỉ là self-check phía holder: ai được trao `r` đều chứng
 minh được tri thức về opening cho các statement mới.
