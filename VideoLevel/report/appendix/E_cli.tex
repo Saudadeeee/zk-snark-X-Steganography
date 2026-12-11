@@ -1,2 +1,110 @@
 \chapter{Command-Line Usage}\label{app:cli}
-\plan{Issuer, holder and verifier commands with one worked example.}
+
+The production command line is \src{src/lattice\_zk/cli.py}; run
+\texttt{python -m src.lattice\_zk.cli <command> -{}-help} for the options of
+one command. Each command
+touches only the files of one role (\cref{tab:cli-roles}); the verifier never
+reads a sidecar, the cover or a holder secret. Every command prints one JSON
+object on standard output.
+
+\begin{table}[ht]
+\centering
+\caption{Commands by role. Secret files are written owner-only
+(\src{src/core/private\_files.py}).}
+\label{tab:cli-roles}
+\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Role & Command & Reads $\to$ writes \\
+\midrule
+Issuer & \texttt{issuer-keygen} & --- $\to$ ML-DSA-65 public key, private key (secret) \\
+ & \texttt{registry-sign} & private key, optional credential and holder id $\to$ signed registry \\
+ & \texttt{epoch-issue} & private key $\to$ signed epoch beacon (offline mode) \\
+Holder & \texttt{credential-new} & payload $\to$ public credential, credential secret \\
+ & \texttt{embed} & cover, registry, issuer key, session or beacon, payload or credential secret $\to$ stego video \\
+ & \texttt{disclose} & opening or credential secret, statement id, recipient nonce $\to$ disclosure \\
+Verifier & \texttt{session-issue} & registry, issuer key, pins $\to$ one-use challenge in the session database \\
+ & \texttt{verify} & stego video, registry, issuer key, database $\to$ report (consumes the session) \\
+ & \texttt{disclosure-verify} & disclosure, envelope or credential, nonce $\to$ report \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Worked example: registered mode}
+
+The holder and the verifier share the 32-byte sync key in
+\texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}; it selects the secret carrier order.
+Pins that change the statement (codec policy, GOP policy, chunking, holder id,
+payload range length) must be given identically wherever pins are resolved: to
+\texttt{registry-sign}, \texttt{embed}, \texttt{session-issue} and
+\texttt{verify}. The example uses the defaults.
+
+\begin{verbatim}
+CLI="python -m src.lattice_zk.cli"
+export ZKSTEGO_LATTICEZK_SYNC_KEY_HEX=<64 hex characters>
+
+# Issuer: key pair, credential registration
+$CLI issuer-keygen --public issuer.pub --private issuer.key
+$CLI credential-new --payload-file payload.bin \
+     --public cred.json --private cred.secret            # holder side
+$CLI registry-sign --issuer-private issuer.key --epoch 1 \
+     --credential cred.json --out registry.json
+
+# Verifier: one-use session challenge
+$CLI session-issue --database sessions.db --credential cred.json \
+     --registry registry.json --issuer-public issuer.pub --minimum-epoch 1
+#   -> {"challenge": "<hex>", "issued_at": ..., "expires_at": ...}
+
+# Holder: prove and embed
+$CLI embed --video cover.h264 --output stego.h264 --session <hex> \
+     --credential-private cred.secret --registry registry.json \
+     --issuer-public issuer.pub --minimum-epoch 1
+
+# Verifier: from the stego video alone
+$CLI verify --database sessions.db --credential cred.json \
+     --registry registry.json --issuer-public issuer.pub \
+     --minimum-epoch 1 --video stego.h264
+#   -> {"valid": true, "mode": "registered", "statement_id": "<hex>", ...}
+\end{verbatim}
+
+A second \texttt{verify} of the same video fails: the session was consumed.
+
+\section{Variants}
+
+\begin{table}[ht]
+\centering
+\caption{Options that change the mode.}
+\label{tab:cli-variants}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Option & Effect \\
+\midrule
+no \texttt{-{}-credential} & In-band mode: \texttt{embed -{}-payload-file P -{}-opening-out O} commits to a new payload. The CLI warns that in-band mode does not identify the maker. \\
+\texttt{-{}-payload-range-bytes L} & In-band: pads the payload to $L$ bytes and attaches a range proof (\cref{app:binary}); $L$ is public. \\
+\texttt{-{}-holder-id H} & Registered: binds the credential to a holder identity in the signed registry. \\
+\texttt{-{}-epoch-beacon B} & Offline mode: an issuer-signed epoch challenge (\texttt{epoch-issue}) replaces the verifier session; the database becomes a replay ledger. \\
+\texttt{-{}-codec-policy cabac} & H.264 Main/High streams, carriers in I/IDR slices (\cref{sec:cabac}). \\
+\texttt{-{}-gop-policy idr-carriers-inter-raw-v1} & GOP $>1$: carriers in IDR slices, P/B slices bound byte-exactly (\cref{sec:gop}). \\
+\texttt{-{}-adaptive-chunks} & Capacity-adaptive ZKBC v2 framing instead of fixed \texttt{-{}-chunk-bytes}. \\
+\texttt{-{}-public-carrier-order} & Carrier order from the public profile: anyone can verify, but the carriers are no longer secret. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Disclosure.} After an in-band verification with
+\texttt{-{}-envelope-out E}, the recipient picks a 32-byte nonce; the holder
+runs \texttt{disclose -{}-opening O -{}-statement-id S -{}-nonce N}, and the
+recipient checks the result with \texttt{disclosure-verify -{}-envelope E}. The
+disclosure reveals the payload with a zero-knowledge equality proof; the
+opening's randomness never leaves the holder (item D3, \cref{tab:discrepancies}).
+
+\paragraph{Exit codes.} \texttt{0}: success or valid video; \texttt{1}: the
+video or disclosure is invalid, with a reason string in the report;
+\texttt{2}: misconfiguration (bad key, wrong pins, malformed
+\texttt{ZKSTEGO\_VIDEO\_*} limit), reported on standard error. This mirrors the
+library split between \texttt{ValueError} and \texttt{valid=False}
+(\cref{tab:rules}).
+
+The semi-fragile robust mode has its own command line,
+\texttt{python -m src.robust.cli} (\cref{sec:robust}).
