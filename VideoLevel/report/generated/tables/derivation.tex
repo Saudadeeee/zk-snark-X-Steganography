@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llr@{}}
+\toprule
+Quantity & Formula & Value \\
+\midrule
+Randomness width & $k=n+\lambda+1$ & 15 \\
+Response bound & $B=\gamma-\kappa-1$ & 131\,011 \\
+Binding norm bound & $\beta=8\kappa B$ & 62\,885\,280 ($2^{25.91}$) \\
+Challenge space & $\log_2\binom{N}{\kappa}+\kappa$ & 257.0 bits \\
+Acceptance & $\bigl((2B+1)/2\gamma\bigr)^{kN}$ & 0.1698 \\
+Response coefficient size & $\lceil\log_2(2B+1)\rceil$ & 18 bits \\
+Commitment & $(n+1)N\lceil\log_2q\rceil/8$ & 7\,680 B \\
+Opening proof & $32+kN\cdot18/8$ & 8\,672 B \\
+Payload capacity & $N\lfloor(\lceil\log_2q\rceil-1)/8\rfloor-2$ & 766 B \\
+\midrule
+\multicolumn{3}{@{}l}{Constructor checks: $2\beta<q$ (0.117\,$q$); $2\sqrt2<\sqrt q$; $\log_2|\Cset|\ge256$ for production sets} \\
+\bottomrule
+\end{tabular}

@@ -1,2 +1,108 @@
 \chapter{Parameter Derivation and Known-Answer Tests}\label{app:params}
-\plan{Estimator commands, cross-check, KAT files.}
+
+The source of truth is \src{src/lattice\_zk/params.py}; every value below is
+computed from it by \src{report/tools/make\_numbers.py}.
+
+\section{Derived quantities}
+
+A parameter set fixes six integers $(N,q,n,\lambda,\kappa,\gamma)$ and a
+32-byte setup seed. \Cref{tab:derivation} derives everything else for
+\texttt{\ParamSet}. The constructor rejects a set that violates any of the
+listed checks, so a mistyped set fails at import time.
+
+\begin{table}[ht]
+\centering
+\caption{Quantities derived from the six pinned integers (\texttt{\ParamSet}).}
+\label{tab:derivation}
+\small
+\input{generated/tables/derivation}
+\end{table}
+
+The parameter id is
+\[
+\mathit{pid}=\mathrm{SHA3\text{-}256}\bigl(\text{domain}\,\|\,|\mathit{name}|\,\|\,\mathit{name}\,\|\,
+N\,\|\,q\,\|\,n\,\|\,\lambda\,\|\,\kappa\,\|\,\gamma\,\|\,\mathit{seed}\bigr),
+\]
+with big-endian fields of fixed width (16-bit name length; 32 or 64 bits per
+integer). It enters the commitment key expansion and every Fiat--Shamir hash,
+so two sets never share keys or proofs.
+
+\section{Version history}
+
+\Cref{tab:versions} shows why the production set changed twice. v1 was below
+128 quantum bits for hiding under the dual-hybrid attack; v2 raised the M-LWE
+rank; v3 raised the M-SIS rank so that binding also clears 128 quantum bits.
+Older sets stay in \src{params.py} with their known-answer vectors so that old
+stego videos still verify.
+
+\begin{table}[ht]
+\centering
+\caption{Parameter sets. Security in bits, classical / quantum core-SVP;
+M-LWE is the minimum over primal and dual-hybrid attacks of both estimators.}
+\label{tab:versions}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/versions}}
+\end{table}
+
+\section{Concrete-security estimates}
+
+The module problems are flattened to plain SIS and LWE of dimension
+rank${}\times N$ (\cref{tab:instances}) and estimated with two independent
+code bases: the CRYSTALS security-estimate scripts (the ones behind the
+Dilithium and Kyber specifications) and the lattice-estimator of Albrecht et
+al.\ under Sage. Core-SVP costs are $2^{0.292\beta}$ classical and
+$2^{0.265\beta}$ quantum for block size $\beta$, with no polynomial factors.
+Binding is estimated in the $\ell_\infty$ norm only: the $\ell_2$ relaxation
+$\sqrt{kN}\cdot\beta$ exceeds $q$, so it is vacuous, which is also how ML-DSA's
+M-SIS is estimated. The results are in \cref{tab:estimates}.
+
+\begin{table}[ht]
+\centering
+\caption{Flattened instances for \texttt{\ParamSet}.}
+\label{tab:instances}
+\small
+\input{generated/tables/instances}
+\end{table}
+
+Commands, from \texttt{VideoLevel/research/bdlop\_params/}:
+\begin{verbatim}
+git clone https://github.com/pq-crystals/security-estimates
+git -C security-estimates checkout 75c26949a902ca297b181375bfb7cfaf22cce784
+python estimate.py --estimator security-estimates
+python estimate.py --estimator security-estimates --parameter-set BINARY_128
+python lattice_estimator_crosscheck.py \
+    --write-instance lattice_estimator_crosscheck_instance_v3.json
+\end{verbatim}
+The last command writes the flattened instance on the host; the estimator then
+runs inside a Sage container that reads it (\src{research/bdlop\_params/CROSSCHECK.md}).
+The auxiliary keys of the binary and range proofs give the same levels as the
+base set, because the optimal M-SIS subdimension lies below every key width.
+
+\section{Known-answer tests}
+
+\src{research/bdlop\_params/kat.py} derives every input from fixed seeds and
+pins SHA-256 digests of the full serialized outputs. \KatFiles{} files exist,
+one per set; \src{src/runtest/test\_latticezk\_kat.py} checks that the parameter
+id and the public key digest are unchanged, that recomputed commitments and
+proofs match byte for byte, and that every vector verifies.
+\Cref{tab:kat} lists the v3 vectors (parameter id
+\texttt{\KatParameterId}\dots, key digest \texttt{\KatKeyDigest}\dots).
+
+\begin{table}[ht]
+\centering
+\caption{Known-answer vectors of \texttt{\ParamSet} (\src{kat\_v3.json});
+digests truncated to 16 hex digits.}
+\label{tab:kat}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/kat}}
+\end{table}
+
+The attempt counts show the aborting prover at work: the attempt counts of
+fixed inputs vary widely, consistent with the geometric laws of
+\cref{tab:completeness}. A change to any hashed field, domain string or
+serialization changes these digests; that is the purpose of the test.
+Regenerate the vectors only for a deliberate format change:
+\begin{verbatim}
+python research/bdlop_params/kat.py --parameter-set BDLOP_OPEN_128_V3 \
+    --output research/bdlop_params/kat_v3.json
+\end{verbatim}
