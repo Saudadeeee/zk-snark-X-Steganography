@@ -468,6 +468,35 @@ def extension_tables(m: Macros) -> None:
 
     src = "src/lattice_zk/binary_proof.py, payload_range_proof.py"
     m.add("SizeBinaryProof", num(binary_proof.BINARY_128.proof_bytes), src)
+    bp = binary_proof.BINARY_128
+    bsrc = "src/lattice_zk/binary_proof.py"
+    b_acc = bp.acceptance_probability
+    m.add("BinSet", bp.name, bsrc)
+    m.add("BinLiftReps", str(bp.lift_repetitions), bsrc)
+    m.add("BinCheckReps", str(bp.check_repetitions), bsrc)
+    m.add("BinAuxWidth", str(bp.aux_width), bsrc)
+    m.add("BinResponsePolys", str(bp.response_polys), bsrc)
+    m.add("BinAcceptance", f"{b_acc:.5f}", bsrc)
+    m.add("BinExpectedAttempts", f"{1 / b_acc:.0f}", bsrc)
+    m.add("BinAttemptCap", num(binary_proof.MAX_ATTEMPTS), bsrc)
+    m.add("BinAbortFailBits", f"{binary_proof.MAX_ATTEMPTS * math.log2(1 - b_acc):.1f}", bsrc)
+    rounds = bp.round_soundness_log2
+    m.add("BinRbrBits", f"{-bp.soundness_bits:.1f}", bsrc)
+    m.add("BinLiftBits", f"{rounds['lift']:.1f}", bsrc)
+    m.add("BinCheckBits", f"{rounds['check']:.1f}", bsrc)
+    m.add("BinCombineBits", f"{rounds['combine']:.0f}", bsrc)
+    m.add("BinChallengeBits", f"{rounds['challenge']:.1f}", bsrc)
+    m.add("BinCollBits", f"{math.log2(13) + 2 * 64 - 256:.1f}", bsrc + " (Q = 2^64)")
+    pr = payload_range_proof.PAYLOAD_RANGE_128
+    psrc = "src/lattice_zk/payload_range_proof.py"
+    m.add("PaySet", pr.name, psrc)
+    m.add("PayMaxBytes", str(pr.max_payload_bytes), psrc)
+    m.add("PayAcceptanceOne", f"{pr.acceptance_probability(32):.4f}", psrc)
+    m.add("PayAcceptanceFour", f"{pr.acceptance_probability(128):.5f}", psrc)
+    m.add("PayAttemptCap", num(payload_range_proof.MAX_ATTEMPTS), psrc)
+    m.add("PayAbortFailOne", f"{payload_range_proof.MAX_ATTEMPTS * math.log2(1 - pr.acceptance_probability(32)):.0f}", psrc)
+    m.add("PayAbortFailFour", f"{payload_range_proof.MAX_ATTEMPTS * math.log2(1 - pr.acceptance_probability(128)):.0f}", psrc)
+    m.add("PayStep", num(pr.proof_bytes(64) - pr.proof_bytes(32)), psrc)
     rows = [f"Binary message ($\\bar m\\in\\{{0,1\\}}^{{256}}$) & -- & {num(binary_proof.BINARY_128.proof_bytes)}"]
     for low, high in ((0, 32), (33, 64), (65, 96), (97, 128)):
         rows.append(f"Payload range, $L={low}$--${high}$ bytes & {high // 32} & "

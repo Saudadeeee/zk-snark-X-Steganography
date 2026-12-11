@@ -1,2 +1,533 @@
 \chapter{Binary and Range Proofs}\label{app:binary}
-\plan{Translated from docs/proofs/binary\_proof.tex.}
+
+The opening proof shows knowledge of \emph{some} relaxed opening and says
+nothing about the message. This appendix gives a proof $\Pi_{\mathsf{bin}}$
+that a base commitment $C=\Com(m;r)=(t_1,t_2)$ hides $m\in\{0,1\}^N$, a 256-bit
+string, and its variant $\Pi_{\mathsf{pay}}$ that the message is the encoding
+of a payload of public length $L$. $C$ is unchanged, so the opening, equality
+and disclosure proofs still apply to it. It is a condensed translation of
+\src{docs/proofs/binary\_proof.tex}; code in
+\src{src/lattice\_zk/binary\_proof.py} and \src{payload\_range\_proof.py}.
+\Cref{tab:bin-params} summarises the production sets, both over
+\texttt{\ParamSet}.
+
+\newcommand{\Pibin}{\Pi_{\mathsf{bin}}}
+\newcommand{\Pipay}{\Pi_{\mathsf{pay}}}
+\newcommand{\erbr}{\varepsilon_{\mathsf{rbr}}}
+\newcommand{\ct}{\mathrm{ct}}
+
+\begin{table}[ht]
+\centering
+\caption{Production parameters of the binary and payload range proofs.}
+\label{tab:bin-params}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& $\Pibin$ (\texttt{\BinSet}) & $\Pipay$ (\texttt{\PaySet}) \\
+\midrule
+Lift / check repetitions $k$, $k'$ & \BinLiftReps{} / \BinCheckReps & \BinLiftReps{} / \BinCheckReps{} \\
+Auxiliary key width $k_{\mathrm{aux}}$ & \BinAuxWidth & $n+\ell(k+1)+k'+1+\lambda$ \\
+Acceptance per attempt & \BinAcceptance{} (mean \BinExpectedAttempts{} attempts) & \PayAcceptanceOne{} ($\ell=1$) to \PayAcceptanceFour{} ($\ell=4$) \\
+Attempt cap $\Amax$ & \BinAttemptCap & \PayAttemptCap \\
+Prover failure & $2^{\BinAbortFailBits}$ & $2^{\PayAbortFailOne}$ to $2^{\PayAbortFailFour}$ \\
+Round-by-round error $\erbr$ & $2^{\BinRbrBits}$ & same four terms \\
+Proof size (bytes) & \SizeBinaryProof & \SizeRangeProofMin{} to \SizeRangeProofMax{} ($L\le\PayMaxBytes$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Linearisation}
+
+Write $\langle a,b\rangle=\sum_ja_jb_j$ for coefficient vectors,
+$\ct(a)=a_0$ for the constant coefficient, $a\circ b$ for the coefficient-wise
+product, $J=\sum_{j<N}X^j$, and $\sigma\in\mathrm{Aut}(\Rq)$ for
+$X\mapsto X^{-1}$. Since $q\equiv5\pmod8$,
+$\Rq\cong\mathbb F_{q^{N/2}}\times\mathbb F_{q^{N/2}}$ has only two CRT slots,
+so the ring relation $m(m-1)=0$ of \citet{ref:als20} would constrain only two
+bits. Following the constant-coefficient technique of \citet{ref:lnp22}, we
+linearise the coefficient-wise relation $m\circ(m-J)=0$ instead.
+
+\begin{lemma}[Linearisation]\label{lem:bin-lin}
+For all $a,b\in\Rq$:
+(i) $\ct(\sigma(a)b)=\langle a,b\rangle$;
+(ii) $\sigma$ is an involution and $\langle\sigma(a),b\rangle=\langle a,\sigma(b)\rangle$;
+(iii) for $\gamma,\rho\in\Z_q^N$, $u\in\Rq$ and $R=\sigma(\gamma\circ\sigma(\rho))$,
+\[
+\ct\bigl(\sigma(\rho)u-Rm\bigr)=\langle\rho,\,u-\sigma(\gamma\circ m)\rangle,
+\qquad
+\ct\bigl(\sigma(\gamma\circ m)(m-J)\bigr)=\langle\gamma,\,m\circ(m-J)\rangle;
+\]
+(iv) every quadratic form $\Z_q^N\to\Z_q$ of the shape
+$m\mapsto\ct\bigl(\sum_\ell a_\ell\,\tau_\ell(m)\,b_\ell\,\tau'_\ell(m)\bigr)$ with
+$a_\ell,b_\ell\in\Rq$ and $\tau_\ell,\tau'_\ell\in\{\mathrm{id},\sigma\}$ is
+$m^{\mathsf T}T_wm$ for a negacyclic Toeplitz $T_w$, whose diagonal is $w_0I$.
+\end{lemma}
+\begin{proof}
+(i) The constant coefficient of $\sigma(a)b$ collects $a_0b_0$ and, for
+$i\ge1$, $(-a_i)X^{N-i}\cdot b_iX^i=a_ib_i$. (ii) $\sigma$ acts on coefficient
+vectors as a symmetric signed permutation. (iii) follows from (i) and (ii).
+(iv) Multiplication by $a$ is $T_a$, $\sigma$ is a signed permutation $S$ with
+$ST_aS=T_{\sigma(a)}$, and $T_a^{\mathsf T}=T_{\sigma(a)}$; products and sums of
+negacyclic Toeplitz matrices are negacyclic Toeplitz.
+\end{proof}
+
+Item (iv) is why the prover must commit to the \emph{lifts}
+$u_i=\sigma(\gamma_i\circ m)$ once $\gamma_i$ is known: a random diagonal form
+$\sum_j\gamma_jm_j^2$ cannot be reached from $m$ alone.
+
+\section{Protocol}
+
+An auxiliary BDLOP key $\mathsf{ck}'=(B_1',(b'_j)_j)$ with
+$B_1'=[I_n\mid\cdot\,]\in\Rq^{n\times k_{\mathrm{aux}}}$,
+$b'_j=[0^n\mid e_j\mid\cdot\,]$ and $k_{\mathrm{aux}}=n+(k+k'+1)+\lambda$ is
+expanded from the parameter id. In every proof the prover samples a
+\emph{fresh} $r'\in S_1^{k_{\mathrm{aux}}}$. \Cref{tab:bin-protocol} is the
+interactive protocol.
+
+\begin{table}[ht]
+\centering
+\caption{Interactive form of $\Pibin$. Rounds 1--3 never abort; on rejection
+only rounds 6--7 are repeated.}
+\label{tab:bin-protocol}
+\small
+\begin{tabularx}{\linewidth}{@{}clL@{}}
+\toprule
+& Round & Message \\
+\midrule
+1 & lift & $V\to P$: $\gamma_1,\dots,\gamma_k\leftarrow\Z_q^N$ \\
+2 & commit & $P\to V$: $u_i=\sigma(\gamma_i\circ m)$, masks $g_t\leftarrow\{g:\ct(g)=0\}$;
+  $D=\bigl(B_1'r',\ \langle b'_{u_i},r'\rangle+u_i,\ \langle b'_{g_t},r'\rangle+g_t\bigr)$ \\
+3 & check & $V\to P$: $\rho_{t,i}\leftarrow\Z_q^N$, $\mu_{t,i}\leftarrow\Z_q$ \\
+4 & masked sums & $P\to V$: $h_t=g_t+E_t$,
+  $E_t=\sum_i\sigma(\rho_{t,i})u_i-R_{t,i}m+\mu_{t,i}u_i(m-J)$,
+  $R_{t,i}=\sigma(\gamma_i\circ\sigma(\rho_{t,i}))$; $V$ requires $\ct(h_t)=0$ \\
+5 & combine & $V\to P$: $\alpha_t\leftarrow\Rq$; both form
+  $P(s)=\sum_t\alpha_t(g_t+E_t-h_t)=\psi m+L(s)-H$, $\psi=\sum_i\beta_iu_i$,
+  $\beta_i=\sum_t\alpha_t\mu_{t,i}$, $L$ linear, $H=\sum_t\alpha_th_t$ \\
+6 & garbage & $P\to V$: masks $y\leftarrow Y$, $y'\leftarrow Y'$; with projections
+  $a_j$ and $\Gamma_1=-(\psi a_m+a_\psi m+L(a))$, send
+  $t_G=\langle b'_G,r'\rangle+\Gamma_1$, $w=B_1y$, $w'=B_1'y'$, $v=a_\psi a_m+a_G$ \\
+7 & challenge & $V\to P$: $c\leftarrow\Cset$; $P$: $z=y+cr$, $z'=y'+cr'$, reject unless both in $[-B,B]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The verifier accepts iff $B_1z=w+ct_1$, $B_1'z'=w'+ct_1'$ and, with the masked
+openings $f_j=ct_j-\langle b_j,z\rangle$,
+\begin{equation}\label{eq:bin-verify}
+v=f_\psi f_m+c\bigl(L(f)-cH\bigr)-f_G .
+\end{equation}
+Honestly $f_j=cs_j-a_j$, so the right-hand side is
+$c^2P(s)+c(\Gamma_1-\Gamma_1)+a_\psi a_m+a_G=v$. The non-interactive version
+derives the four challenges from chained, domain-separated SHAKE-256 seeds over
+$(\pid,x,C)$, $D$, $(h_t)_t$ and $(t_G,w,w',v)$, in this order. The proof is
+$(D,(h_t)_t,t_G,\mathit{seed},z,z')$, \SizeBinaryProof{} bytes for
+\texttt{\BinSet}.
+
+\section{Security}
+
+\begin{theorem}[Completeness]\label{thm:bin-complete}
+If $C=\Com(m;r)$ with $m\in\{0,1\}^N$ and $r\in S_1^k$, an attempt is accepted
+with probability exactly $p_{\mathrm{acc}}=\bigl((2B+1)/2\gamma\bigr)^{(k+k_{\mathrm{aux}})N}$,
+every accepted transcript verifies, and the prover fails to output a proof in
+$\Amax$ attempts with probability $(1-p_{\mathrm{acc}})^{\Amax}$
+(\cref{tab:bin-params}).
+\end{theorem}
+\begin{proof}
+$\ct(E_t)=0$ by \cref{lem:bin-lin}(iii) with $u_i=\sigma(\gamma_i\circ m)$ and
+$m\circ(m-J)=0$, so $\ct(h_t)=0$. $P(s)=0$ by construction, and
+\cref{eq:bin-verify} is the computation above. Acceptance is the uniform
+masking argument of \cref{lem:hvzk} applied to the $(k+k_{\mathrm{aux}})N$
+coefficients of $(z,z')$, using $\infnorm{cr},\infnorm{cr'}\le\kappa$.
+\end{proof}
+
+\begin{lemma}[Consistent masked openings]\label{lem:bin-consistent}
+Let three accepted transcripts share the messages of rounds 1--6 and have
+pairwise distinct challenges $c,c',c''$. Then either we obtain a nonzero $x$
+with $B_1x=0$ or $B_1'x=0$ and $\infnorm{x}\le8\kappa B$, or there are
+$\bar f\in\Cdiff$, relaxed openings $(\bar r,\bar f)$ of $C$ and
+$(\bar r',\bar f)$ of $D$ with messages $\bar m,\bar s$, and vectors
+$y^\star,y'^\star$ such that $z=y^\star+c\bar f^{-1}\bar r$ (likewise for $z'$)
+for all three transcripts. Hence $v=c^2P(\bar s)+cX+Y$ for fixed $X,Y\in\Rq$
+and all three challenges, and $P(\bar s)=0$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+The first two transcripts give relaxed openings with $\bar f=c-c'$,
+$\bar r=z-z'$ and $\bar r'=z'_{(1)}-z'_{(2)}$, as in \cref{lem:fork,lem:eq-ss}.
+Set $y^\star_c=z_c-c\bar f^{-1}\bar r$; then $B_1y^\star_c=w$ for every
+accepted $c$, and $\bar f(y^\star_c-y^\star_{c''})=\bar f(z_c-z_{c''})-(c-c'')\bar r$
+is a vector of norm at most $8\kappa B$ in the kernel of $B_1$. It is zero
+unless it is an M-SIS solution, and then $y^\star$ does not depend on $c$
+because $\bar f$ is invertible (\cref{lem:invertible}). The same holds for
+$B_1'$. Substituting gives $f_j=c\bar s_j-\bar a_j$ with $\bar a_j$ independent
+of $c$, so \cref{eq:bin-verify} is a quadratic polynomial identity in $c$ with
+leading coefficient $P(\bar s)$. Subtracting it at $c,c'$ and at $c',c''$ and
+using that $c-c'$, $c'-c''$ and $c-c''$ are invertible gives $P(\bar s)=0$.
+\end{proof}
+
+\begin{theorem}[Deterministic chain and round-by-round error]\label{thm:bin-rbr}
+Fix an \emph{arbitrary} message vector $\bar s$ for the rows of $C$ and $D$,
+with $\bar m$ the message of row $t_2$ and $\bar v=\bar m\circ(\bar m-J)$. Call
+a round challenge \emph{bad} for $\bar s$ as in \cref{tab:bin-bad}.
+\begin{enumerate}[label=(\alph*)]
+\item (Deterministic.) If $\bar m\notin\{0,1\}^N$ and none of the lift, check
+  and combine challenges is bad for $\bar s$, then $P(\bar s)\neq0$.
+\item (Per round.) If the messages of the rows sent before round $i$ are fixed
+  before its challenge is drawn uniformly, the challenge is bad with probability
+  at most $\varepsilon_i$ of \cref{tab:bin-bad}.
+\item (Challenge round.) With the messages of rounds 1--6 fixed, three accepted
+  pairwise distinct challenges give, by \cref{lem:bin-consistent}, either an
+  M-SIS solution of norm $\le8\kappa B$ for $B_1$ or $B_1'$, or relaxed
+  openings with messages $\bar s$ and $P(\bar s)=0$: the last round is a
+  3-special-sound $\Sigma$-protocol with error $\varepsilon_4=2/|\Cset|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Bad challenges and per-round errors for \texttt{\BinSet};
+$e=(\Delta_i,Q_i)_i$ with $\Delta_i=\bar u_i-\sigma(\gamma_i\circ\bar m)$ and
+$Q_i=\ct(\bar u_i(\bar m-J))$.}
+\label{tab:bin-bad}
+\small
+\begin{tabularx}{\linewidth}{@{}lLll@{}}
+\toprule
+Round & Bad when & Error & $\log_2$ \\
+\midrule
+Lift & every $\langle\gamma_i,\bar v\rangle=0$ while $\bar v\neq0$ & $\varepsilon_1=q^{-k}$ & \BinLiftBits \\
+Check & $\delta_t+\varphi_t(e)=0$ for every $t$ while $e\neq0$ & $\varepsilon_2=q^{-k'}$ & \BinCheckBits \\
+Combine & $\sum_t\alpha_t\bar P_t=0$ while some $\bar P_t\neq0$ & $\varepsilon_3=q^{-N/2}$ & \BinCombineBits \\
+Challenge & more than two roots of the quadratic in $c$ & $\varepsilon_4=2/|\Cset|$ & \BinChallengeBits \\
+\midrule
+Sum & & $\erbr$ & \BinRbrBits \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The theorem deliberately does \emph{not} bound the acceptance probability of an
+arbitrary prover. The relaxed message is only computationally bound
+(\cref{thm:binding}) and is extracted only \emph{after} the challenges, so the
+hypothesis of (b) does not hold automatically for extracted messages. The bound
+for a cheating prover is \cref{thm:bin-ks}, where this condition is replaced by
+a plurality argument with M-SIS terms.
+
+\begin{proof}[Proof sketch]
+\emph{(a), lift.} If $e=0$ then $Q_i=\langle\gamma_i,\bar v\rangle=0$ for every
+$i$ by \cref{lem:bin-lin}(iii): the lift challenge is bad. So if $\bar m$ is
+not binary and the lift challenge is good, $e\neq0$.
+\emph{(a), check.} By \cref{lem:bin-lin},
+$\ct(\bar g_t+E_t(\bar s))=\delta_t+\varphi_t(e)$ with $\delta_t=\ct(\bar g_t)$
+and $\varphi_t(e)=\sum_i\langle\rho_{t,i},\Delta_i\rangle+\mu_{t,i}Q_i$. If
+$e\neq0$ and the check challenge is good, some $t$ has
+$\ct(\bar g_t+E_t)\neq0=\ct(h_t)$, so $\bar P_t=\bar g_t+E_t-h_t\neq0$.
+\emph{(a), combine.} If also the combine challenge is good,
+$P(\bar s)=\sum_t\alpha_t\bar P_t\neq0$.
+\emph{(b).} Lift: $\bar v\neq0$ is fixed before $\gamma$ and each
+$\langle\gamma_i,\bar v\rangle$ is uniform on $\Z_q$, independently in $i$.
+Check: $e$ and $\delta_t$ depend only on $\bar s$ on the rows of $C$ and $D$ and
+on $\gamma$, so they are fixed before $(\rho,\mu)$; for $e\neq0$,
+$\varphi_t(e)$ is uniform on $\Z_q$ for each $t$, independently. Combine: the
+$\bar P_t$ are fixed before $\alpha$; in a CRT slot $\mathbb F_{q^{N/2}}$ where
+some $\bar P_{t_0}\neq0$, $\sum_t\alpha_t\bar P_t$ is uniform.
+\emph{(c).} If $P(\bar s)\neq0$, pick a slot $\phi$ where it is nonzero; the
+polynomial $c^2P(\bar s)+cX+Y-v$ is nonzero and quadratic modulo $\phi$, so it
+has at most two roots in the field $\Rq/\phi$; since $c-c'$ is invertible for
+distinct challenges, $c\mapsto c\bmod\phi$ is injective on $\Cset$, and at most
+two challenges are roots.
+\end{proof}
+
+\paragraph{Non-interactive proof.} Write $H_1,\dots,H_4$ for the four
+domain-separated oracles (lift, check, combine, challenge), modelled as
+independent random oracles. Each outputs a 256-bit seed $s_i$; the challenges
+$\gamma$, $(\rho,\mu)$, $\alpha$ are $\mathsf{Expand}(s_i)$ for one XOF, and
+$c=G(s_4)$. The seeds are chained: the input of $H_{i+1}$ contains $s_i$. As a
+consequence the actual combine-round error is about $2^{-256}$, not
+$q^{-N/2}$, because a non-fresh seed is counted in the collision term below.
+
+\begin{theorem}[Knowledge soundness of the non-interactive proof]\label{thm:bin-ks}
+Let $\mathcal A$ make at most $Q$ queries in total to $H_1,\dots,H_4$,
+$\mathsf{Expand}$ and $G$, and output $(x,C,\pi)$ that the verifier accepts with
+probability $\varepsilon$. There is an extractor $\mathcal E$ that runs
+$\mathcal A$ at most $3+2Q$ times in expectation and, for $i=1,2,3$, an
+algorithm $\mathcal F_i$ that runs $\mathcal E$ twice, such that $\mathcal E$
+outputs a relaxed opening of $C$ whose message is binary with probability at
+least
+\[
+\varepsilon-(Q+1)\sum_{i=1}^{4}\varepsilon_i-\sum_{i=1}^{3}\sqrt{(Q+1)\,\alpha_i}
+-\beta_{\mathcal E}-\delta_{\mathsf{coll}},\qquad
+\delta_{\mathsf{coll}}=13\,(Q+4)^2\,2^{-256},
+\]
+where $\beta_{\mathcal E}$ (resp.\ $\alpha_i$) is the probability that
+$\mathcal E$ (resp.\ $\mathcal F_i$) outputs an M-SIS solution of
+$\ell_\infty$-norm at most $8\kappa B$ for $B_1$ or $B_1'$. For $Q=2^{64}$,
+$\delta_{\mathsf{coll}}\approx2^{\BinCollBits}$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+\Cref{tab:bin-ks-steps} lists the steps; the details follow.
+
+\begin{table}[ht]
+\centering
+\caption{Steps in the proof of \cref{thm:bin-ks}.}
+\label{tab:bin-ks-steps}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Step & Argument & Cost \\
+\midrule
+Aborts & only rounds 6--7 repeat; a rejected attempt is an $H_4$ query whose answer is discarded & counted in $Q$ \\
+Collisions & guessed or repeated 256-bit seeds in the first run or in any rewound run & $\delta_{\mathsf{coll}}$ \\
+Last round & 3-special-sound $\Sigma$-protocol; Fiat--Shamir extractor of \citet{ref:afk22} & $(Q+1)\varepsilon_4$ \\
+Statistical rounds & plurality argument per round; two runs with different messages give M-SIS & $(Q+1)\varepsilon_i+\sqrt{(Q+1)\alpha_i}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\emph{Aborts.} The seeds $s_1,s_2,s_3$, the commitment $D$ and the masks
+$(h_t)_t$ are fixed before the first attempt. For soundness a rejected attempt
+needs no further treatment. (For zero knowledge, rounds 1--3 never abort, so the
+simulator obtains $\gamma,\rho,\mu,\alpha$ by ordinary oracle queries on its
+simulated $D$ and $h$, and only the aborting last round is simulated by
+programming $H_4$, exactly as for the opening proof in \cref{lem:sim}.)
+
+\emph{Query order and collisions.} Without loss of generality $\mathcal A$
+queries the four oracle inputs of its output (at most $Q+4$ queries per run).
+Let $\mathsf{Coll}$ be the union of: (1) in the first run, an $H_{i+1}$ query
+contains an $s_i$ before $H_i$ outputs it, or two outputs of the same $H_i$
+coincide, at most $(Q+4)^2\,2^{-256}$; (2) in the first run, an answer of
+$H_1,\dots,H_4$ is a seed at which $\mathsf{Expand}$ or $G$ was already queried,
+at most $4(Q+4)^2\,2^{-256}$; (3) in any rewound run of $\mathcal E$, a fresh
+query to $H_1,H_2,H_3$ outputs the key chain's $s_1,s_2,s_3$ with a different
+input, or the reprogrammed $s_4'$ is a seed at which $G$ was queried, at most
+$4(3+2Q)(Q+4)\,2^{-256}\le8(Q+4)^2\,2^{-256}$. Outside $\mathsf{Coll}$ the four
+output queries occur in the order $H_1,H_2,H_3,H_4$, and \emph{$s_3$ fixes the
+prefix $(x,C,D,(h_t)_t)$ across all runs of $\mathcal E$}.
+
+\emph{Last round.} Fix $\mathcal A$'s coins and the answers to every query
+before the key $H_4$ query. Its input fixes the prefix
+$\mathit{pre}=(x,C,D,(h_t)_t,s_3)$ and $(t_G,w,w',v)$; the rest is a
+$\Sigma$-protocol for statement $\mathit{pre}$ with challenge $c$ and response
+$(z,z')$, 3-special-sound by \cref{lem:bin-consistent}. The extractor of
+\citet{ref:afk22} for $k$-special-sound protocols ($k=3$) runs $\mathcal A$
+$k+Q(k-1)=3+2Q$ times in expectation and succeeds with probability at least
+$\varepsilon-(Q+1)\varepsilon_4$. Its two conditions hold outside
+$\mathsf{Coll}$: $\mathit{pre}$ is fixed by the $H_4$ input (through $s_3$),
+and $c=G(s_4)$ is uniform on $\Cset$ for every fresh seed.
+
+\emph{Statistical rounds.} If $\mathcal E$ outputs openings with messages
+$\bar s$ and no round challenge of the output is bad for $\bar s$,
+\cref{thm:bin-rbr}(a) applies: a non-binary $\bar m$ would give
+$P_{\mathit{pre}}(\bar s)\neq0$. It remains to bound the event
+$\mathsf{Bad}_i$ that the round-$i$ challenge is bad for the extracted
+$\bar s$, which is extracted \emph{after} the challenge. Fix $j\le Q$ and all
+before the $j$-th $H_i$ query; let $\xi$ be the rest of $\mathcal E$'s
+randomness, including the answer $\gamma^{(j)}$. For each message vector $m$
+of the rows hashed into the query let
+$p_m=\Pr_\xi[\mathcal E\text{ outputs openings, the output uses query }j,
+\bar s|_{\mathrm{rows}}=m,\neg\mathsf{Coll}]$, $P=\sum_mp_m$, and $m^\star$ the
+maximiser; $m^\star$ depends only on the prefix, hence not on $\gamma^{(j)}$.
+Then
+\[
+\Pr_\xi[\mathsf{Bad}_i\wedge\text{query }j\wedge\neg\mathsf{Coll}]
+\le\Pr[\gamma^{(j)}\text{ bad for }m^\star]+\Pr_\xi[\bar s|_{\mathrm{rows}}\neq m^\star]
+\le\varepsilon_i+(P-p_{m^\star}).
+\]
+$\mathcal F_i$ runs $\mathcal E$ and, if the output uses the $j$-th $H_i$
+query, reruns it from that query with fresh $\xi'$; it succeeds if both runs
+use query $j$ with different messages on the hashed rows. Then there are two
+relaxed openings of the same $t_1$ (or $t_1'$) with different messages, which
+give the M-SIS solution $\bar f'\bar r-\bar f\bar r'\neq0$ of norm
+$\le8\kappa B$ as in \cref{thm:binding}. Its success probability for a given
+prefix is at least $P^2-\sum_mp_m^2\ge(P-p_{m^\star})^2$. Summing over $j$ with
+Jensen and Cauchy--Schwarz, $\sum_j\mathbb E[P-p_{m^\star}]\le\sqrt{(Q+1)\alpha_i}$,
+so $\Pr[\mathsf{Bad}_i\wedge\neg\mathsf{Coll}]\le(Q+1)\varepsilon_i+\sqrt{(Q+1)\alpha_i}$.
+
+\emph{M-SIS reductions.} To turn $\alpha_i$ and $\beta_{\mathcal E}$ into M-SIS
+advantages, the reduction plants its matrix in \emph{one} of $B_1$, $B_1'$ by
+programming the key-expansion point, so $\alpha_i\le2\Adv^{\MSIS}$ after a key
+guess. For $\Pipay$ there are up to four auxiliary keys (one per $\ell$), so
+the guessing factor is at most five. $\mathcal F_i$ runs $\mathcal A$ about
+$2(3+2Q)$ times; a concrete estimate must account for this time as well as the
+square-root loss.
+\end{proof}
+
+\begin{corollary}[Computational soundness]\label{cor:bin-sound}
+Let $C=\Com(m;r)$ be generated by the challenger with $r\leftarrow S_1^k$ and a
+$m\notin\{0,1\}^N$ chosen in advance by $\mathcal A$. The probability that
+$\mathcal A$, with $Q$ queries, outputs $(x,\pi)$ accepted for $C$ is at most
+\[
+(Q+1)\erbr+\sum_{i=1}^3\sqrt{(Q+1)\alpha_i}+\beta_{\mathcal E}+\delta_{\mathsf{coll}}+\Adv^{\MSIS}.
+\]
+\end{corollary}
+\begin{proof}
+By \cref{thm:bin-ks}, $\mathcal E$ outputs a relaxed opening of $C$ with a
+binary message. With the honest opening $(r,1)$ of $m$, which the reduction
+knows because it generated $C$, \cref{thm:binding} gives an M-SIS solution of
+norm $\le2\kappa+2B$.
+\end{proof}
+
+There is no statement for ``a $C$ with no relaxed opening to a binary
+message'': information-theoretically, almost every $C$ has relaxed openings to
+\emph{every} message. For \texttt{\ParamSet}, the vectors
+$\bar r\in[-2B,2B]^{kN}$ carry $kN\log_2(4B+1)\approx72\,960$ bits, while the
+constraints $B_1\bar r=ft_1$ and $\langle b_2,\bar r\rangle=f(t_2-m)$ have only
+$(n+1)N\log_2q=61\,440$ bits. The message of a relaxed opening is unique only
+\emph{unless an M-SIS solution is found}, so every meaningful soundness claim
+goes through binding, as in \cref{cor:bin-sound}.
+
+\begin{theorem}[Honest-verifier zero knowledge]\label{thm:bin-zk}
+There is a simulator that, given only $(x,C)$ and programming \emph{one} point
+of $H_4$ per proof ($H_1,H_2,H_3$, $\mathsf{Expand}$ and $G$ are queried
+normally), outputs $Q_P$ proofs whose distribution differs from $Q_P$ honest
+proofs by at most $Q_P\,\Adv^{\MLWE}_{\mathsf{aux}}+\epszk(Q_P,Q_H)$, where
+$\Adv^{\MLWE}_{\mathsf{aux}}$ is the advantage against the auxiliary instance
+(rank-$\lambda$ secret, $n+k+k'+1$ ring samples, ternary secret and error) and
+$\epszk$ is the bound of \cref{lem:sim} with $\Amax=\BinAttemptCap$
+(\PayAttemptCap{} for $\Pipay$). This holds for any number of proofs on the same
+$C$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+(0) As in $G_1,G_2$ of \cref{lem:sim}, the hedged mask key, $r'$, $g_t$ and all
+masks are replaced by fresh uniform values, and as in $G_3,G_4$ the hidden
+$H_4$ queries of rejected attempts are dropped; every such point contains $w$
+with min-entropy $\eta$.
+(1) The accepted $(z,z')$ is uniform on $[-B,B]^{(k+k_{\mathrm{aux}})N}$ and
+independent of $(r,r')$ (\cref{lem:hvzk}); sample it directly with a seed
+$s_4$, set $c=G(s_4)$ and program $H_4$ at the single point
+$(s_3,t_G,w,w',v)$.
+(2) The message $\Gamma_1$ of $t_G$ is a function of $z'$, $c$, the public rows
+of $D$ and the witness, so a reduction that knows $m$ but not $r'$ can produce
+$D$ and $t_G$ from an M-LWE challenge for $\mathsf{ck}'$; replace them by
+uniform values, one proof at a time (factor $Q_P$).
+(3) Then $g_t$ appears only in $h_t$, which is uniform on $\{\ct=0\}$; the
+simulator samples $h_t$ there. The verification equations fix $w,w',v$. The
+base randomness $r$ is used across proofs only through rejection-sampled
+responses, and $r'$ is fresh in each proof, so the hybrids compose.
+\end{proof}
+
+\paragraph{Status.} This closes the composition that earlier drafts left open:
+aborts touch only the last round, the statistical rounds lose only the usual
+$Q+1$ factor of round-by-round soundness \citep{ref:ccHLRR19}, and only the last
+oracle is forked. Open points: (i) the M-SIS terms $\sqrt{(Q+1)\alpha_i}$ carry
+the same square-root loss as the opening proof (\cref{lem:fork}); (ii) the
+line-by-line check of the adaptive-statement version of the
+Attema--Fehr--Klo{\ss} bound has not been done; (iii) the argument is
+classical-ROM only. The proof is a sketch and has not been checked
+independently.
+
+\section{Binding the proof to the payload encoding}\label{sec:payload-range}
+
+$\Pibin$ applies to a commitment of a 256-bit string, while payload
+commitments encode $\mathrm{len}(p)\,\|\,p$ with three bytes per coefficient.
+The variant $\Pipay$ (\texttt{\PaySet}) proves a statement about the payload
+commitment itself.
+
+\paragraph{Statement.} Public input $(x,L,C)$ with $C$ an unchanged base
+commitment and a public length $L\le\PayMaxBytes$ bytes. Write
+$\mathrm{Enc}(p)=e_L+A\beta(p)$, where $\beta(p)\in\{0,1\}^{\ell N}$ are the
+bits of $p$ (most significant first, $\ell=\lceil8L/N\rceil$ binary polynomials
+$\beta_j$), $e_L=\mathrm{Enc}(0^L)$ carries the length field, and $A$ is the
+public $\Z_q$-linear map that sends payload bit $s$ to coefficient
+$\lfloor(2+\lfloor s/8\rfloor)/3\rfloor$ with weight
+$2^{8(2-(2+\lfloor s/8\rfloor)\bmod3)+7-s\bmod8}$. $\Pipay$ proves knowledge of
+a relaxed opening of $C$ whose message is $\mathrm{Enc}(p)$ for some
+$p\in\{0,1\}^{8L}$: every coefficient lies in $[0,2^{24})$ and packs payload
+bytes, coefficient~$0$ carries $L$, and every coefficient beyond
+$\lceil(L+2)/3\rceil$ vanishes. It reveals $L$ and nothing else about $p$.
+
+\paragraph{Protocol.} $\Pibin$ with three changes. (1) The binary polynomials
+sit in the first $\ell$ slots of the auxiliary commitment $D$, whose rows
+$D_0=(t_1',t_{\beta_j})$ are hashed into $H_1$ with $(\pid,x,L,C)$; lifts and
+masks follow as further rows of $D$ under the same $r'$. (2) There are $k$
+lifts per binary polynomial, $u_{j,i}=\sigma(\gamma_{j,i}\circ\beta_j)$. (3)
+Each check functional gets a link term with a fresh $\rho^L_t\in\Z_q^N$: $E_t$
+gains $\sigma(\rho^L_t)m-\sum_j\sigma(A_j^{\mathsf T}\rho^L_t)\beta_j
+-\langle\rho^L_t,e_L\rangle$, whose constant coefficient is
+$\langle\rho^L_t,\,m-A\beta-e_L\rangle$ by \cref{lem:bin-lin}(i).
+
+\begin{theorem}[Payload range proof]\label{thm:pay}
+Completeness holds as in \cref{thm:bin-complete} with
+$k_{\mathrm{aux}}=n+\ell(k+1)+k'+1+\lambda$ (\cref{tab:bin-params}).
+\Cref{thm:bin-rbr,thm:bin-ks} and \cref{cor:bin-sound} hold for $\Pipay$ with
+the same four round errors and with ``binary message'' replaced by ``message
+$\mathrm{Enc}(p)$ for some $p\in\{0,1\}^{8L}$''. Zero knowledge holds as in
+\cref{thm:bin-zk}; the simulator is given $(x,L,C)$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Lift: if some $\bar\beta_j$ is not binary, the $k$ functionals
+$\langle\gamma_{j,i},\bar\beta_j\circ(\bar\beta_j-J)\rangle$ all vanish with
+probability $q^{-k}$, since $\bar\beta$ is fixed by $D_0$ before $\gamma$.
+Check: the error vector $e$ now also contains
+$e_{\mathrm{link}}=\bar m-A\bar\beta-e_L$, fixed by $C$ and $D_0$ before
+$\rho^L$, and $\varphi_t(e)$ gains $\langle\rho^L_t,e_{\mathrm{link}}\rangle$;
+it stays uniform when $e\neq0$. The combine and challenge rounds and the
+extraction are unchanged. If no bad event occurs, $\bar\beta$ is binary and
+$\bar m=A\bar\beta+e_L$ holds in $\Z_q^N$; since $A\bar\beta+e_L$ has integer
+coefficients below $2^{24}<q$, $\bar m$ is exactly $\mathrm{Enc}(p)$ for the $p$
+whose bits are the first $8L$ entries of $\bar\beta$.
+\end{proof}
+
+In the system $\Pipay$ is carried in-band next to the opening proof, on the
+same commitment $C$ and with statement $x_{\mathsf{pay}}=\mathit{tag}\,\|\,x$
+(\src{video\_proof.py}). The adversary of the soundness experiment therefore
+sees honest range proofs, and \cref{thm:bin-ks}, which is about one standalone
+proof, is not enough.
+
+\begin{theorem}[Simulation extractability of the in-band range proof]\label{thm:pay-se}
+In the soundness experiment with in-band envelopes carrying an opening proof
+and a $\Pipay$ for the pinned length $L$, let $\mathcal A$ make at most $Q$
+random-oracle queries, receive at most $Q_P$ honest envelopes, and with
+probability $\varepsilon$ output an accepted video with
+$(x^*_{\mathsf{pay}},C^*,\pi^*_{\mathsf{pay}})$ not in the list of honest range
+proofs. Let $Q'=Q+7Q_P$. There is an $\mathcal E$ that outputs $x^*$ and a
+relaxed opening of $C^*$ whose message is $\mathrm{Enc}(p)$ for some
+$p\in\{0,1\}^{8L}$ with probability at least
+\[
+\varepsilon-Q_P\Adv^{\MLWE}_{\mathsf{aux}}-\epszk(Q_P,Q)-\Adv^{\MSIS}_{2B}
+-(Q'+1)\erbr-\sum_{i=1}^3\sqrt{(Q'+1)\alpha_i}-\beta_{\mathcal E}-\delta_{\mathsf{coll}}(Q'),
+\]
+where $\Adv^{\MSIS}_{2B}$ is the advantage of finding an M-SIS solution of norm
+$\le2B$ for $B_1$ or $B_1'$, and $\alpha_i,\beta_{\mathcal E},\delta_{\mathsf{coll}}$
+are as in \cref{thm:bin-ks} with $Q'$ for $Q$.
+\end{theorem}
+\begin{proof}[Proof sketch]
+\emph{Simulation.} Replace every honest opening proof by the simulator of
+\cref{lem:sim} and every honest $\Pipay$ by the simulator of \cref{thm:bin-zk},
+at cost $Q_P\Adv^{\MLWE}_{\mathsf{aux}}+\epszk$. Each simulated $\Pipay$ queries
+$H_1,H_2,H_3$ and $\mathsf{Expand}$ three times normally, calls $G$ once and
+programs $H_4$ at one point, so the resulting algorithm makes at most $Q'$
+queries.
+\emph{Reused programmed point.} If the verifier's $H_4$ input for
+$\pi^*_{\mathsf{pay}}$ is the programmed point of honest proof $i$, then
+$c^*=c_i$, outside $\mathsf{Coll}$ the whole prefix equals proof $i$'s, and
+$(z^*,z'^*)\neq(z_i,z'_i)$ with $B_1(z^*-z_i)=0$ and $B_1'(z'^*-z'_i)=0$: an
+M-SIS solution of norm $\le2B$.
+\emph{Fresh point.} Otherwise \cref{thm:bin-ks} applies with $Q'$ queries. In
+the plurality argument the index $j$ runs over all $H_i$ queries, including the
+simulator's; those challenges are still uniform and drawn after the rows are
+fixed. Because $x^*$ is in the $H_1$ chain, the opening is bound to the
+verifier's statement as in \cref{thm:se}.
+\end{proof}
+
+\paragraph{Sizes and alternatives.} The proof is \SizeRangeProofMin{} bytes for
+$L\le32$ ($\ell=1$) and grows by \PayStep{} bytes per further 32 payload bytes
+(\SizeRangeProofMax{} bytes at $L=\PayMaxBytes$). The auxiliary M-SIS and
+M-LWE instances give the same pinned estimates as the base set
+(\cref{tab:estimates}), because the optimal M-SIS subdimension lies below the
+auxiliary widths (\src{research/bdlop\_params/}). Two alternatives are worse.
+Encoding the payload in binary from the start would let $\Pibin$ apply
+directly, at $\SizeCommitment+\SizeBinaryProof$ bytes per 32 payload bytes, but
+needs a new envelope format and disclosure encoding. A range proof over all
+256 payload coefficients (24 bit planes) would need about 259\,kB per proof and
+an acceptance probability near $10^{-9}$ per attempt with the fixed mask bound
+$\gamma=2^{17}$ (\src{docs/proofs/binary\_proof.tex}).
+
+\begin{remark}[Limitations]
+The theorems are classical-ROM statements; there is no QROM claim. The
+round-by-round error $\erbr\approx2^{\BinRbrBits}$ is above the $2^{-256}$ of the
+opening proof; $k=k'=9$ would match it at about 12\,kB extra. $\Pipay$ makes
+$L$ public and covers payloads of at most \PayMaxBytes{} bytes. Statements about
+payload \emph{values} (beyond the encoding) are not proven, although any public
+affine constraint on the payload bits could be added as another link
+functional.
+\end{remark}
