@@ -50,7 +50,7 @@ parameter QP sets the step size: higher QP, fewer and smaller nonzero levels.
   \node[lbl,below=1mm of t1.south east,anchor=north east] {T1 carriers};
   \node[lbl,below=1mm of lev.south west,anchor=north west] {magnitude carriers};
 \end{tikzpicture}
-\caption{From stream to carrier bits. A $4\times4$ block is coded in CAVLC as
+\caption[From stream to carrier bits.]{From stream to carrier bits. A $4\times4$ block is coded in CAVLC as
 the number of nonzero coefficients and trailing $\pm1$s (\texttt{coeff\_token}),
 the signs of the trailing ones, the remaining levels, and the zero runs. The
 two carrier kinds sit in the shaded elements (\cref{fig:carriers}).}
@@ -155,7 +155,7 @@ used here.
   \draw[dashed,gray] (-60,10) -- (-60,-9); \draw[dashed,gray] (60,10) -- (60,-9);
   \node[lbl] at (-60,-13) {};
 \end{tikzpicture}
-\caption{Rejection sampling, one coefficient. The kept window does not depend on
+\caption[Rejection sampling, one coefficient.]{Rejection sampling, one coefficient. The kept window does not depend on
 the shift $cr$, so an accepted $z$ reveals nothing about $r$. Over all
 $kN=\ParamKN$ coefficients one attempt is accepted with probability
 $\ParamAcceptance$.}

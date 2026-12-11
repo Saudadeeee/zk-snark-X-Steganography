@@ -21,6 +21,7 @@
 % ---------------------------------------------------------------- tables, figures
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{longtable}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}  % ragged-right X column
 \usepackage{multirow}
 \usepackage{makecell}
@@ -95,7 +96,7 @@
 % \plan{...} shows planned content while the report is being written.
 % Set \showplanfalse to hide every plan box.
 \newif\ifshowplan
-\showplantrue
+\showplanfalse
 \newcommand{\plan}[1]{\ifshowplan
   \par\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
   \small\color{gray!40!black}\textbf{Plan.} #1}}\par\fi}

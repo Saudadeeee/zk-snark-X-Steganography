@@ -64,7 +64,7 @@ to fit the 200--300-frame clips; a production run (GOP 8, 3\,000 frames) is the
 
 \begin{table}[ht]
 \centering
-\caption{GOP $>1$ (CIF, QP~22, magnitude carriers). ``Frames for
+\caption[GOP $>1$ results.]{GOP $>1$ (CIF, QP~22, magnitude carriers). ``Frames for
 $E_{\mathrm{reg}}$'': estimated frames needed for the \SizeEnvRegistered-byte
 registered envelope. PSNR in dB over all frames that differ from the cover.}
 \label{tab:gop}
@@ -88,7 +88,7 @@ unchanged, so the statement and proof layers are untouched.
 
 \begin{table}[ht]
 \centering
-\caption{Direct vs.\ STC-coded magnitude carriers (registered envelope,
+\caption[Direct vs.\ STC-coded magnitude carriers.]{Direct vs.\ STC-coded magnitude carriers (registered envelope,
 300-frame CIF cuts, QP~22); every run verifies from the video alone.}
 \label{tab:adaptive}
 \small
@@ -122,7 +122,7 @@ end to end (\cref{tab:system}).
 
 \begin{table}[ht]
 \centering
-\caption{Proof sizes, production parameters. $\ell$: number of auxiliary
+\caption[Proof sizes.]{Proof sizes, production parameters. $\ell$: number of auxiliary
 blocks, one per 32 payload bytes.}
 \label{tab:proofs}
 \small
@@ -151,7 +151,7 @@ pixels and binds the video through a content fingerprint instead
   \draw[arr] (ecc) -- (qim);
   \draw[arr] (qim) -- (out);
 \end{tikzpicture}
-\caption{Robust embedding. The statement hashes the fingerprint and the
+\caption[Robust embedding.]{Robust embedding. The statement hashes the fingerprint and the
 channel layout; the verifier decodes the watermark (soft Viterbi), recomputes
 the fingerprint from the received video and accepts only within pinned
 tolerances.}
@@ -169,7 +169,7 @@ where the error-correcting code runs out of redundancy; these fail closed.
 
 \begin{table}[ht]
 \centering
-\caption{Robust mode: \checkmark{} accepted, $\times$ rejected
+\caption[Robust mode under re-encoding.]{Robust mode: \checkmark{} accepted, $\times$ rejected
 (\src{benchmark/results/robust/}). reg.: registered, in-b.: in-band.}
 \label{tab:robust}
 \small

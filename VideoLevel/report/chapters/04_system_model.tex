@@ -29,7 +29,7 @@ untrusted: the video may be copied, cut, re-encoded or edited on the way.
   \draw[arr] (ch.east) -| node[lbl,pos=0.75,right]{\textcircled{\scriptsize 5} extract,\\verify, consume $N_s$} (ver.south);
   \draw[arr,dashed] ([yshift=-2mm]hol.east) -- node[lbl,below]{\textcircled{\scriptsize 6} optional disclosure of $p$} ([yshift=-2mm]ver.west);
 \end{tikzpicture}
-\caption{Parties and messages. Steps 1--2 happen once per relation; steps 3--5
+\caption[Parties and messages.]{Parties and messages. Steps 1--2 happen once per relation; steps 3--5
 once per video. Only step 4 carries the proof, and it carries it inside the
 video. Step 6 reveals the payload without revealing the commitment's
 randomness.}
@@ -89,7 +89,7 @@ chooses. \Cref{tab:attacks} lists what it can try and which check stops it.
 
 \begin{table}[ht]
 \centering
-\caption{Attacks and the mechanism that defeats each. The right column names
+\caption[Attacks and the mechanism that defeats each.]{Attacks and the mechanism that defeats each. The right column names
 the result in \cref{ch:security}.}
 \label{tab:attacks}
 \small

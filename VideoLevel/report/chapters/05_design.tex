@@ -42,7 +42,7 @@ canonical video digest.
   \node[data,above=4mm of stmt] (sess) {session challenge,\\registry pins};
   \draw[arr] (sess) -- (stmt);
 \end{tikzpicture}
-\caption{Embedding pipeline. The placeholder fixes the carrier layout before the
+\caption[Embedding pipeline.]{Embedding pipeline. The placeholder fixes the carrier layout before the
 proof exists, because the statement depends on the layout
 (\cref{sec:two-pass}).}
 \label{fig:embed-pipeline}
@@ -73,7 +73,7 @@ proof exists, because the statement depends on the layout
   \node[lbl,above=1mm of cfg] {misconfiguration\\$\Rightarrow$ error};
   \node[lbl,below=1mm of can,xshift=6mm] {any failure $\Rightarrow$ \texttt{valid=False}};
 \end{tikzpicture}
-\caption{Verification pipeline. Nothing in the statement is read from the video;
+\caption[Verification pipeline.]{Verification pipeline. Nothing in the statement is read from the video;
 the verifier recomputes it.}
 \label{fig:verify-pipeline}
 \end{figure}
@@ -92,7 +92,7 @@ gets each one.
 
 \begin{table}[ht]
 \centering
-\caption{Statement fields. ``Pinned'' values come from the verifier's
+\caption[Statement fields.]{Statement fields. ``Pinned'' values come from the verifier's
 configuration and the signed registry; ``recomputed'' values come from the
 received bitstream.}
 \label{tab:statement}
@@ -142,7 +142,7 @@ one per carrying segment. \Cref{fig:envelope} shows the three layers.
     \node[field,minimum width=\w mm,anchor=south west,fill=accentlight] at (\x,-6) {\t};
   \draw[decorate,decoration={brace,mirror,amplitude=3pt}] (0,-7) -- node[below=3pt]{23-byte header} (75,-7);
 \end{tikzpicture}
-\caption{Envelope formats and the chunk frame. The commitment of the registered
+\caption[Envelope formats and the chunk frame.]{Envelope formats and the chunk frame. The commitment of the registered
 mode is in the signed registry, not in the video. Each chunk is wrapped once
 more in a 14-byte frame (\texttt{"ZKVP"}, version, kind, length, CRC-32) and
 written to the ordered carriers of one segment.}
@@ -173,7 +173,7 @@ in advance (\cref{fig:twopass}).
   \draw[arr] (b) -- (c);
   \draw[arr] (c.south) |- (d.east);
 \end{tikzpicture}
-\caption{Breaking the circular dependency between the proof and the carrier
+\caption[Breaking the circular dependency between the proof and the carrier layout.]{Breaking the circular dependency between the proof and the carrier
 layout. The code checks the invariant (envelope length equals placeholder
 length) before patching.}
 \label{fig:twopass}
@@ -209,7 +209,7 @@ syntax. Two contracts are used (\cref{fig:carriers}):
   \node[lbl,above=2mm of z0] {DC};
   \node[lbl,anchor=west] at (15.7,0) {zig-zag order};
 \end{tikzpicture}
-\caption{Carriers in one luma $4\times4$ block, coefficients in zig-zag order.
+\caption[Carriers in one luma $4\times4$ block, coefficients in zig-zag order.]{Carriers in one luma $4\times4$ block, coefficients in zig-zag order.
 The DC coefficient is never used.}
 \label{fig:carriers}
 \end{figure}
@@ -264,7 +264,7 @@ changes $D$; changing a carrier changes the envelope. Both are rejected.
   \draw[arr] (store) -- node[lbl,above]{session challenge $\mathit{sc}$} (hold);
   \draw[arr] (iss) -- node[lbl,left]{credential\\commitment $t$} (hold);
 \end{tikzpicture}
-\caption{Trust objects. In registered mode the issuer's signature covers the
+\caption[Trust objects.]{Trust objects. In registered mode the issuer's signature covers the
 holder's credential commitment $t$ (and optionally a holder identifier $h$),
 which is what makes a valid proof authenticate the holder.}
 \label{fig:registry}

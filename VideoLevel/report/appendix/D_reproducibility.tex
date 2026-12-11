@@ -26,7 +26,7 @@ versions, is in \src{ARTIFACT.md}.
   \draw[arr] (gen) -- (tex);
   \draw[arr] (tex) -- (pdf);
 \end{tikzpicture}
-\caption{From public sources to the report (\texttt{prepare\_data.sh} encodes the
+\caption[From public sources to the report.]{From public sources to the report (\texttt{prepare\_data.sh} encodes the
 covers, \texttt{latexmk} builds the PDF). Each stage skips work whose output
 exists, so an interrupted run resumes.}
 \label{fig:repro-flow}
@@ -34,7 +34,7 @@ exists, so an interrupted run resumes.}
 
 \begin{table}[ht]
 \centering
-\caption[Table and figure sources]{Source of every generated table and figure.
+\caption[Table and figure sources.]{Source of every generated table and figure.
 Result files are in \texttt{benchmark/results/v3/} unless a path is given;
 drivers are modules of \texttt{benchmark/}.}
 \label{tab:repro-map}

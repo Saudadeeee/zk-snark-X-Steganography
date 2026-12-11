@@ -45,7 +45,7 @@ $Z$ whatever $r$ and $c$ are, which is what makes the proof zero-knowledge.
   \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w')$};
   \draw[arr] (p.east |- v.west) -- node[lbl,above]{$\pi$} (v.west);
 \end{tikzpicture}
-\caption{Fiat--Shamir with aborts for knowledge of an opening of $t$
+\caption[Fiat--Shamir with aborts for knowledge of an opening.]{Fiat--Shamir with aborts for knowledge of an opening of $t$
 (\src{src/lattice\_zk/opening\_proof.py}). The statement $x$ enters the hash,
 so the proof is bound to it. Each attempt succeeds with probability
 $p_{\mathrm{acc}}=\ParamAcceptance$ ($\ParamExpectedAttempts$ attempts on
@@ -55,7 +55,7 @@ average).}
 
 \begin{table}[ht]
 \centering
-\caption{Production parameter set \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
+\caption[Production parameter set \texttt{\ParamSet}.]{Production parameter set \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
 \label{tab:params}
 \input{generated/tables/params}
 \end{table}
@@ -71,7 +71,7 @@ pq-crystals one.
 
 \begin{table}[ht]
 \centering
-\caption{Cost of the best known attacks, in $\log_2$ operations
+\caption[Cost of the best known attacks.]{Cost of the best known attacks, in $\log_2$ operations
 (\src{research/bdlop\_params/}). Claimed level: binding from the pq-crystals
 estimate; hiding from the lowest figure, rounded down.}
 \label{tab:estimates}
@@ -287,7 +287,7 @@ A line-by-line check of the specification against the code found eleven items
 
 \begin{table}[ht]
 \centering
-\caption{Specification--code discrepancies (\src{docs/proofs/security\_appendix.tex}).
+\caption[Specification--code discrepancies.]{Specification--code discrepancies (\src{docs/proofs/security\_appendix.tex}).
 Severity: M medium, L low, I informational.}
 \label{tab:discrepancies}
 \small

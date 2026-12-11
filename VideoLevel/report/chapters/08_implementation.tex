@@ -20,7 +20,7 @@ audited and not constant time.
   \draw[arr] (zk.east) -- (reg.west |- zk.east);
   \draw[arr] (rob.west) -- (rob.west -| zk.east);
 \end{tikzpicture}
-\caption{Package layering under \src{src/}. Each layer calls only the layers
+\caption[Package layering.]{Package layering under \src{src/}. Each layer calls only the layers
 below it; \texttt{registry} is used by the pipeline for pins and sessions.}
 \label{fig:layers}
 \end{figure}
@@ -74,7 +74,7 @@ integration runs the same set on Ubuntu with Python 3.12.
 
 \begin{table}[ht]
 \centering
-\caption[Unit-test cases by group]{Unit-test cases by group, reference run
+\caption[Unit-test cases by group.]{Unit-test cases by group, reference run
 (\src{benchmark/results/v3/unit\_tests.junit.xml}).}
 \label{tab:tests}
 \small

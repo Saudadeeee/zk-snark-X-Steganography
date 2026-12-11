@@ -1,23 +1,50 @@
-\chapter*{Abbreviations}
-\addcontentsline{toc}{chapter}{Abbreviations}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\chapter*{Abbreviations and Symbols}
+\addcontentsline{toc}{chapter}{Abbreviations and Symbols}
+
+\begin{longtable}{@{}p{0.2\linewidth}p{0.76\linewidth}@{}}
 \toprule
 BDLOP  & Baum--Damgård--Lyubashevsky--Oechsner--Peikert commitment scheme \\
+C2PA   & Coalition for Content Provenance and Authenticity (signed metadata) \\
 CABAC  & Context-adaptive binary arithmetic coding (H.264 Main/High) \\
 CAVLC  & Context-adaptive variable-length coding (H.264 Baseline) \\
+CIF, 4CIF & Video formats of $352\times288$ and $704\times576$ pixels \\
+CNN    & Convolutional neural network \\
+CRF    & Constant rate factor (x264/x265 quality setting) \\
+CRT    & Chinese remainder theorem \\
+E2E    & End to end (embed, then verify) \\
+EUF-CMA & Existential unforgeability under chosen-message attack \\
+FLD    & Fisher linear discriminant (ensemble steganalysis detector) \\
 GOP    & Group of pictures \\
 IDR    & Instantaneous decoder refresh (intra) picture \\
 KAT    & Known-answer test \\
+LOCO   & Leave one clip out (train/test protocol) \\
 ML-DSA & Module-lattice digital signature algorithm (FIPS 204) \\
 M-LWE  & Module learning with errors \\
 M-SIS  & Module short integer solution \\
 NAL    & Network abstraction layer (H.264) \\
+$P_E$  & Minimum average detection error of a steganalysis detector; $0.5$ is random guessing \\
 PSNR   & Peak signal-to-noise ratio \\
+QIM    & Quantisation index modulation \\
+QP     & Quantisation parameter \\
 QROM   & Quantum random-oracle model \\
+RBSP   & Raw byte sequence payload (NAL payload without emulation prevention) \\
 ROM    & Random-oracle model \\
+SEI    & Supplemental enhancement information (H.264 NAL unit) \\
 SSIM   & Structural similarity index \\
 STC    & Syndrome-trellis coding \\
+SVP    & Shortest vector problem; core-SVP is its cost model for lattice reduction \\
+T1     & Trailing one: a $\pm1$ coefficient coded by its sign only in CAVLC \\
+XOF    & Extendable-output function \\
 ZK     & Zero knowledge \\
+ZKBC   & Chunk framing of the envelope across carrier segments (v1 fixed, v2 adaptive) \\
+ZKLB, ZKLR & Envelope formats: in-band and registered \\
+\midrule
+$\Rq$  & Ring $\Z_q[X]/(X^N+1)$, $N=\ParamDegree$, $q=\ParamModulus$ \\
+$t=(t_1,t_2)$ & BDLOP commitment; $r$ its ternary randomness \\
+$\pi=(h,z)$ & Opening proof: challenge hash and response \\
+$x$    & Statement hashed into the proof (\cref{tab:statement}) \\
+$N_s$  & One-use session challenge \\
+$P$, $D$, $E$ & Carrier positions, canonical digest, envelope \\
+$\Cset$, $\Cdiff$ & Challenge set and set of challenge differences \\
 \bottomrule
-\end{tabularx}
-\plan{Extend as chapters are written; this list is the glossary (one term per concept).}
+\end{longtable}
