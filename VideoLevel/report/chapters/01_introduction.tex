@@ -1,24 +1,131 @@
 \chapter{Introduction}\label{ch:intro}
 
-\plan{Fig.~1.1: the problem in one picture: issuer, holder, stego video,
-verifier; what the verifier learns (a statement holds) and does not learn
-(the hidden payload). Short text: why prove something about hidden content;
-why post-quantum (lattices); why verify from the video alone (no sidecar, no
-cover).}
+Steganography hides a message in a cover so that nobody notices it. Sometimes
+the receiver needs more than the message: it needs to know that the hidden
+content satisfies some statement, for example that it is a credential
+registered by a trusted issuer, that it is bound to exactly this video, and that
+it was made for this request and not replayed, without learning the content
+itself. That is a zero-knowledge proof about hidden data, and this project
+carries such a proof \emph{inside} an H.264 video (\cref{fig:intro}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    box/.style={blk,minimum height=12mm,font=\small,align=center}]
+  \node[box,text width=24mm] (hol) at (0,0) {\textbf{Holder}\\secret\\payload $p$};
+  \node[box,text width=28mm] (emb) at (3.6,0) {embed\\$t=\Com(p;r)$\\proof $\pi$};
+  \node[box,text width=35mm,fill=okgreenlight,draw=okgreen] (vid) at (7.7,0) {\textbf{stego video}\\looks like the cover\\$(t,\pi)$ in coefficients};
+  \node[box,text width=26mm] (ver) at (11.8,0) {\textbf{Verifier}\\registry, session};
+  \node[box,text width=28mm,minimum height=8mm] (cov) at (3.6,1.8) {cover video};
+  \node[box,text width=26mm,minimum height=8mm] (iss) at (11.8,1.8) {\textbf{Issuer}\\signed registry};
+  \draw[arr] (hol) -- (emb);
+  \draw[arr] (cov) -- (emb);
+  \draw[arr] (emb) -- (vid);
+  \draw[arr] (vid) -- (ver);
+  \draw[arr] (iss) -- (ver);
+  \node[blkg,anchor=north,text width=68mm,align=left,font=\small] (yes) at (5.0,-2.0) {%
+    \textbf{The verifier learns}\\
+    a payload is committed in this video;\\
+    the proof is bound to these bytes,\\
+    this session and this signed registry;\\
+    registered mode: the issuer registered it.};
+  \node[blk,anchor=north,text width=46mm,align=left,font=\small,draw=warm,fill=warmlight] (no) at (11.2,-2.0) {%
+    \textbf{The verifier does not learn}\\
+    the payload $p$;\\
+    the randomness $r$;\\
+    the cover video.};
+  \draw[arr] (ver.south) -- ++(0,-0.5) coordinate (s) -| (yes.north);
+  \draw[arr] (s) -| (no.north);
+\end{tikzpicture}
+\caption{The problem in one picture. The proof travels inside the video; the
+verifier needs no sidecar file, no cover and no secret of the holder.}
+\label{fig:intro}
+\end{figure}
+
+Three requirements shape the design (\cref{tab:requirements}). Existing tools
+meet some of them but not all (\cref{ch:related}): signed metadata such as
+C2PA is stripped by most re-encodes and is not post-quantum; watermarks carry bits
+but prove nothing about them; pairing-based zk-SNARKs such as Groth16 give tiny
+proofs but are broken by a quantum computer.
+
+\begin{table}[ht]
+\centering
+\caption{Requirements and how this work meets them.}
+\label{tab:requirements}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Requirement & Mechanism & Where \\
+\midrule
+Post-quantum & BDLOP commitment and Fiat--Shamir-with-aborts proof over module lattices (M-SIS, M-LWE); ML-DSA-65 registry signature & \cref{sec:scheme} \\
+Zero knowledge & aborting prover whose accepted responses are independent of the witness; payload hiding under M-LWE & \cref{lem:sim,thm:hiding} \\
+Self-contained & proof embedded in quantised coefficients; verifier re-derives carriers, statement and digest from the stego video & \cref{ch:design} \\
+Bound and fresh & statement hashes a canonical video digest, the carrier positions, a one-use session challenge and the signed registry & \cref{sec:statement,thm:integrity,thm:replay} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Contributions}
-\plan{Bullet list, each item pointing to its chapter: in-band lattice ZK proof
-in H.264 (\cref{ch:design}); binding to canonical digest, carrier positions,
-session challenge and signed registry (\cref{ch:design,ch:security});
-parameter set \ParamSet{} (\cref{ch:security}); CABAC, GOP, adaptive carriers,
-binary/range proofs, robust mode (\cref{ch:extensions}); hardened
-implementation with \TestsPassed{} passing tests (\cref{ch:impl}); evaluation
-(\cref{ch:eval}).}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{An in-band lattice zero-knowledge proof in H.264.} A
+  self-implemented BDLOP commitment and opening proof
+  \citep{ref:bdlop,ref:lyu09} carried in CAVLC coefficients and verified from
+  the stego video alone; envelope \SizeEnvRegistered{}~B in registered mode and
+  \SizeEnvInBand{}~B in-band (\cref{ch:design}).
+\item \textbf{Binding to content and context.} A canonical video digest, a
+  positions hash, a one-use session challenge and an ML-DSA-65-signed relation
+  registry all enter the Fiat--Shamir hash; a two-pass embedding fixes the
+  carrier layout before the proof exists (\cref{ch:design}).
+\item \textbf{Parameters and proofs.} Parameter set \texttt{\ParamSet} with
+  M-SIS \MsisClassical/\MsisQuantum{} and M-LWE \MlweClassical/\MlweQuantum{}
+  bits (classical/quantum core-SVP), and classical-ROM proofs of zero
+  knowledge, soundness bound to the statement, hiding, replay resistance,
+  authenticity and integrity (\cref{ch:security}, \cref{app:proofs}).
+\item \textbf{Extensions.} CABAC streams, GOP longer than one, adaptive
+  (syndrome-trellis) carriers, binary and payload range proofs, and a
+  semi-fragile robust mode that survives mild re-encoding
+  (\cref{ch:extensions}, \cref{app:binary}).
+\item \textbf{A hardened implementation and its evaluation.} \CodeLines{}
+  lines of Python with \TestsPassed{} passing tests; \EtoEVerified/\EtoECases{}
+  end-to-end cases verified, \AttackPassed/\AttackTotal{} attacks rejected,
+  \SysVerified/\SysScenarios{} system modes verified, plus capacity, quality and
+  steganalysis measurements (\cref{ch:impl,ch:eval}).
+\end{enumerate}
 
 \section{Scope and status}
-\plan{Table: in scope / out of scope. Status line: research prototype,
-self-implemented published protocol \citep{ref:bdlop,ref:lyu09}, not
-audited, no external cryptographic review yet.}
+
+\Cref{tab:scope} draws the boundary. The system is a research prototype: the
+protocol follows published work, but the implementation is the author's own
+and has had no external audit or cryptographic review.
+
+\begin{table}[ht]
+\centering
+\caption{Scope.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+In scope & Out of scope \\
+\midrule
+H.264 CAVLC (Baseline) and CABAC (Main/High) elementary streams & other codecs (HEVC, AV1); containers beyond the robust mode \\
+Proof of knowledge of an opening, equality, binary and range proofs & arbitrary statements about the payload (general circuits) \\
+Classical random-oracle security proofs & quantum random-oracle proofs (\cref{sec:qrom}) \\
+Tampering, replay, misconfiguration, steganalysis by classical and learned detectors & surviving re-encoding in the main mode (fragile by design); side channels; constant-time code \\
+Reproducible evaluation on public Xiph sequences & production deployment, key management \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Report structure}
-\plan{One sentence per chapter, or a small chapter map figure.}
+
+\Cref{ch:background} gives the H.264 and lattice background the later chapters
+need, and \cref{ch:related} places the work among related systems.
+\Cref{ch:model} defines the parties, what is proven and the adversary.
+\Cref{ch:design} describes the statement, envelope, carriers, digest and
+verification rules. \Cref{ch:security} gives the parameters and the security
+statements. \Cref{ch:extensions} covers the extensions, \cref{ch:impl} the
+implementation and its tests, and \cref{ch:eval} the measurements.
+\Cref{ch:discussion} collects the limitations and \cref{ch:conclusion}
+concludes. The appendices hold the full proofs, the binary and range proofs,
+the parameter derivation, the reproduction map and the command-line usage.
