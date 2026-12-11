@@ -1,10 +1,40 @@
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-\plan{One page, written last. Problem; approach (BDLOP commitment and
-Fiat--Shamir-with-aborts opening proof inside H.264 CAVLC/CABAC coefficients,
-bound to a canonical video digest, carrier positions, a one-use session
-challenge and an ML-DSA-65-signed registry); key numbers
-(registered envelope \SizeEnvRegistered{}~B, in-band \SizeEnvInBand{}~B,
-M-SIS \MsisClassical/\MsisQuantum{} bits, \SysVerified/\SysScenarios{} system modes,
-\AttackPassed/\AttackTotal{} attacks rejected as expected); main limitation
-(fragile to re-encoding; unaudited research prototype).}
+
+A receiver of a steganographic video may need to know that the hidden content
+satisfies a statement, for instance that it is a credential registered by a
+trusted issuer and that it was made for this video and this request, without
+learning the content. This report presents a system that carries a
+post-quantum zero-knowledge proof of such a statement \emph{inside} an H.264
+video and verifies it from the stego video alone, with no sidecar file and no
+cover.
+
+The holder commits to the payload with a BDLOP lattice commitment and proves
+knowledge of an opening with a Fiat--Shamir-with-aborts proof, both
+self-implemented from the published protocols. The commitment and proof are
+embedded in quantised CAVLC or CABAC coefficients. The statement under the
+proof hashes a canonical digest of the video, the carrier positions, a one-use
+verifier session challenge and an ML-DSA-65-signed relation registry; a
+two-pass embedding fixes the carrier layout before the proof exists, so the
+proof can cover the very bytes that carry it.
+
+With parameter set \texttt{\ParamSet} (M-SIS \MsisClassical/\MsisQuantum{} and
+M-LWE \MlweClassical/\MlweQuantum{} bits, classical/quantum core-SVP), the
+envelope is \SizeEnvRegistered{}~B in registered mode and \SizeEnvInBand{}~B
+in-band. On public Xiph sequences, \EtoEVerified{} of \EtoECases{} end-to-end
+runs verified, \AttackPassed/\AttackTotal{} tampering, replay and
+misconfiguration cases were rejected as expected, and \SysVerified/\SysScenarios{}
+system modes verified. Classical-ROM proofs cover zero knowledge, knowledge
+soundness bound to the statement, payload hiding, replay resistance,
+registered-mode authenticity and video integrity. Extensions add GOP longer
+than one, adaptive carriers, binary and payload range proofs, and a
+semi-fragile mode that survives mild re-encoding.
+
+The main mode is fragile by design: any re-encoding invalidates the proof. The
+system is an unaudited research prototype, its proofs hold in the classical
+random-oracle model only, and its implementation is pure Python and not
+constant time.
+
+\medskip
+\noindent\textbf{Keywords:} video steganography, zero-knowledge proof, lattice
+cryptography, BDLOP commitment, post-quantum, H.264.

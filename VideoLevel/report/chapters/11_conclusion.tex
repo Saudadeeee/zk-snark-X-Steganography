@@ -1,3 +1,27 @@
 \chapter{Conclusion}\label{ch:conclusion}
-\plan{Half a page: what was built, what it shows, what is next (pointer to
-\src{docs/ROADMAP.md}).}
+
+This project built a system that hides a post-quantum zero-knowledge proof in
+an H.264 video and verifies it from the stego video alone. The holder commits
+to a payload with a BDLOP commitment, proves knowledge of an opening with a
+Fiat--Shamir-with-aborts proof, and embeds both in quantised coefficients. The
+statement under the proof hashes a canonical digest of the video, the carrier
+positions, a one-use session challenge and an ML-DSA-65-signed registry, so
+an accepted video is bound to its own bytes, to one request and to one issuer.
+
+\paragraph{What it shows.} With parameter set \texttt{\ParamSet} (M-SIS
+\MsisClassical/\MsisQuantum{} and M-LWE \MlweClassical/\MlweQuantum{} bits), the
+envelope is \SizeEnvRegistered{}~B in registered mode and \SizeEnvInBand{}~B
+in-band. Proving takes \TimeProveMs{}~ms and verifying \TimeVerifyMs{}~ms in pure
+Python; the cost of a run is dominated by the bitstream analysis, not by the
+cryptography. \EtoEVerified{} of \EtoECases{} end-to-end runs verified, all
+\AttackTotal{} attack cases were rejected as expected, and all
+\SysScenarios{} system modes verified. The security statements reduce to
+M-SIS, M-LWE, ML-DSA and SHA-2 in the classical random-oracle model, with full
+proofs in \cref{app:proofs,app:binary}.
+
+\paragraph{What is next.} The open items are listed in
+\cref{tab:limits} and tracked in \src{docs/ROADMAP.md}. In order of importance:
+an external review of the protocol and proofs; a QROM or tight analysis of the
+soundness bound; rerunning the CNN and HD measurements under the production
+parameters; and a constant-time native implementation that would make the
+system fast enough for longer videos.
