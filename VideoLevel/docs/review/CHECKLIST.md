@@ -14,7 +14,7 @@ với `VideoLevel/src/`. "Test" nêu tên test kiểm nghiệm mục đó, nếu
       `2·8κB < q` (norm binding không wrap, `params.py:66–68`). Test:
       `test_latticezk_bdlop.py::test_parameters_reject_unsound_choices`.
 - [ ] `B = γ − κ − 1` (`params.py:80–83`), shift bound κ (`:75–78`).
-      `acceptance_probability = ((2B+1)/2γ)^{kN}` (`:118–122`) bằng 0.1912.
+      `acceptance_probability = ((2B+1)/2γ)^{kN}` (`:118–122`) bằng 0.1698 cho v3 (k = 15; v2: 0.1912).
       Test: `::test_response_bound_leaves_exactly_the_shift_margin`,
       `::test_abort_rate_matches_the_parameter_estimate`.
 - [ ] Challenge space `log2 C(256,60) + 60 = 257.01` bit (`:114–116`).
@@ -81,7 +81,7 @@ với `VideoLevel/src/`. "Test" nêu tên test kiểm nghiệm mục đó, nếu
       2^-220 (`:54–64`). Test:
       `test_latticezk_equality.py::test_equality_prover_cap_gives_negligible_completeness_error`,
       `::test_shared_opening_cap_would_not_have_sufficed_for_production`.
-- [ ] Opening cap 512 (`opening_proof.py:33`); xác suất thất bại 2^-156.7.
+- [ ] Opening cap 512 (`opening_proof.py:33`); xác suất thất bại 2^-137.5 cho v3 (v2: 2^-156.7).
       Cạn cap sẽ raise và không bao giờ xuất ra một transcript bị rejected
       (`:136`). Test: `test_latticezk_bdlop.py::test_provers_fail_closed_when_every_attempt_aborts`.
 - [ ] Kiểm tra dải ở verifier: `unpack_uints(..., bound = 2B+1)` từ chối bất

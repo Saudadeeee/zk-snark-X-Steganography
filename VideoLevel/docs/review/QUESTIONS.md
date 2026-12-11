@@ -53,8 +53,9 @@ chế `2β < q` (`params.py:66–68`).
   định, hoặc dùng cấu trúc `r̄ = z − z'` (cả hai đều trong `[−B, B]`). Quan điểm
   của chúng tôi: 8κB là một trường hợp xấu nhất (worst case) đúng nhưng lỏng
   (loose).
-- Số liệu: β = 480, 140 / 127 bit (core-SVP classical/quantum) từ cả hai
-  estimator. Xem `research/bdlop_params/CROSSCHECK.md`.
+- Số liệu (`bdlop-open-128-v3`): β = 589, 172 / 156 bit (core-SVP
+  classical/quantum) từ cả hai estimator (v2: β = 480, 140 / 127). Xem
+  `research/bdlop_params/CROSSCHECK.md`.
 
 ### Q3. Tính khả nghịch của các hiệu challenge với q ≡ 5 mod 8 (Bổ đề `lem:invertible`)
 
@@ -97,9 +98,10 @@ forking lemma: với `Q_H = 2^64`, một xác suất extraction là `2^-128` ch�
 
 ### Q5. Instance M-LWE hiding và leakage qua các proof (Định lý `thm:hiding`, Bổ đề `lem:mlwe-instance`)
 
-Hiding ánh xạ `Com(m; r)` thành một mẫu M-LWE hạng (rank) λ = 7 với n+1 = 7
-ring sample: `A ∈ R_q^{7×7}`, secret và error ternary đều. Khi làm phẳng
-(flattened), đây là LWE với n = 1792, m = 1792, q = 2^30−35 và σ = √(2/3).
+Hiding ánh xạ `Com(m; r)` thành một mẫu M-LWE hạng (rank) λ = 7 với n+1 = 8
+ring sample (v3, n = 7): `A ∈ R_q^{8×7}`, secret và error ternary đều. Khi làm
+phẳng (flattened), đây là LWE với n = 1792, m = 2048, q = 2^30−35 và σ = √(2/3)
+(v2: 7 sample, m = 1792).
 
 - Ánh xạ `(t1 − B'_{1,2}(t2 − m), t2 − m) = A·r3 + (r1, r2)` có phải là song
   ánh (bijection) với m cố định không, và `A` có đều không? Quan điểm của chúng
@@ -125,7 +127,7 @@ chấp nhận khi và chỉ khi `‖z‖∞ ≤ B = γ − κ − 1`. Vì `‖c�
 `z_i ∈ [−B, B]` tương ứng với đúng một giá trị mask trong `[−γ+1, γ−1]`.
 
 - Xin xác nhận rằng việc chấp nhận là chính xác
-  `p_acc = ((2B+1)/2γ)^{kN} ≈ 0.1912` với mọi witness và challenge, và rằng
+  `p_acc = ((2B+1)/2γ)^{kN} ≈ 0.1698` (v3, k = 15; v2: 0.1912) với mọi witness và challenge, và rằng
   `z` được chấp nhận là chính xác đều trên `Z`. Cũng xin xác nhận rằng
   `B = γ − κ − 1` là cận lớn nhất giữ được tính chất này.
 - Mask sampler rút các giá trị 18-bit nhỏ hơn `2γ = 2^18`, nên hoàn toàn không
@@ -329,7 +331,9 @@ precomputation `Q_H·Q_I·2^-256` cho (iii) có được phát biểu đúng kh�
 ### Q15. Phương pháp luận ước lượng cụ thể (concrete-estimate)
 
 Core-SVP bỏ qua các chi phí phụ (overhead) của reduction, giống như với
-ML-DSA. Mô hình chi phí MATZOV cho 194 / 190 (M-LWE primal/dual-hybrid) và 171
-(M-SIS) bit. Việc báo cáo core-SVP 140/127 (M-SIS) và 164/150 (M-LWE, mức tối
-thiểu dual-hybrid) có phải là quy ước đúng cho một tuyên bố 128-bit không? Con
-số M-SIS quantum chỉ ngay dưới 128. Xem `research/bdlop_params/CROSSCHECK.md`.
+ML-DSA. Với `bdlop-open-128-v3`, mô hình chi phí MATZOV cho 194 / 190 (M-LWE
+primal/dual-hybrid) và 199 (M-SIS) bit. Việc báo cáo core-SVP 172/156 (M-SIS) và
+164/150 (M-LWE, mức tối thiểu dual-hybrid) có phải là quy ước đúng cho một tuyên
+bố 128-bit không? Cả hai đều trên 128 bit lượng tử; bộ v2 trước đó có M-SIS
+140/127, ngay dưới 128, và đó là lý do có v3. Xem
+`research/bdlop_params/CROSSCHECK.md`.

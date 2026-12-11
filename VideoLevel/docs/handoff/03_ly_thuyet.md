@@ -27,8 +27,9 @@ claim↔code↔test, câu hỏi mở cho reviewer). Phần dưới chỉ tóm t�
   `y ← [−γ+1, γ]^{kN}`, thách thức `c = SampleInBall(seed)` trọng số `κ`, đáp
   `z = y + c·r`, **chấp nhận iff `‖z‖∞ ≤ B = γ − κ − 1`** (rejection sampling /
   "with aborts"). Không gì từ lần thử bị loại rời khỏi prover.
-- Xác suất chấp nhận mỗi lần ≈ **0.191**; kỳ vọng số lần ≈ 5.23 (đo 4.68 với v1;
-  **v2 cần đo lại**). Cap 512 lần → xác suất fail `< 2^{-156}`.
+- Xác suất chấp nhận mỗi lần ≈ **0.170** (v3; v2: 0.191); kỳ vọng số lần ≈ 5.89
+  (v2: 5.23; đo 4.68 với v1). Cap 512 lần → xác suất fail `≈ 2^{-137.5}`
+  (v2: `2^{-156.7}`).
 - Code: `opening_proof.py` (`prove`, `verify`), seed Fiat–Shamir hút
   `statement.to_bytes()`. Chi tiết: SPEC §3.3–3.4, §4.1–4.2.
 
@@ -139,5 +140,5 @@ Mức core-SVP (classical / quantum), từ `research/bdlop_params/estimate.py` +
 
 **Vì sao λ=7**: set cũ `bdlop-open-128-v1` (λ=6, k=13) có cùng M-SIS nhưng M-LWE
 dual-hybrid chỉ **135 / 123** bit (quantum < 128). Nâng `λ` lên 7 khôi phục biên
-lượng tử cho hiding (150 bit) với chi phí envelope lớn hơn ~8 %. **M-SIS quantum
-vẫn 127 < 128** — xem `06_han_che_va_huong_phat_trien.md`.
+lượng tử cho hiding (150 bit) với chi phí envelope lớn hơn ~8 %. Bộ v2 khi đó
+vẫn có M-SIS quantum 127 < 128; v3 nâng rank M-SIS lên 7 (172 / 156 bit).

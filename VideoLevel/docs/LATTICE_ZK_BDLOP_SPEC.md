@@ -318,14 +318,15 @@ Xuyên suốt, `‖c·v‖∞ ≤ ‖c‖₁·‖v‖∞`.
 ### 4.1 Completeness
 
 `‖c·r‖∞ ≤ κ`, nên một lần thử trung thực được chấp nhận với xác suất
-`((2B+1)/(2γ))^{kN}` (Mục 2), số lần thử kỳ vọng là nghịch đảo của nó (5.23
-cho bộ sản xuất; đo được 4.68 qua 50 lượt với `bdlop-open-128-v1` (chưa đo
-lại dưới v2)), và một `z` được chấp nhận thỏa phương trình verification vì
-`t1 = B1·r`. Xác suất 512 lần thử đều hủy là `(1 − 0.191)^{512} < 2^{-156}`.
-Equality proof (3.5) chấp nhận với xác suất `0.191^2 ≈ 0.037` mỗi lần thử
-(trung bình 27.4 lần thử). Nó có trần riêng 4 096 lần thử, nên thất bại với
-xác suất `(1 − 0.037)^{4096} ≈ 2^{-220}` (trần chung 512 dùng trước đây cho
-`2^{-35}` với `bdlop-open-128-v1`). Trần lớn hơn không ảnh hưởng zero knowledge,
+`((2B+1)/(2γ))^{kN}` (Mục 2), số lần thử kỳ vọng là nghịch đảo của nó (5.89
+cho bộ sản xuất `bdlop-open-128-v3`, 5.23 cho v2; đo được 4.68 qua 50 lượt với
+`bdlop-open-128-v1`), và một `z` được chấp nhận thỏa phương trình verification
+vì `t1 = B1·r`. Xác suất 512 lần thử đều hủy là `(1 − 0.170)^{512} ≈ 2^{-137.5}`
+(v2: `(1 − 0.191)^{512} ≈ 2^{-156.7}`). Equality proof (3.5) chấp nhận với xác
+suất `0.170^2 ≈ 0.029` mỗi lần thử (trung bình 34.7 lần thử; v2: 0.037 và
+27.4). Nó có trần riêng 4 096 lần thử, nên thất bại với xác suất
+`(1 − 0.029)^{4096} ≈ 2^{-173.0}` (v2: `2^{-220}`; trần chung 512 dùng trước đây
+cho `2^{-35}` với `bdlop-open-128-v1`). Trần lớn hơn không ảnh hưởng zero knowledge,
 vì chấp nhận độc lập với witness, kể cả witness không của một disclosure.
 `test_equality_prover_cap_gives_negligible_completeness_error`
 kiểm chặn `< 2^{-128}` từ các tham số.
