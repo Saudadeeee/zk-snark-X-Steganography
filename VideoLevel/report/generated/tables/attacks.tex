@@ -1,0 +1,13 @@
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.30\linewidth}rlr@{}}
+\toprule
+Group & Cases & $n$ & Expected & Pass \\
+\midrule
+Honest control & stateless; session store & 2 & accepted & 2/2 \\
+Session misuse & replay; foreign or wrong challenge & 3 & rejected & 3/3 \\
+Wrong keys / downgrade & wrong sync key; attacker-signed registry; toy parameters & 3 & \texttt{ValueError}, rejected & 3/3 \\
+Credential misuse & unregistered holder; key without opening & 2 & \texttt{ValueError}, rejected & 2/2 \\
+Envelope moved / removed & envelope on other video; cover only & 2 & rejected & 2/2 \\
+Video edits & re-encode; truncate; drop, duplicate or append frames & 6 & rejected & 6/6 \\
+Single bit flips & random positions in the stego stream & 27 & rejected & 27/27 \\
+\bottomrule
+\end{tabular}

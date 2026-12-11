@@ -1,41 +1,207 @@
 \chapter{Evaluation}\label{ch:eval}
 
-\section{Setup}
-\plan{Table: clips (Xiph CIF/4CIF from the data manifest), QP, frames, host.}
+The evaluation answers five questions: does a proof fit and verify from the
+video alone (\cref{sec:eval-e2e}); what does embedding cost in quality
+(\cref{sec:eval-quality}) and in time (\cref{sec:eval-crypto}); can a
+steganalyst tell stego from cover (\cref{sec:eval-steg}); and does the
+verifier reject what it should (\cref{sec:eval-security}). Every number in
+this chapter is read from \src{benchmark/results/v3/} by
+\src{report/tools/make\_numbers.py} and \src{make\_figures.py};
+\cref{app:repro} maps each table to its driver.
 
-\section{Capacity}
+\section{Setup}\label{sec:eval-setup}
+
+\begin{table}[ht]
+\centering
+\caption{Evaluation setup.}
+\label{tab:setup}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Item & Value \\
+\midrule
+Covers & Xiph test sequences, H.264 Baseline (CAVLC), all-intra, x264 \\
+\quad CIF ($352\times288$) & \EvalClipsCif \\
+\quad 4CIF ($704\times576$) & \EvalClipsFourCif \\
+QP & 18, 22, 28 (22 unless stated) \\
+Parameter set & \texttt{\ParamSet}; envelopes \SizeEnvRegistered{}~B (registered), \SizeEnvInBand{}~B (in-band) \\
+Host & \EvalCpu, Windows 11, Python \EvalPython, single-threaded cryptography \\
+Verification & from the stego video only; session store; replay and 1-bit tamper checks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Capacity and end-to-end verification}\label{sec:eval-e2e}
+
+\Cref{fig:capacity} shows how many carrier bits a clip offers. Magnitude
+carriers give tens of kbit per 100 frames at QP~22, so the registered envelope
+needs about 200--300 CIF frames; T1 sign carriers give about ten times more
+and fit in 100 frames. Capacity falls steeply with QP: at QP~28 few
+coefficients reach $|\ell|\ge4$.
+
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.8\linewidth]{capacity}
-\caption{Carrier capacity per clip (placeholder: current v3 figure).}
+\includegraphics[width=\linewidth]{fig_capacity}
+\caption{Left: mean carrier capacity per clip at QP~22 (log scale). The
+dashed and dotted lines are the envelope bits per 100 frames for a 300-frame
+clip. Right: magnitude capacity against QP.}
 \label{fig:capacity}
 \end{figure}
 
-\section{Quality}
+\EtoEVerified{} of \EtoECases{} end-to-end runs verify from the video alone
+(\cref{tab:e2e}); one further configuration was skipped because the envelope
+did not fit the scanned capacity (city CIF, magnitude carriers). Every run that included the
+security checks rejected both the replayed session and the one-bit tamper.
+
+\begin{table}[ht]
+\centering
+\caption{End-to-end runs grouped by carrier and mode. PSNR is luma PSNR of the
+modified frames against the cover; ``Worst'' is the lowest single frame.
+``Replay+tamper'' counts runs that included those checks.}
+\label{tab:e2e}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/e2e_summary}}
+\end{table}
+
+\section{Quality}\label{sec:eval-quality}
+
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.8\linewidth]{quality}
-\caption{Decoded quality of stego videos (placeholder: current v3 figure).}
+\includegraphics[width=\linewidth]{fig_quality}
+\caption{Luma PSNR of every verified run: mean over modified frames (filled)
+and worst frame (open).}
 \label{fig:quality}
 \end{figure}
-\plan{End-to-end: \EtoEVerified/\EtoECases{} cases verify from the video
-alone; luma PSNR of modified frames \EtoEPsnrMin--\EtoEPsnrMax{}~dB, worst
-frame \EtoEWorstMin{}~dB, SSIM $\ge$ \EtoESsimMin.}
 
-\section{Proof sizes and running time}
-\plan{Table: commitment \SizeCommitment{}~B, opening proof
-\SizeOpeningProof{}~B, equality proof \SizeEqualityProof{}~B, ML-DSA-65
-signature \SizeMldsaSixtyFive{}~B, Groth16 \SizeGroth{}~B; prove
-\TimeProveMs{}~ms, verify \TimeVerifyMs{}~ms (median, pure Python).}
+Mean PSNR of modified frames is \EtoEPsnrMin--\EtoEPsnrMax{}~dB and SSIM is at
+least \EtoESsimMin{} in every run (\cref{fig:quality}). The worst single frame
+reaches \EtoEWorstMin{}~dB, in the in-band run on container at QP~22, where the
+larger envelope needs every frame. Spreading the T1 carriers over three
+segments raises the mean PSNR by 4.5--5~dB over packing them into one.
 
-\section{Steganalysis}
-\plan{Table: classical detectors; FLD detector under v3; CNN numbers from v1,
-labelled as such.}
+\section{Proof sizes and running time}\label{sec:eval-crypto}
 
-\section{Security tests}
-\plan{Table: attack suite (\AttackPassed/\AttackTotal{} as expected,
-\AttackBitFlips{} bit flips rejected); system modes
-(\SysVerified/\SysScenarios{} verify, replay and tamper rejected).}
+\begin{table}[ht]
+\centering
+\caption{Sizes and median running times (\BenchRuns{} runs, pure Python,
+single thread).}
+\label{tab:crypto}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Object & Size (B) & Operation & Time (ms) \\
+\midrule
+Commitment & \SizeCommitment & Commit & \TimeCommitMs \\
+Opening proof & \SizeOpeningProof & Prove & \TimeProveMs \\
+ & & Verify & \TimeVerifyMs \\
+Equality proof (linkage, disclosure) & \SizeEqualityProof & Prove & \TimeEqProveMs \\
+ & & Verify & \TimeEqVerifyMs \\
+Envelope, registered / in-band & \SizeEnvRegistered{} / \SizeEnvInBand & & \\
+ML-DSA-65 signature (registry) & \SizeMldsaSixtyFive & & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Comparison}
-\plan{Table: this work vs. Groth16 (re-run) and ML-DSA signatures.}
+The proof itself is fast (\cref{tab:crypto}); the end-to-end embed and verify
+times of about 1.5--18 minutes are dominated by carrier analysis and re-encoding
+work done through ffmpeg and the Python bitstream parser, not by
+cryptography.
+
+\section{Steganalysis}\label{sec:eval-steg}
+
+\emph{Classical, targeted detectors} compare each stego video with its exact
+cover (\cref{tab:steg-classical}). None detects magnitude carriers: the pairs
+of values attack gives embedding probability 0 and the magnitude histogram
+test never reaches significance, because a carrier keeps its magnitude class
+and the LSB change is spread over many blocks. T1 sign carriers packed into
+one segment are detected by the sign test in 2 of 4 cases; spreading them
+removes this.
+
+\begin{table}[ht]
+\centering
+\caption{Classical steganalysis against the exact cover, worst case per
+carrier. $p<0.05$ counts cases where the sign or histogram test detects.}
+\label{tab:steg-classical}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/steg_classical}}
+\end{table}
+
+\emph{Learned detectors} are trained on cover/stego frame pairs
+(\cref{fig:steganalysis}). $P_E$ is the detection error: 0.5 is guessing.
+Magnitude carriers are the hardest to detect, with $P_E\ge0.35$ for the
+feature-based detectors and $\ge0.46$ for the CNN; T1 carriers are clearly
+detectable when packed ($P_E=\FldTOneCombined$ leave-one-clip-out).
+\Cref{tab:steg-ml} gives the full feature-based result for magnitude carriers
+(\MlFramePairs{} frame pairs, \MlClips{} clips); the best detector reaches
+$P_E=\MlWorstPe$ in the paired split, which lets the detector see the same
+clip in training and test and so overstates real-world strength.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_steganalysis}
+\caption{Learned steganalysis, detection error per carrier. FLD: Fisher
+linear discriminant ensemble on combined coefficient and pixel features, v3
+results. CNN: earlier run with the v1 envelope (7\,589~B, about 13\,\% smaller than
+v3's), so it is an upper bound on how well v3 hides; it was not
+repeated because the v3 host has no CUDA PyTorch.}
+\label{fig:steganalysis}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Feature-based learned steganalysis of magnitude carriers (v3).}
+\label{tab:steg-ml}
+\small
+\input{generated/tables/steg_ml}
+\end{table}
+
+\section{Security tests}\label{sec:eval-security}
+
+The attack suite (\cref{tab:attacks-run}) runs \AttackTotal{} attacks against a
+registered stego video (30-frame CIF clip, T1 carriers) and checks each outcome: \AttackPassed{} behave as
+expected. Misconfiguration (a registry signed by the wrong key, toy
+parameters, a credential without its opening) raises \texttt{ValueError};
+anything about the video content yields \texttt{valid=False}.
+
+\begin{table}[ht]
+\centering
+\caption{Attack suite (\src{benchmark/results/v3/attack\_suite.json}).}
+\label{tab:attacks-run}
+\small
+\input{generated/tables/attacks}
+\end{table}
+
+\Cref{tab:system} runs every system mode end to end
+(\src{system\_e2e\_check.json}, \SysDate): \SysVerified{} of \SysScenarios{}
+scenarios verify from the video alone and reject both replay and tamper.
+
+\begin{table}[ht]
+\centering
+\caption{System modes. ``All checks'': verified from the
+video alone, replay rejected, tamper rejected.}
+\label{tab:system}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/system}}
+\end{table}
+
+\section{Comparison}\label{sec:eval-compare}
+
+\Cref{tab:comparison} sets the opening proof against the alternatives. A
+Groth16 proof is 68 times smaller, but it is not post-quantum, needs a trusted
+setup per circuit, and was re-run here on a different statement (a
+\GrothConstraints-constraint camera-registration circuit from an earlier
+project), so only its order of magnitude is comparable. An ML-DSA signature is
+smaller and faster but proves no knowledge and hides nothing. The price of a
+transparent, post-quantum zero-knowledge proof is size: \SizeEnvRegistered{}
+bytes in the video.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison with other proof and signature systems.
+$^{a}$ISW21's lattice assumption is post-quantum, but its knowledge assumption
+is broken by quantum oblivious sampling; numbers recorded from an earlier run
+on another host.}
+\label{tab:comparison}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/comparison}}
+\end{table}

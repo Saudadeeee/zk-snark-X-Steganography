@@ -247,6 +247,187 @@ def test_numbers(m: Macros) -> None:
     m.add("TestsPassed", num(total - skipped - failed), src)
 
 
+def write_table(name: str, spec: str, header: str, rows: list[str], note_rows: list[str] | None = None) -> None:
+    body = [f"\\begin{{tabular}}{{{spec}}}", "\\toprule", header + " \\\\", "\\midrule"]
+    body += [r + " \\\\" for r in rows]
+    if note_rows:
+        body += ["\\midrule"] + [r + " \\\\" for r in note_rows]
+    body += ["\\bottomrule", "\\end{tabular}"]
+    (OUT / "tables" / f"{name}.tex").write_text("\n".join(body) + "\n", encoding="utf-8")
+
+
+def e2e_carrier(case: str, run: dict) -> str:
+    carrier = run.get("carrier", "magnitude")
+    return "t1-spread" if carrier == "t1" and "spread" in case else carrier
+
+
+CARRIER_NAME = {"magnitude": "magnitude LSB", "t1": "T1 sign", "t1-spread": "T1 sign, spread"}
+
+
+def median(values: list[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def evaluation_tables(m: Macros) -> None:
+    """Curated evaluation tables (chapter 9) from benchmark/results/v3."""
+    # Setup: clips and host.
+    runs = {}
+    for path in sorted(glob.glob(str(RESULTS / "e2e_*.json"))):
+        if not path.endswith(".skipped.json"):
+            runs[Path(path).stem.removeprefix("e2e_")] = load(Path(path))
+    clips = {}
+    for run in runs.values():
+        name = run["input_video"].removesuffix(".h264")
+        match = re.match(r"(.+?)(\d+f)?_(cif|4cif)_q(\d+)_g1", name)
+        clip, _, res, qp = match.groups()
+        clips.setdefault(res.upper(), set()).add(clip.replace("_", " "))
+    m.add("EvalClipsCif", ", ".join(sorted(clips.get("CIF", ()))), "benchmark/results/v3/e2e_*.json")
+    m.add("EvalClipsFourCif", ", ".join(sorted(clips.get("4CIF", ()))), "benchmark/results/v3/e2e_*.json")
+    host = load(RESULTS / "baselines.json")["host"]
+    m.add("EvalCpu", host["cpu"].replace(" with Radeon Graphics", ""), "benchmark/results/v3/baselines.json")
+    m.add("EvalPython", host["python"], "benchmark/results/v3/baselines.json")
+
+    # End-to-end summary by carrier and mode.
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for case, run in runs.items():
+        if run.get("verify_reason") != "ok":
+            continue
+        mode = "in-band" if run["mode"].startswith("in-band") else "registered"
+        groups.setdefault((e2e_carrier(case, run), mode), []).append(run)
+    rows = []
+    order = {"magnitude": 0, "t1": 1, "t1-spread": 2}
+    for (carrier, mode), items in sorted(groups.items(), key=lambda kv: (order[kv[0][0]], kv[0][1] != "registered")):
+        psnr = [r["frame_quality"]["luma_psnr_modified_frames_db"] for r in items]
+        worst = [r["frame_quality"]["luma_psnr_worst_frame_db"] for r in items]
+        ssim = [r["decoded_quality"]["ssim_all"] for r in items]
+        checked = [r for r in items if r.get("replay_rejected") is not None]
+        security = (f"{sum(1 for r in checked if r['replay_rejected'] and r['tamper_rejected'])}/{len(checked)}"
+                    if checked else "--")
+        rows.append(f"{CARRIER_NAME[carrier]} & {mode} & {len(items)} & {num(items[0]['envelope_bytes'])} & "
+                    f"{min(psnr):.1f}--{max(psnr):.1f} & {min(worst):.1f} & {min(ssim):.4f} & {security}")
+    write_table("e2e_summary", "@{}llrrrrrr@{}",
+                "Carrier & Mode & Runs & Envelope (B) & PSNR mod.\\ (dB) & Worst (dB) & SSIM min & Replay+tamper",
+                rows)
+
+    # Classical steganalysis by carrier.
+    rows = []
+    by_carrier: dict[str, list[dict]] = {}
+    for path in sorted(glob.glob(str(RESULTS / "steg_*.json"))):
+        case = Path(path).stem.removeprefix("steg_")
+        if case not in runs:
+            continue
+        by_carrier.setdefault(e2e_carrier(case, runs[case]), []).append(load(Path(path)))
+    for carrier in ("magnitude", "t1", "t1-spread"):
+        items = by_carrier.get(carrier, [])
+        if not items:
+            continue
+        pov = max(s["pairs_of_values_attack"]["stego"]["embedding_probability"] for s in items)
+        hist = min(s["magnitude_histogram"]["p_value"] for s in items)
+        sign = min(s["trailing_one_signs"]["p_value"] for s in items)
+        detected = sum(1 for s in items if s["trailing_one_signs"]["p_value"] < 0.05
+                       or s["magnitude_histogram"]["p_value"] < 0.05)
+        spa = max(abs(s["pixel_reference_detectors"]["spa_stego"] - s["pixel_reference_detectors"]["spa_cover"])
+                  for s in items)
+        rows.append(f"{CARRIER_NAME[carrier]} & {len(items)} & {pov:.3f} & {hist:.3f} & {sign:.3f} & "
+                    f"{detected}/{len(items)} & {spa:.4f}")
+    write_table("steg_classical", "@{}lrrrrrr@{}",
+                "Carrier & Cases & PoV $P$(embed) max & Mag.\\ hist.\\ $p$ min & T1-sign $p$ min & "
+                "$p<0.05$ & $|\\Delta\\mathrm{SPA}|$ max", rows)
+
+    # Feature-based learned steganalysis (magnitude carriers, v3).
+    ml = load(RESULTS / "ml_eval.json")
+    m.add("MlFramePairs", num(ml["frame_pairs"]), "benchmark/results/v3/ml_eval.json")
+    m.add("MlClips", str(len(ml["clips"])), "benchmark/results/v3/ml_eval.json")
+    rows = []
+    for features in ("coefficient", "pixel", "combined"):
+        for detector, label in (("logistic", "logistic"), ("fld_ensemble", "FLD ensemble")):
+            key = f"{features}/{detector}"
+            a = ml["protocols"]["paired_half_split"][key]
+            b = ml["protocols"]["leave_one_clip_out"][key]
+            rows.append(f"{features} & {label} & {a['p_e_mean']:.3f} & {a['auc_mean']:.3f} & "
+                        f"{b['p_e_mean']:.3f} & {b['auc_mean']:.3f}")
+    worst = min(v["p_e_mean"] for p in ml["protocols"].values() for v in p.values())
+    m.add("MlWorstPe", f"{worst:.3f}", "benchmark/results/v3/ml_eval.json")
+    write_table("steg_ml", "@{}llrrrr@{}",
+                "Features & Detector & \\multicolumn{2}{c}{Paired split} & \\multicolumn{2}{c@{}}{Leave one clip out} \\\\\n"
+                "\\cmidrule(lr){3-4}\\cmidrule(l){5-6}\n & & $P_E$ & AUC & $P_E$ & AUC", rows)
+
+    # Attack suite by group.
+    attack = load(RESULTS / "attack_suite.json")
+    names = {"control": "Honest control", "session": "Session misuse", "keys": "Wrong keys / downgrade",
+             "credential": "Credential misuse", "binding": "Envelope moved / removed",
+             "edit": "Video edits", "bit-flip": "Single bit flips"}
+    examples = {"control": "stateless; session store", "session": "replay; foreign or wrong challenge",
+                "keys": "wrong sync key; attacker-signed registry; toy parameters",
+                "credential": "unregistered holder; key without opening",
+                "binding": "envelope on other video; cover only",
+                "edit": "re-encode; truncate; drop, duplicate or append frames",
+                "bit-flip": "random positions in the stego stream"}
+    counts: dict[str, list[dict]] = {}
+    for r in attack["results"]:
+        counts.setdefault(r["group"], []).append(r)
+    rows = []
+    for group in ("control", "session", "keys", "credential", "binding", "edit", "bit-flip"):
+        items = counts.get(group, [])
+        outcomes = sorted({r["expected"] for r in items})
+        outcome = ", ".join("\\texttt{ValueError}" if o == "ValueError" else o for o in outcomes)
+        rows.append(f"{names[group]} & {examples[group]} & {len(items)} & {outcome} & "
+                    f"{sum(r['passed'] for r in items)}/{len(items)}")
+    write_table("attacks", "@{}l>{\\raggedright\\arraybackslash}p{0.30\\linewidth}rlr@{}",
+                "Group & Cases & $n$ & Expected & Pass", rows)
+    m.add("AttackFixture", Path(attack["fixture"]).name.replace("_", "\\_"), "benchmark/results/v3/attack_suite.json")
+
+    # System modes.
+    system = load(RESULTS / "system_e2e_check.json")
+    labels = {"inband_magnitude": "In-band, magnitude", "inband_range32": "In-band + 32-byte range proof",
+              "reg_adaptive_chunk": "Registered, adaptive chunks", "reg_codec_v1": "Registered, codec policy v1",
+              "reg_gop8": "Registered, GOP 8", "reg_magnitude": "Registered, magnitude",
+              "reg_stc": "Registered, STC", "reg_t1": "Registered, T1 sign"}
+    rows = []
+    for s in system["scenarios"]:
+        extra = []
+        if s.get("p_slice_tamper_rejected"):
+            extra.append("P-slice tamper")
+        if s.get("trailing_rbsp_zero_rejected"):
+            extra.append("RBSP padding")
+        if s.get("credential_linkage"):
+            extra.append("link + disclosure")
+        ok = s["verified_from_video_alone"] and s["replay_rejected"] and s["tamper_rejected"]
+        rows.append(f"{labels.get(s['scenario'], s['scenario'])} & {num(s['envelope_bytes'])} & "
+                    f"{num(s['carriers_used'])} & {s['psnr_modified_db']:.1f} & "
+                    f"{s['timings_s']['embed_s']:.0f} / {s['timings_s']['verify_s']:.0f} & "
+                    f"{'yes' if ok else 'no'} & {', '.join(extra) if extra else '--'}")
+    write_table("system", "@{}lrrrrll@{}",
+                "Scenario & Envelope (B) & Carriers & PSNR (dB) & Embed / verify (s) & All checks & Extra checks",
+                rows)
+    m.add("SysDate", system["date"], "benchmark/results/v3/system_e2e_check.json")
+
+    # Comparison with other proof and signature systems.
+    base = load(RESULTS / "baselines.json")
+    groth = load(RESULTS / "groth16_rerun.json")
+    crypto = load(RESULTS / "crypto_bench.json")["timings_ms"]
+    isw = base["isw21_recorded"]
+    mldsa = base["ml_dsa"]["ml_dsa_65"]
+    rows = [
+        f"BDLOP opening proof (this work) & yes & yes & {num(base['bdlop_open_128']['in_video_envelope_bytes']['registered'])}"
+        f" / {num(base['bdlop_open_128']['in_video_envelope_bytes']['in_band'])} & "
+        f"{crypto['prove']['median']:.0f} & {crypto['verify']['median']:.1f} & transparent (seeded key)",
+        f"Groth16, BN254 (re-run, snarkjs) & no & yes & {groth['groth16']['compact_proof_bytes']} & "
+        f"{groth['groth16']['prove_ms_median']:.0f} & {groth['groth16']['verify_ms_median']:.0f} & trusted, per circuit",
+        f"ML-DSA-65 signature & yes & no & {num(mldsa['signature_bytes'])} & {mldsa['sign']['median_ms']:.1f} & "
+        f"{mldsa['verify']['median_ms']:.2f} & none",
+        f"ISW21 lattice SNARK (recorded) & partly$^{{a}}$ & stat.\\ $2^{{-40}}$ & {num(isw['in_video_envelope_bytes'])} & "
+        f"{isw['prove_ms']} & {isw['verify_ms']} & trusted, designated verifier",
+    ]
+    write_table("comparison", "@{}lccrrrl@{}",
+                "Scheme & PQ & ZK & In-video bytes & Prove (ms) & Verify (ms) & Setup", rows)
+    m.add("GrothConstraints", num(groth["circuit_constraints"]), "benchmark/results/v3/groth16_rerun.json")
+    m.add("GrothProveMs", num(groth["groth16"]["prove_ms_median"]), "benchmark/results/v3/groth16_rerun.json")
+    m.add("GrothVerifyMs", num(groth["groth16"]["verify_ms_median"]), "benchmark/results/v3/groth16_rerun.json")
+
+
 def main() -> int:
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
     m = Macros()
@@ -257,6 +438,7 @@ def main() -> int:
     e2e_numbers(m)
     steganalysis_numbers(m)
     test_numbers(m)
+    evaluation_tables(m)
     write_params_table()
     header = ["% Generated by report/tools/make_numbers.py. Do not edit by hand.", ""]
     (OUT / "numbers.tex").write_text("\n".join(header + m.lines) + "\n", encoding="utf-8")

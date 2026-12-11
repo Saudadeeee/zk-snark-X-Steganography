@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+Scenario & Envelope (B) & Carriers & PSNR (dB) & Embed / verify (s) & All checks & Extra checks \\
+\midrule
+In-band, magnitude & 16\,421 & 132\,256 & 39.4 & 193 / 83 & yes & link + disclosure \\
+In-band + 32-byte range proof & 63\,094 & 508\,952 & 39.6 & 898 / 387 & yes & link + disclosure \\
+Registered, adaptive chunks & 8\,741 & 70\,488 & 39.4 & 159 / 72 & yes & -- \\
+Registered, codec policy v1 & 8\,741 & 70\,520 & 40.6 & 126 / 55 & yes & -- \\
+Registered, GOP 8 & 8\,741 & 72\,000 & 39.6 & 120 / 52 & yes & P-slice tamper \\
+Registered, magnitude & 8\,741 & 70\,520 & 40.6 & 126 / 55 & yes & RBSP padding \\
+Registered, STC & 8\,741 & 101\,439 & 43.3 & 122 / 55 & yes & -- \\
+Registered, T1 sign & 8\,741 & 70\,224 & 41.9 & 109 / 92 & yes & -- \\
+\bottomrule
+\end{tabular}

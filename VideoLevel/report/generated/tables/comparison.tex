@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lccrrrl@{}}
+\toprule
+Scheme & PQ & ZK & In-video bytes & Prove (ms) & Verify (ms) & Setup \\
+\midrule
+BDLOP opening proof (this work) & yes & yes & 8\,741 / 16\,421 & 144 & 17.8 & transparent (seeded key) \\
+Groth16, BN254 (re-run, snarkjs) & no & yes & 129 & 767 & 392 & trusted, per circuit \\
+ML-DSA-65 signature & yes & no & 3\,309 & 7.8 & 0.16 & none \\
+ISW21 lattice SNARK (recorded) & partly$^{a}$ & stat.\ $2^{-40}$ & 23\,907 & 328 & 0.6 & trusted, designated verifier \\
+\bottomrule
+\end{tabular}
