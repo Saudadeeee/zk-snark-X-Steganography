@@ -30,7 +30,7 @@ RESEARCH = ROOT / "research" / "bdlop_params"
 OUT = REPORT / "generated"
 
 sys.path.insert(0, str(ROOT))
-from src.lattice_zk import equality_proof, opening_proof  # noqa: E402
+from src.lattice_zk import binary_proof, equality_proof, opening_proof, payload_range_proof  # noqa: E402
 from src.lattice_zk import params as P  # noqa: E402
 
 
@@ -428,6 +428,91 @@ def evaluation_tables(m: Macros) -> None:
     m.add("GrothVerifyMs", num(groth["groth16"]["verify_ms_median"]), "benchmark/results/v3/groth16_rerun.json")
 
 
+def extension_tables(m: Macros) -> None:
+    """Tables for chapter 7: GOP > 1, syndrome-trellis coding, binary and range proofs."""
+    gop = load(RESULTS / "gop_summary.json")
+    rows = []
+    for g in gop:
+        verified = "yes" if g.get("verified") else "does not fit"
+        p_slice = {True: "yes", False: "no", None: "--"}[g.get("p_slice_tamper_rejected")]
+        quality = (f"{g['luma_psnr_modified_frames_db']:.1f} & {g['luma_psnr_worst_frame_db']:.1f}"
+                   if g.get("verified") else "-- & --")
+        rows.append(f"{g['clip']} & {g['gop']} & {g['carrier_bits_per_100_frames'] / 1000:.1f} & "
+                    f"{g['carrier_bits_per_idr']:.0f} & {num(g['registered_128_frames_needed_estimate'])} & "
+                    f"{verified} & {p_slice} & {quality}")
+    write_table("gop", "@{}lrrrrllrr@{}",
+                "Clip & GOP & kbit/100 fr. & bit/IDR & Frames for $E_{\\mathrm{reg}}$ & Verified (toy) & "
+                "P-slice tamper rej. & PSNR mod. & Worst", rows)
+    toy = {g["e2e_envelope_bytes"] for g in gop if g.get("e2e_envelope_bytes")}
+    m.add("GopToyEnvelope", num(min(toy)), "benchmark/results/v3/gop_summary.json")
+
+    ada = load(RESULTS / "adaptive_e2e.json")
+    names = {"magnitude": "direct", "adaptive": "STC, uniform cost", "adaptive-texture": "STC, texture cost"}
+    rows = []
+    for case, c in sorted(ada["cases"].items(), key=lambda kv: (kv[0].split("_")[0], kv[1]["carrier"] != "magnitude", kv[1]["carrier"])):
+        clip = case.split("_")[0]
+        fq = c["frame_quality"]
+        rows.append(f"{clip} & {names[c['carrier']]} & {num(c['carriers_used'])} & {num(c['changes']['coefficients'])} & "
+                    f"{c['changes_per_envelope_bit']:.3f} & {fq['luma_psnr_modified_frames_db']:.1f} & "
+                    f"{fq['luma_psnr_worst_frame_db']:.1f}")
+    write_table("adaptive", "@{}llrrrrr@{}",
+                "Clip & Coding & Carriers & Changes & Changes/bit & PSNR mod. & Worst", rows)
+    det = ada["detection"]
+    worst = {}
+    for mode, label in (("b1mag", "direct"), ("b1adapt", "uniform"), ("b1adtex", "texture")):
+        worst[label] = min(v["p_e_mean"] for v in det[mode]["protocols"]["leave_one_clip_out"].values())
+    m.add("StcPeDirect", f"{worst['direct']:.3f}", "benchmark/results/v3/adaptive_e2e.json")
+    m.add("StcPeUniform", f"{worst['uniform']:.3f}", "benchmark/results/v3/adaptive_e2e.json")
+    m.add("StcPeTexture", f"{worst['texture']:.3f}", "benchmark/results/v3/adaptive_e2e.json")
+
+    src = "src/lattice_zk/binary_proof.py, payload_range_proof.py"
+    m.add("SizeBinaryProof", num(binary_proof.BINARY_128.proof_bytes), src)
+    rows = [f"Binary message ($\\bar m\\in\\{{0,1\\}}^{{256}}$) & -- & {num(binary_proof.BINARY_128.proof_bytes)}"]
+    for low, high in ((0, 32), (33, 64), (65, 96), (97, 128)):
+        rows.append(f"Payload range, $L={low}$--${high}$ bytes & {high // 32} & "
+                    f"{num(payload_range_proof.PAYLOAD_RANGE_128.proof_bytes(high))}")
+    rows.append(f"Opening proof (for scale) & -- & {num(P.BDLOP_OPEN_128.proof_bytes)}")
+    write_table("proofs", "@{}lrr@{}", "Proof & $\\ell$ & Bytes", rows)
+    robust_path = ROOT / "benchmark" / "results" / "robust" / "robust_transcode_20261026_fp2.json"
+    robust = load(robust_path)
+    rsrc = "benchmark/results/robust/robust_transcode_20261026_fp2.json"
+    runs = robust["runs"]
+    columns = [(r["clip"].split("_cif")[0], r["mode"]) for r in runs]
+    case_names = list(runs[0]["cases"])
+    labels = {"stego": "stego as embedded", "x264_crf18": "x264 CRF 18", "x264_crf23": "x264 CRF 23",
+              "x264_main_cabac_crf23": "x264 Main (CABAC) CRF 23", "x265_crf23": "x265 CRF 23",
+              "x264_crf28": "x264 CRF 28"}
+    rows = []
+    for case in case_names:
+        cells = []
+        for r in runs:
+            c = r["cases"].get(case)
+            cells.append("--" if c is None else ("\\checkmark" if c["valid"] else "$\\times$"))
+        expected = runs[0]["cases"][case]["expected"]
+        label = labels.get(case, case.replace("tamper_", "edit: ").replace("_", " "))
+        rows.append(f"{label} & {expected} & " + " & ".join(cells))
+    clips = []
+    for clip, _ in columns:
+        if clip not in clips:
+            clips.append(clip)
+    header = ("Case & Expected & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{c}}}" for c in clips) + " \\\\\n"
+              + "".join(f"\\cmidrule(lr){{{3 + 2 * i}-{4 + 2 * i}}}" for i in range(len(clips))) + "\n & & "
+              + " & ".join("reg." if mode == "registered" else "in-b." for _, mode in columns))
+    write_table("robust", "@{}ll" + "c" * len(columns) + "@{}", header, rows)
+    accepted = sum(1 for r in runs for k, c in r["cases"].items() if c["expected"] == "accept" and k != "stego" and c["valid"])
+    acc_total = sum(1 for r in runs for k, c in r["cases"].items() if c["expected"] == "accept" and k != "stego")
+    rejected = sum(1 for r in runs for c in r["cases"].values() if c["expected"] == "reject" and not c["valid"])
+    rej_total = sum(1 for r in runs for c in r["cases"].values() if c["expected"] == "reject")
+    m.add("RobustAccepted", f"{accepted}/{acc_total}", rsrc)
+    m.add("RobustRejected", f"{rejected}/{rej_total}", rsrc)
+    psnr = [r["stego_psnr_db"] for r in runs]
+    m.add("RobustPsnrMin", f"{min(psnr):.1f}", rsrc)
+    m.add("RobustPsnrMax", f"{max(psnr):.1f}", rsrc)
+
+    m.add("SizeRangeProofMin", num(payload_range_proof.PAYLOAD_RANGE_128.proof_bytes(32)), src)
+    m.add("SizeRangeProofMax", num(payload_range_proof.PAYLOAD_RANGE_128.proof_bytes(128)), src)
+
+
 def main() -> int:
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
     m = Macros()
@@ -439,6 +524,7 @@ def main() -> int:
     steganalysis_numbers(m)
     test_numbers(m)
     evaluation_tables(m)
+    extension_tables(m)
     write_params_table()
     header = ["% Generated by report/tools/make_numbers.py. Do not edit by hand.", ""]
     (OUT / "numbers.tex").write_text("\n".join(header + m.lines) + "\n", encoding="utf-8")

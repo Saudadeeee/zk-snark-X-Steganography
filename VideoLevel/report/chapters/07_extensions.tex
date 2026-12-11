@@ -1,6 +1,177 @@
 \chapter{Extensions}\label{ch:extensions}
-\plan{One section each, mostly a figure or table plus a few lines:
-CABAC (Main/High) carriers and codec policy; GOP $>1$ policy
-(\texttt{idr-carriers-inter-raw-v1}); adaptive carriers and STC; binary and
-payload range proofs; robust (semi-fragile) mode with ECC, surviving x264 CRF
-$\le 23$.}
+
+The core design (\cref{ch:design}) covers Baseline CAVLC, all-intra streams and
+the opening proof. Five extensions widen it (\cref{tab:extensions}). None
+changes the opening proof or its parameters; each new choice enters the carrier
+profile or codec policy, and so the relation id, so a proof made under one
+profile never verifies under another.
+
+\begin{table}[ht]
+\centering
+\caption{Extensions and where they act.}
+\label{tab:extensions}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Extension & What changes & Evidence \\
+\midrule
+CABAC (Main/High) & Carriers in CABAC IDR slices; slices re-encoded in canonical form & Tests on real slices; end-to-end with production envelopes \\
+GOP $>1$ & Carriers only in IDR pictures; P slices hashed byte for byte & \Cref{tab:gop}; system mode GOP 8 (\cref{tab:system}) \\
+Adaptive carriers & Envelope as an STC syndrome over all carriers & \Cref{tab:adaptive} \\
+Binary and range proofs & Extra proofs about the committed message & \Cref{tab:proofs}; system mode with range proof \\
+Robust mode & Watermark in decoded pixels; survives re-encoding & \Cref{tab:robust} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{CABAC streams}\label{sec:cabac}
+
+Main and High profile streams use CABAC, an arithmetic coder, so a coefficient
+cannot be patched in place as in CAVLC. The implementation decodes each IDR
+slice to syntax elements and re-encodes it with one shared syntax walk, used
+for both directions (\src{src/bitstream/cabac/}). Two encoders can end the
+arithmetic code differently for the same syntax: libx264's re-encoded slices
+match it in every byte except the last. The design therefore fixes a
+\emph{canonical form}, $\mathrm{encode}(\mathrm{decode}(s))$:
+\begin{itemize}[nosep]
+\item the embedder re-encodes every IDR slice of a carrier segment canonically;
+\item the verifier rejects a carrier segment whose IDR slice is not canonical;
+\item the digest hashes the canonical code of the carrier-normalised syntax,
+  so the syntax fixes every byte of the slice.
+\end{itemize}
+A carrier is the LSB of the last coefficient with $|\ell|\ge2$ in each non-DC
+residual block (luma $4\times4$ and $8\times8$, I\_16x16 AC, chroma AC); a flip
+keeps $|\ell|\ge2$, so the carrier set of the stego equals that of the cover.
+P and B slices are never decoded, only hashed byte for byte. A 300-frame High
+profile coastguard clip carries both production envelopes in one segment
+(\src{docs/CABAC\_SUPPORT.md}). Parser limits (picture size, NAL size,
+macroblocks per slice) are pinned, and every malformed input yields
+\texttt{ValueError} and \texttt{valid=False}. Known trace: the canonical flush
+differs from libx264's in the last byte of each carrier slice, which a detector
+could learn.
+
+\section{Streams with GOP longer than one}\label{sec:gop}
+
+Policy \texttt{idr-carriers-inter-raw-v1} accepts Baseline streams with P
+slices. Carriers come only from IDR pictures; every other NAL unit enters the
+digest in full, so a one-bit change in any P slice changes $D$. Segments must
+be whole GOPs, each starting with an IDR picture. Because only IDR pictures
+carry bits, capacity per frame falls with the GOP length (\cref{tab:gop}): the
+registered envelope needs about 1\,100 container frames at GOP~8 instead
+of 138. The table's end-to-end runs use the \GopToyEnvelope-byte toy envelope
+to fit the 200--300-frame clips; a production run (GOP 8, 3\,000 frames) is the
+``Registered, GOP 8'' row of \cref{tab:system}.
+
+\begin{table}[ht]
+\centering
+\caption{GOP $>1$ (CIF, QP~22, magnitude carriers). ``Frames for
+$E_{\mathrm{reg}}$'': estimated frames needed for the \SizeEnvRegistered-byte
+registered envelope. PSNR in dB over all frames that differ from the cover.}
+\label{tab:gop}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/gop}}
+\end{table}
+
+Changing an IDR picture changes every P frame that predicts from it, so all
+frames of a touched GOP differ from the cover. Within a GOP the error barely
+grows (container loses 0.03~dB over seven P frames at GOP~8); the quality loss
+comes from density, since the same envelope is packed into fewer pictures.
+
+\section{Adaptive carriers}\label{sec:adaptive}
+
+Direct embedding writes one envelope bit per carrier and changes about half of
+them. With syndrome-trellis codes \citep{ref:stc} the envelope becomes the
+syndrome $Hy=m$ of \emph{all} carriers $y$ of a segment, and the embedder picks
+the cheapest $y$ by a Viterbi search. The extractor needs only $(n,m,h)$ and
+the keyed order, all recomputable, so it stays blind. The carrier set is
+unchanged, so the statement and proof layers are untouched.
+
+\begin{table}[ht]
+\centering
+\caption{Direct vs.\ STC-coded magnitude carriers (registered envelope,
+300-frame CIF cuts, QP~22); every run verifies from the video alone.}
+\label{tab:adaptive}
+\small
+\input{generated/tables/adaptive}
+\end{table}
+
+STC halves the number of changes (0.24--0.32 per envelope bit instead of 0.51)
+and gains 1--2~dB with uniform cost. Learned steganalysis moves towards chance:
+the worst leave-one-clip-out $P_E$ is \StcPeDirect{} (direct), \StcPeUniform{}
+(uniform cost) and \StcPeTexture{} (texture cost). The texture cost model did
+not beat uniform cost. A related transport change, ZKBC v2, sizes each chunk
+to its segment's capacity, so clips with uneven content waste fewer segments;
+the canonical-chunking check of D1 still applies.
+
+\section{Binary and payload range proofs}\label{sec:binary}
+
+The opening proof says nothing about \emph{what} is committed. Two further
+proofs constrain the message (\cref{app:binary} has the protocol and proofs):
+\begin{itemize}[nosep]
+\item \emph{binary}: the committed $\bar m$ has all coefficients in
+  $\{0,1\}$, i.e.\ it is a 256-bit string;
+\item \emph{payload range}: $\bar m=\mathsf{encode}(p)$ for some payload $p$
+  of public length $L\le128$ bytes, through a 24-bit range proof on each
+  packed coefficient tied to a bit decomposition.
+\end{itemize}
+Both reveal nothing else about the message and leave the base commitment
+unchanged, so opening, equality and disclosure proofs still apply to it. They
+are large (\cref{tab:proofs}): a range proof for a 32-byte payload is five
+times an opening proof. The in-band mode with a 32-byte range proof verifies
+end to end (\cref{tab:system}).
+
+\begin{table}[ht]
+\centering
+\caption{Proof sizes, production parameters. $\ell$: number of auxiliary
+blocks, one per 32 payload bytes.}
+\label{tab:proofs}
+\small
+\input{generated/tables/proofs}
+\end{table}
+
+\section{Robust mode}\label{sec:robust}
+
+The main mode binds every bit of the bitstream, so any re-encoding breaks it.
+The robust mode (\src{src/robust/}) carries the same envelope in the decoded
+pixels and binds the video through a content fingerprint instead
+(\cref{fig:robust}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 2.5mm]
+  \node[data] (cov) {Cover\\(any codec)};
+  \node[blk,right=of cov] (fp) {Fingerprint\\$64{\times}64$ luma means,\\sampled chroma};
+  \node[blkw,right=of fp] (env) {Envelope\\(same proof)};
+  \node[blk,right=of env] (ecc) {Conv.\ code $K{=}7$\\+ CRC-32,\\repetition};
+  \node[blk,right=of ecc] (qim) {QIM on 10 low\\DCT coeffs of\\$16{\times}16$ blocks};
+  \node[data,right=of qim] (out) {x264\\output};
+  \draw[arr] (cov) -- (fp);
+  \draw[arr] (fp) -- (env);
+  \draw[arr] (env) -- (ecc);
+  \draw[arr] (ecc) -- (qim);
+  \draw[arr] (qim) -- (out);
+\end{tikzpicture}
+\caption{Robust embedding. The statement hashes the fingerprint and the
+channel layout; the verifier decodes the watermark (soft Viterbi), recomputes
+the fingerprint from the received video and accepts only within pinned
+tolerances.}
+\label{fig:robust}
+\end{figure}
+
+The trade is explicit. Integrity becomes semi-fragile: an edit that keeps every
+$64\times64$ cell mean within tolerance is accepted. Stego PSNR drops to
+\RobustPsnrMin--\RobustPsnrMax{}~dB, and low-frequency QIM with a large step
+is easy to detect statistically, so this mode aims at robustness, not hiding.
+On three 300-frame CIF clips, \RobustAccepted{} same-resolution re-encodings
+were accepted and \RobustRejected{} edits rejected (\cref{tab:robust}). The
+failures are CRF~28 on static scenes and one in-band case through Main CABAC,
+where the error-correcting code runs out of redundancy; these fail closed.
+
+\begin{table}[ht]
+\centering
+\caption{Robust mode: \checkmark{} accepted, $\times$ rejected
+(\src{benchmark/results/robust/}). reg.: registered, in-b.: in-band.}
+\label{tab:robust}
+\small
+\input{generated/tables/robust}
+\end{table}

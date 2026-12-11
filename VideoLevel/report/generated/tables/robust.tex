@@ -1,0 +1,19 @@
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Case & Expected & \multicolumn{2}{c}{container} & \multicolumn{2}{c}{foreman} & \multicolumn{2}{c}{akiyo} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+ & & reg. & in-b. & reg. & in-b. & reg. & in-b. \\
+\midrule
+stego as embedded & accept & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+x264 CRF 18 & accept & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+x264 CRF 23 & accept & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+x264 CRF 28 & accept & $\times$ & $\times$ & \checkmark & \checkmark & $\times$ & $\times$ \\
+x265 CRF 23 & accept & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+x264 Main (CABAC) CRF 23 & accept & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ \\
+edit: patch 48x48 & reject & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+edit: drop frame & reject & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+edit: swap frames & reject & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+edit: recolour u+16 & reject & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+edit: downscale half & reject & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+\bottomrule
+\end{tabular}
