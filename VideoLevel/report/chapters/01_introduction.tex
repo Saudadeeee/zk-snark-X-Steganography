@@ -1,0 +1,24 @@
+\chapter{Introduction}\label{ch:intro}
+
+\plan{Fig.~1.1: the problem in one picture: issuer, holder, stego video,
+verifier; what the verifier learns (a statement holds) and does not learn
+(the hidden payload). Short text: why prove something about hidden content;
+why post-quantum (lattices); why verify from the video alone (no sidecar, no
+cover).}
+
+\section{Contributions}
+\plan{Bullet list, each item pointing to its chapter: in-band lattice ZK proof
+in H.264 (\cref{ch:design}); binding to canonical digest, carrier positions,
+session challenge and signed registry (\cref{ch:design,ch:security});
+parameter set \ParamSet{} (\cref{ch:security}); CABAC, GOP, adaptive carriers,
+binary/range proofs, robust mode (\cref{ch:extensions}); hardened
+implementation with \TestsPassed{} passing tests (\cref{ch:impl}); evaluation
+(\cref{ch:eval}).}
+
+\section{Scope and status}
+\plan{Table: in scope / out of scope. Status line: research prototype,
+self-implemented published protocol \citep{ref:bdlop,ref:lyu09}, not
+audited, no external cryptographic review yet.}
+
+\section{Report structure}
+\plan{One sentence per chapter, or a small chapter map figure.}

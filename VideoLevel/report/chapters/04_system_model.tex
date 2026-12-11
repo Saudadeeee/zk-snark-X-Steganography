@@ -1,0 +1,19 @@
+\chapter{System and Threat Model}\label{ch:model}
+
+\section{Roles and flow}
+\plan{Fig: issuer (keys, credential, signed registry), holder (embeds),
+verifier (session challenge, verification); numbered message flow.}
+
+\section{What is proven}
+\plan{Equation: the statement (relation id, parameter id, codec policy,
+positions hash, canonical video digest, session challenge, commitment).}
+
+\section{Adversary and trust assumptions}
+\plan{Table: adversary capability vs. the check that stops it (forge proof,
+replay, transplant to another video, tamper bits, swap registry, malformed
+input). Trust assumptions as a short list.}
+
+\section{Operating modes}
+\plan{Table: in-band vs. registered (where the commitment lives, envelope
+size \SizeEnvInBand{} vs. \SizeEnvRegistered{}~B, what the verifier needs);
+session store vs. offline epoch beacons.}

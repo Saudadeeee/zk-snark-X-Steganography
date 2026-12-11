@@ -1,0 +1,34 @@
+% Cover page. Replace with the university template's cover when available.
+% An optional logo is used if figures/hust_logo.pdf (or .png) exists.
+\begin{titlepage}
+\newgeometry{left=2.5cm,right=2.5cm,top=2cm,bottom=2cm}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=1.5pt]
+    ($(current page.north west)+(1.5cm,-1.5cm)$) rectangle ($(current page.south east)+(-1.5cm,1.5cm)$);
+  \draw[line width=0.5pt]
+    ($(current page.north west)+(1.65cm,-1.65cm)$) rectangle ($(current page.south east)+(-1.65cm,1.65cm)$);
+\end{tikzpicture}
+\centering
+{\large\bfseries HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY\par}
+\vspace{2pt}
+{\large\bfseries SCHOOL OF ELECTRICAL AND ELECTRONIC ENGINEERING\par}
+\vspace{1.5cm}
+\IfFileExists{figures/hust_logo.pdf}{\includegraphics[height=3.2cm]{hust_logo}\par}{%
+\IfFileExists{figures/hust_logo.png}{\includegraphics[height=3.2cm]{hust_logo}\par}{\vspace{3.2cm}\par}}
+\vspace{1.5cm}
+{\LARGE\bfseries \ReportKind\par}
+\vspace{1.2cm}
+{\Large\bfseries \ReportTitle\par}
+\vspace{0.6cm}
+{\large \ReportSubtitle\par}
+\vfill
+\begin{tabular}{@{}ll@{}}
+\textbf{Student:}    & \StudentName \\
+\textbf{Student ID:} & \StudentID \\[4pt]
+\textbf{Supervisor:} & \SupervisorName \\
+\end{tabular}
+\vspace{2cm}
+
+{\large Hanoi, \ReportDate\par}
+\restoregeometry
+\end{titlepage}

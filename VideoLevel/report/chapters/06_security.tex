@@ -1,0 +1,32 @@
+\chapter{Parameters and Security Analysis}\label{ch:security}
+
+\section{Parameter set}
+\begin{table}[ht]
+\centering
+\caption{Production parameter set \texttt{\ParamSet} (from \src{src/lattice\_zk/params.py}).}
+\label{tab:params}
+\input{generated/tables/params}
+\end{table}
+
+\section{Concrete security}
+\begin{table}[ht]
+\centering
+\caption{Estimated cost of the best known attacks, in $\log_2$ operations
+(\src{research/bdlop\_params/}). Claimed level: binding from the pq-crystals
+estimate; hiding from the lowest figure (dual hybrid), rounded down.}
+\label{tab:estimates}
+\input{generated/tables/estimates}
+\end{table}
+\plan{Short text: binding rests on M-SIS, hiding on M-LWE; the lower
+dual-hybrid figure is the one claimed.}
+
+\section{Security properties}
+\plan{Theorem statements with one-paragraph proof ideas: zero knowledge of
+the aborting proof; knowledge soundness bound to the video statement; relaxed
+binding; payload hiding; replay resistance; registered-mode authenticity;
+video integrity. Assumptions: ROM, no QROM claim. Full proofs:
+\cref{app:proofs}.}
+
+\section{Known discrepancies}
+\plan{Table D1--D11: issue, fix or status (from
+\src{docs/proofs/security\_appendix.tex}).}

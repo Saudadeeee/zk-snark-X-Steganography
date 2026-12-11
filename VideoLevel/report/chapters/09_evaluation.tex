@@ -1,0 +1,41 @@
+\chapter{Evaluation}\label{ch:eval}
+
+\section{Setup}
+\plan{Table: clips (Xiph CIF/4CIF from the data manifest), QP, frames, host.}
+
+\section{Capacity}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\linewidth]{capacity}
+\caption{Carrier capacity per clip (placeholder: current v3 figure).}
+\label{fig:capacity}
+\end{figure}
+
+\section{Quality}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\linewidth]{quality}
+\caption{Decoded quality of stego videos (placeholder: current v3 figure).}
+\label{fig:quality}
+\end{figure}
+\plan{End-to-end: \EtoEVerified/\EtoECases{} cases verify from the video
+alone; luma PSNR of modified frames \EtoEPsnrMin--\EtoEPsnrMax{}~dB, worst
+frame \EtoEWorstMin{}~dB, SSIM $\ge$ \EtoESsimMin.}
+
+\section{Proof sizes and running time}
+\plan{Table: commitment \SizeCommitment{}~B, opening proof
+\SizeOpeningProof{}~B, equality proof \SizeEqualityProof{}~B, ML-DSA-65
+signature \SizeMldsaSixtyFive{}~B, Groth16 \SizeGroth{}~B; prove
+\TimeProveMs{}~ms, verify \TimeVerifyMs{}~ms (median, pure Python).}
+
+\section{Steganalysis}
+\plan{Table: classical detectors; FLD detector under v3; CNN numbers from v1,
+labelled as such.}
+
+\section{Security tests}
+\plan{Table: attack suite (\AttackPassed/\AttackTotal{} as expected,
+\AttackBitFlips{} bit flips rejected); system modes
+(\SysVerified/\SysScenarios{} verify, replay and tamper rejected).}
+
+\section{Comparison}
+\plan{Table: this work vs. Groth16 (re-run) and ML-DSA signatures.}

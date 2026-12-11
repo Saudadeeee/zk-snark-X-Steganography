@@ -1,0 +1,14 @@
+\chapter{Implementation and Testing}\label{ch:impl}
+
+\section{Software structure}
+\plan{Fig: module layering (lattice\_zk, transport, registry, core,
+bitstream, robust).}
+
+\section{Hardening}
+\plan{Table: measure vs. threat (bounded ffmpeg runner: timeout, memory cap,
+output bound; raw H.264 input only; fail-closed verification; owner-only key
+files).}
+
+\section{Testing}
+\plan{Table: test groups and counts. Reference run: \TestsPassed{} passed,
+\TestsSkipped{} skipped (\TestsTotal{} cases); KATs; fuzzing of the verifier.}

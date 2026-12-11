@@ -1,0 +1,36 @@
+\chapter{Design}\label{ch:design}
+
+\section{Overview}
+\plan{Fig: embed pipeline (cover, carrier analysis, ordering, placeholder
+envelope, statement, proof, final envelope, patching, stego). Fig: verify
+pipeline (stego, canonical digest, positions hash, extraction, chunk check,
+statement rebuild, proof check, session consume). Source:
+\src{docs/handoff/02\_kien\_truc.md}.}
+
+\section{Statement and identifiers}
+\plan{Equations: each id as $\Hash(\text{domain}\,\|\,\text{canonical JSON})$;
+table of ids and what they pin. Note: byte-identical KATs.}
+
+\section{Envelope and chunk framing}
+\plan{Fig: byte layout of ZKLB / ZKLR envelopes and ZKBC v1/v2 chunks.}
+
+\section{Two-pass embedding}
+\plan{Fig: placeholder of the same length fixes the carrier layout before the
+proof exists; the real envelope must not change framing.}
+
+\section{Carrier selection and blind synchronisation}
+\plan{Fig: keyed ordering of stable carriers; why the verifier can recompute
+positions from the stego video alone. Table: carrier contracts (magnitude,
+T1, T1-spread).}
+
+\section{Canonical video digest}
+\plan{Equation: digest over the bitstream with carrier bits normalised;
+codec policies v1/v2.}
+
+\section{Registry and sessions}
+\plan{Fig: registry record signed with ML-DSA-65; session challenge issue and
+atomic consume; offline epoch beacons.}
+
+\section{Verification rules}
+\plan{Table: check, failure result (misconfiguration raises an error; any
+content problem returns \texttt{valid=False} with a reason).}

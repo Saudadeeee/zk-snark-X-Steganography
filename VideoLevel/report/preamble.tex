@@ -1,0 +1,66 @@
+% Layout and packages. Replace this file (and frontmatter/cover.tex) to switch
+% to the university template.
+
+% ---------------------------------------------------------------- fonts
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}   % vntex: covers ASCII and the Vietnamese names
+\usepackage{microtype}
+
+% ---------------------------------------------------------------- page
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+
+% ---------------------------------------------------------------- math
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+
+% ---------------------------------------------------------------- tables, figures
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../benchmark/results/v3/report/figures/}}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+
+% ---------------------------------------------------------------- references
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Rq}{R_q}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\infnorm}[1]{\lVert #1 \rVert_\infty}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\Hash}{\mathsf{H}}
+
+% Source-file reference, e.g. \src{src/lattice_zk/video_pipeline.py}
+\newcommand{\src}[1]{\texttt{\small #1}}
+
+% ---------------------------------------------------------------- drafting
+% \plan{...} shows planned content while the report is being written.
+% Set \showplanfalse to hide every plan box.
+\newif\ifshowplan
+\showplantrue
+\newcommand{\plan}[1]{\ifshowplan
+  \par\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+  \small\color{gray!40!black}\textbf{Plan.} #1}}\par\fi}

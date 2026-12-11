@@ -1,0 +1,25 @@
+\chapter{Background}\label{ch:background}
+
+\section{H.264 intra coding and carrier bits}
+\plan{Fig: 4$\times$4 block, zig-zag scan, CAVLC syntax elements
+(coeff\_token, trailing-ones signs, levels, total\_zeros, run\_before) with the
+bits used as carriers highlighted (magnitude LSB, T1 sign). Fig: NAL unit /
+slice / macroblock hierarchy. Text: why intra (IDR) slices.}
+
+\section{Lattices: rings, M-SIS and M-LWE}
+\plan{Equations: $\Rq=\Z_q[X]/(X^N+1)$ with $N=\ParamDegree$,
+$q=\ParamModulus$; M-SIS and M-LWE definitions; core-SVP cost model in one line.}
+
+\section{BDLOP commitments}
+\plan{Equations: key $(\vect{A}_1,\vect{a}_2)$, commit, open; hiding from
+M-LWE, binding from M-SIS. Small figure: commitment layout.}
+
+\section{Fiat--Shamir with aborts}
+\plan{Protocol figure (prover/verifier columns): mask $\vect{y}$, challenge
+$c=\Hash(\dots)$, response $\vect{z}=\vect{y}+c\vect{r}$, rejection test;
+acceptance probability $\approx\ParamAcceptance$ (\ParamExpectedAttempts{}
+expected attempts).}
+
+\section{ML-DSA signatures}
+\plan{Two lines: FIPS 204, used to sign the relation registry; sizes in a
+table with the proof sizes (chapter 9).}
