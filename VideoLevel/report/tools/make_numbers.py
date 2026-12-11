@@ -84,6 +84,7 @@ def parameter_numbers(m: Macros) -> None:
     m.add("ParamEta", num(p.msis_rank * p.degree * math.log2(2 * p.response_bound + 1), 2), src)
     m.add("ParamKN", num(kn), src)
     m.add("ParamEqAcceptance", f"{p_acc ** 2:.4f}", src)
+    m.add("ParamEqExpectedAttempts", f"{1 / p_acc ** 2:.1f}", src)
     m.add("ParamAttemptCap", num(opening_proof.MAX_ATTEMPTS), "src/lattice_zk/opening_proof.py")
     m.add("ParamEqAttemptCap", num(equality_proof.MAX_ATTEMPTS), "src/lattice_zk/equality_proof.py")
     m.add("ParamAbortFailBits",
