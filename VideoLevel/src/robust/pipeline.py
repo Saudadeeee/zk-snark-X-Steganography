@@ -41,15 +41,19 @@ from typing import Any
 
 import numpy as np
 
+from ..core import video_tools
 from ..lattice_zk import bdlop, video_proof
 from ..lattice_zk.params import BdlopParams
-from ..lattice_zk.video_pipeline import STATELESS_REPLAY_ERROR, Credential, holder_id_digest
-from ..lattice_zk.video_proof import PayloadOpening, VerifierPins
-from ..registry.zkp_registry import (
-    BDLOP_OPEN_ZKP_SUITE,
-    RelationRecord,
-    SignedZkpRelationRegistry,
+from ..lattice_zk.video_pipeline import (
+    STATELESS_REPLAY_ERROR,
+    Credential,
+    bdlop_relation_descriptor,
+    descriptor_relation_id,
+    pins_session_binding,
+    resolve_bdlop_pins,
 )
+from ..lattice_zk.video_proof import PayloadOpening, VerifierPins
+from ..registry.zkp_registry import SignedZkpRelationRegistry
 from ..registry.zkp_sessions import SessionChallengeStore
 from . import decode as video_io
 from . import ecc, features, watermark
@@ -213,33 +217,18 @@ def relation_descriptor(
     *, holder_id: str | None = None,
 ) -> dict[str, str]:
     """Registry descriptor; same fields and key binding as the fragile mode."""
-    if profile.registered != (credential is not None):
-        raise ValueError("a credential commitment is required exactly for registered profiles")
-    if holder_id is not None and credential is None:
-        raise ValueError("a holder id can only be bound to a registered credential")
-    key = bdlop.derive_key(params)
-    key_bytes = key.b1_tail.astype(">u8").tobytes() + key.b2_tail.astype(">u8").tobytes()
-    module = CONSTRAINT_MODULE
-    if credential is not None:
-        key_bytes += credential.to_bytes(params)
-        if holder_id is not None:
-            key_bytes += holder_id_digest(holder_id)
-        module = REGISTERED_CONSTRAINT_MODULE
-    return {
-        "zkp_suite": BDLOP_OPEN_ZKP_SUITE,
-        "constraint_module_hash": hashlib.sha256(module.encode("ascii")).hexdigest(),
-        "verifier_key_hash": hashlib.sha256(key_bytes).hexdigest(),
-        "parameter_set_hash": params.parameter_id.hex(),
-        "policy_hash": policy_hash(params, profile),
-    }
+    return bdlop_relation_descriptor(
+        params, credential, holder_id, registered=profile.registered,
+        policy_hash=policy_hash(params, profile), constraint_module=CONSTRAINT_MODULE,
+        registered_constraint_module=REGISTERED_CONSTRAINT_MODULE,
+    )
 
 
 def relation_id(
     params: BdlopParams, profile: RobustProfile, credential: bdlop.Commitment | None = None,
     *, holder_id: str | None = None,
 ) -> bytes:
-    descriptor = relation_descriptor(params, profile, credential, holder_id=holder_id)
-    return bytes.fromhex(RelationRecord.from_descriptor(descriptor).relation_id)
+    return descriptor_relation_id(relation_descriptor(params, profile, credential, holder_id=holder_id))
 
 
 def pins_from_registry(
@@ -249,31 +238,17 @@ def pins_from_registry(
     holder_id: str | None = None,
 ) -> VerifierPins:
     """Resolve verifier pins from an issuer-signed registry; fail closed."""
-    video_proof.require_verifier_parameters(params, allow_toy_parameters=allow_toy_parameters)
-    if not registry.verify(issuer_public_key):
-        raise ValueError("relation registry signature did not verify against the issuer key")
-    if registry.epoch < minimum_epoch:
-        raise ValueError("relation registry is older than the verifier minimum epoch")
-    descriptor = relation_descriptor(params, profile, credential, holder_id=holder_id)
-    matches = [record for record in registry.relations if record.descriptor() == descriptor]
-    if len(matches) != 1:
-        raise ValueError("this parameter set, robust profile, credential and holder id are not registered")
-    root, epoch = registry.resolve(matches[0].relation_id, BDLOP_OPEN_ZKP_SUITE, descriptor["policy_hash"])
-    return VerifierPins(
-        relation_id=bytes.fromhex(matches[0].relation_id),
-        registry_root=bytes.fromhex(root),
-        registry_epoch=epoch,
-        codec_policy_id=codec_policy_id(),
-        carrier_profile_id=profile.profile_id(params),
+    return resolve_bdlop_pins(
+        registry, issuer_public_key, params,
+        describe=lambda: relation_descriptor(params, profile, credential, holder_id=holder_id),
+        minimum_epoch=minimum_epoch, allow_toy_parameters=allow_toy_parameters,
+        codec_policy_id=codec_policy_id(), carrier_profile_id=profile.profile_id(params),
+        subject="robust profile",
     )
 
 
 def session_binding(params: BdlopParams, pins: VerifierPins) -> bytes:
-    return hashlib.sha256(
-        _DOMAIN + b"session-binding\0" + params.parameter_id + pins.relation_id
-        + pins.registry_root + pins.registry_epoch.to_bytes(8, "big")
-        + pins.codec_policy_id + pins.carrier_profile_id
-    ).digest()
+    return pins_session_binding(_DOMAIN, params, pins)
 
 
 def public_sync_key(params: BdlopParams, profile: RobustProfile) -> bytes:
@@ -450,6 +425,9 @@ def _require_verifier_configuration(
     expected = relation_id(params, profile, credential, holder_id=holder_id)
     if not hmac.compare_digest(expected, pins.relation_id):
         raise ValueError("pinned relation id does not match this parameter set, profile, credential and holder id")
+    # A malformed ZKSTEGO_VIDEO_* limit is a verifier misconfiguration: raise it
+    # here, before decoding turns every exception into a rejection.
+    video_tools.current_limits()
 
 
 @dataclass(frozen=True)

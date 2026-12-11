@@ -249,11 +249,11 @@ def holder_id_digest(holder_id: str) -> bytes:
     ).digest()
 
 
-def relation_descriptor(
-    params: BdlopParams, profile: CarrierProfile, credential: bdlop.Commitment | None = None,
-    *, holder_id: str | None = None,
+def bdlop_relation_descriptor(
+    params: BdlopParams, credential: bdlop.Commitment | None, holder_id: str | None, *,
+    registered: bool, policy_hash: str, constraint_module: str, registered_constraint_module: str,
 ) -> dict[str, str]:
-    """Descriptor an issuer signs into the relation registry for this backend.
+    """Registry descriptor of a BDLOP opening relation; shared with the robust mode.
 
     For a registered profile the issuer's signature also covers the holder's
     credential commitment, which is what makes the proof authenticate them.
@@ -262,27 +262,84 @@ def relation_descriptor(
     commitment, so the registry field set is unchanged and ``holder_id=None``
     gives the same descriptor as before.
     """
-    if profile.registered != (credential is not None):
+    if registered != (credential is not None):
         raise ValueError("a credential commitment is required exactly for registered profiles")
     if holder_id is not None and credential is None:
         raise ValueError("a holder id can only be bound to a registered credential")
     key = bdlop.derive_key(params)
     key_bytes = key.b1_tail.astype(">u8").tobytes() + key.b2_tail.astype(">u8").tobytes()
-    module = CONSTRAINT_MODULE
+    module = constraint_module
     if credential is not None:
         # Every part has a length fixed by ``params``, so the optional digest
         # at the end keeps the concatenation unambiguous.
         key_bytes += credential.to_bytes(params)
         if holder_id is not None:
             key_bytes += holder_id_digest(holder_id)
-        module = REGISTERED_CONSTRAINT_MODULE
+        module = registered_constraint_module
     return {
         "zkp_suite": BDLOP_OPEN_ZKP_SUITE,
         "constraint_module_hash": hashlib.sha256(module.encode("ascii")).hexdigest(),
         "verifier_key_hash": hashlib.sha256(key_bytes).hexdigest(),
         "parameter_set_hash": params.parameter_id.hex(),
-        "policy_hash": policy_hash(params, profile),
+        "policy_hash": policy_hash,
     }
+
+
+def descriptor_relation_id(descriptor: dict[str, str]) -> bytes:
+    """Registry relation identifier of a descriptor."""
+    return bytes.fromhex(RelationRecord.from_descriptor(descriptor).relation_id)
+
+
+def resolve_bdlop_pins(
+    registry: SignedZkpRelationRegistry, issuer_public_key: bytes, params: BdlopParams, *,
+    describe: Callable[[], dict[str, str]], minimum_epoch: int, allow_toy_parameters: bool,
+    codec_policy_id: bytes, carrier_profile_id: bytes, subject: str,
+) -> VerifierPins:
+    """Resolve pins for the relation ``describe()`` names; shared with the robust mode.
+
+    Checks run in a fixed order: parameter strength, the issuer signature, the
+    epoch floor, then exactly one registered record equal to the descriptor.
+    """
+    video_proof.require_verifier_parameters(params, allow_toy_parameters=allow_toy_parameters)
+    if not registry.verify(issuer_public_key):
+        raise ValueError("relation registry signature did not verify against the issuer key")
+    if registry.epoch < minimum_epoch:
+        raise ValueError("relation registry is older than the verifier minimum epoch")
+    descriptor = describe()
+    matches = [record for record in registry.relations if record.descriptor() == descriptor]
+    if len(matches) != 1:
+        raise ValueError(f"this parameter set, {subject}, credential and holder id are not registered")
+    root, epoch = registry.resolve(
+        matches[0].relation_id, BDLOP_OPEN_ZKP_SUITE, descriptor["policy_hash"]
+    )
+    return VerifierPins(
+        relation_id=bytes.fromhex(matches[0].relation_id),
+        registry_root=bytes.fromhex(root),
+        registry_epoch=epoch,
+        codec_policy_id=codec_policy_id,
+        carrier_profile_id=carrier_profile_id,
+    )
+
+
+def pins_session_binding(domain: bytes, params: BdlopParams, pins: VerifierPins) -> bytes:
+    """Digest a session store binds each challenge to, under ``domain``."""
+    return hashlib.sha256(
+        domain + b"session-binding\0" + params.parameter_id + pins.relation_id
+        + pins.registry_root + pins.registry_epoch.to_bytes(8, "big")
+        + pins.codec_policy_id + pins.carrier_profile_id
+    ).digest()
+
+
+def relation_descriptor(
+    params: BdlopParams, profile: CarrierProfile, credential: bdlop.Commitment | None = None,
+    *, holder_id: str | None = None,
+) -> dict[str, str]:
+    """Descriptor an issuer signs into the relation registry for this backend."""
+    return bdlop_relation_descriptor(
+        params, credential, holder_id, registered=profile.registered,
+        policy_hash=policy_hash(params, profile), constraint_module=CONSTRAINT_MODULE,
+        registered_constraint_module=REGISTERED_CONSTRAINT_MODULE,
+    )
 
 
 def relation_id(
@@ -290,8 +347,7 @@ def relation_id(
     *, holder_id: str | None = None,
 ) -> bytes:
     """Registry relation identifier of :func:`relation_descriptor`."""
-    descriptor = relation_descriptor(params, profile, credential, holder_id=holder_id)
-    return bytes.fromhex(RelationRecord.from_descriptor(descriptor).relation_id)
+    return descriptor_relation_id(relation_descriptor(params, profile, credential, holder_id=holder_id))
 
 
 def pins_from_registry(
@@ -306,36 +362,18 @@ def pins_from_registry(
     challenge space below 2^256 are refused unless a test opts in.  A
     credential registered with a holder id resolves only with that same id.
     """
-    video_proof.require_verifier_parameters(params, allow_toy_parameters=allow_toy_parameters)
-    if not registry.verify(issuer_public_key):
-        raise ValueError("relation registry signature did not verify against the issuer key")
-    if registry.epoch < minimum_epoch:
-        raise ValueError("relation registry is older than the verifier minimum epoch")
-    descriptor = relation_descriptor(params, profile, credential, holder_id=holder_id)
-    matches = [record for record in registry.relations if record.descriptor() == descriptor]
-    if len(matches) != 1:
-        raise ValueError(
-            "this parameter set, carrier profile, credential and holder id are not registered"
-        )
-    root, epoch = registry.resolve(
-        matches[0].relation_id, BDLOP_OPEN_ZKP_SUITE, descriptor["policy_hash"]
-    )
-    return VerifierPins(
-        relation_id=bytes.fromhex(matches[0].relation_id),
-        registry_root=bytes.fromhex(root),
-        registry_epoch=epoch,
+    return resolve_bdlop_pins(
+        registry, issuer_public_key, params,
+        describe=lambda: relation_descriptor(params, profile, credential, holder_id=holder_id),
+        minimum_epoch=minimum_epoch, allow_toy_parameters=allow_toy_parameters,
         codec_policy_id=codec_policy_id(profile.codec_policy),
-        carrier_profile_id=profile.profile_id(params),
+        carrier_profile_id=profile.profile_id(params), subject="carrier profile",
     )
 
 
 def session_binding(params: BdlopParams, pins: VerifierPins) -> bytes:
     """Digest a session store binds each challenge to."""
-    return hashlib.sha256(
-        _DOMAIN + b"session-binding\0" + params.parameter_id + pins.relation_id
-        + pins.registry_root + pins.registry_epoch.to_bytes(8, "big")
-        + pins.codec_policy_id + pins.carrier_profile_id
-    ).digest()
+    return pins_session_binding(_DOMAIN, params, pins)
 
 
 def public_sync_key(params: BdlopParams, profile: CarrierProfile) -> bytes:
