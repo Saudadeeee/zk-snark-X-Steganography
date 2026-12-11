@@ -1,7 +1,9 @@
 """Resource limits for the ffmpeg/ffprobe runs that read untrusted video.
 
 The verifier hands a video it did not produce to ffmpeg's demuxer and decoder.
-Every such run goes through :func:`run_video_tool`, which applies:
+Every such run goes through :func:`run_video_tool` (text output up to 1 MiB)
+or :func:`run_video_tool_bytes` (binary output of a stated size, e.g. raw
+frames), which apply:
 
 * a wall-clock timeout, after which the tool is killed;
 * a memory limit: ``RLIMIT_AS`` on Linux and other POSIX systems except
@@ -214,15 +216,10 @@ class _WindowsJob:
             self._handle = None
 
 
-def run_video_tool(
-    command: list[str], *, timeout_seconds: int | None = None
-) -> subprocess.CompletedProcess[str]:
-    """Run ``command`` under the configured limits and return its result.
-
-    The return code is not checked.  Raises ``RuntimeError`` when the tool is
-    missing, cannot be confined, or runs past the timeout (it is killed).
-    stdout is kept up to 1 MiB, stderr as its last 8 KiB.
-    """
+def _run_confined(
+    command: list[str], timeout_seconds: float | None, max_stdout_bytes: int
+) -> tuple[int, bytes, bytes, bool]:
+    """Run ``command`` under the limits; ``(returncode, stdout, stderr tail, truncated)``."""
     limits = current_limits()
     timeout = limits.timeout_seconds if timeout_seconds is None else timeout_seconds
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
@@ -255,12 +252,53 @@ def run_video_tool(
         finally:
             if job is not None:
                 job.close()
+        # Size first: read() with a large count would allocate that much up front.
+        written = stdout.seek(0, os.SEEK_END)
         stdout.seek(0)
-        out = stdout.read(_MAX_STDOUT_BYTES)
+        out = stdout.read(min(written, max_stdout_bytes))
         stderr.seek(0, os.SEEK_END)
         stderr.seek(max(0, stderr.tell() - _STDERR_TAIL_BYTES))
         err = stderr.read()
+    return returncode, out, err, written > max_stdout_bytes
+
+
+def run_video_tool(
+    command: list[str], *, timeout_seconds: float | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run ``command`` under the configured limits and return its result.
+
+    The return code is not checked.  Raises ``RuntimeError`` when the tool is
+    missing, cannot be confined, or runs past the timeout (it is killed).
+    stdout is kept up to 1 MiB, stderr as its last 8 KiB.
+    """
+    returncode, out, err, _ = _run_confined(command, timeout_seconds, _MAX_STDOUT_BYTES)
     return subprocess.CompletedProcess(
         command, returncode,
         out.decode("utf-8", errors="replace"), err.decode("utf-8", errors="replace"),
+    )
+
+
+def run_video_tool_bytes(
+    command: list[str], *, max_stdout_bytes: int, timeout_seconds: float | None = None
+) -> subprocess.CompletedProcess[bytes]:
+    """:func:`run_video_tool` for binary output such as raw decoded frames.
+
+    stdout is spooled to a temporary file and returned as bytes.  Output longer
+    than ``max_stdout_bytes`` raises ``RuntimeError`` instead of being cut, so a
+    caller never mistakes a truncated decode for a complete one.  The return
+    code is not checked; stderr is the last 8 KiB, decoded as text.
+    """
+    if (
+        not isinstance(max_stdout_bytes, int)
+        or isinstance(max_stdout_bytes, bool)
+        or max_stdout_bytes < 0
+    ):
+        raise ValueError("max_stdout_bytes must be a non-negative int")
+    returncode, out, err, truncated = _run_confined(command, timeout_seconds, max_stdout_bytes)
+    if truncated:
+        raise RuntimeError(
+            f"{Path(command[0]).name} wrote more than the expected {max_stdout_bytes} bytes"
+        )
+    return subprocess.CompletedProcess(
+        command, returncode, out, err.decode("utf-8", errors="replace")
     )

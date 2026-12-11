@@ -102,6 +102,26 @@ def test_tool_output_is_bounded() -> None:
     assert len(result.stdout) == 1 << 20
 
 
+def test_binary_output_is_returned_whole_or_refused() -> None:
+    write = _python("import sys; sys.stdout.buffer.write(bytes(range(256)) * 8192)")
+    result = video_tools.run_video_tool_bytes(write, max_stdout_bytes=2 << 20)
+    assert result.returncode == 0
+    assert result.stdout == bytes(range(256)) * 8192
+    with pytest.raises(RuntimeError, match="more than the expected"):
+        video_tools.run_video_tool_bytes(write, max_stdout_bytes=(2 << 20) - 1)
+    with pytest.raises(ValueError):
+        video_tools.run_video_tool_bytes(write, max_stdout_bytes=-1)
+    # A generous bound (a decode budget) must not be allocated up front.
+    assert video_tools.run_video_tool_bytes(write, max_stdout_bytes=1 << 45).stdout == result.stdout
+
+
+def test_binary_runner_keeps_the_timeout() -> None:
+    with pytest.raises(RuntimeError, match="timed out after 1 s"):
+        video_tools.run_video_tool_bytes(
+            _python("import time; time.sleep(60)"), max_stdout_bytes=1, timeout_seconds=1
+        )
+
+
 def test_missing_tool_is_a_runtime_error() -> None:
     with pytest.raises(RuntimeError, match="not found"):
         video_tools.run_video_tool(["zkstego-no-such-tool"])

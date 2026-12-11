@@ -15,7 +15,13 @@ Hygiene for untrusted paths and files (the verifier reads what it is sent):
   told to stop after that many frames in any case, so memory is bounded by
   the constant and not by the file;
 * every child process runs with ``-nostdin``, a closed stdin and a
-  ``SUBPROCESS_TIMEOUT`` second limit (``subprocess.TimeoutExpired``);
+  ``SUBPROCESS_TIMEOUT`` second limit; ``probe`` and ``decode``, which read the
+  untrusted file, run through :func:`src.core.video_tools.run_video_tool` and
+  :func:`~src.core.video_tools.run_video_tool_bytes`, so they also get the
+  per-process memory cap and spooled, bounded output of the main verifier
+  (a timeout there is a ``RuntimeError``); ``encode`` only reads planes this
+  process made and keeps a plain ``subprocess.run``
+  (``subprocess.TimeoutExpired``);
 * ``encode`` never overwrites: an existing output path is refused in Python
   (ffmpeg's ``-n`` exits with status 0 on an existing file, so it is only a
   second line of defence).
@@ -33,6 +39,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from ..core import video_tools
 
 # Decode budget: 2160p x 3000 frames of luma (~24.9 G samples).  Decoding
 # holds about three bytes per luma sample (raw 4:2:0 bytes plus the planes),
@@ -187,13 +195,14 @@ def stream_info(stream: Mapping[str, Any]) -> StreamInfo:
 def probe(path: str | Path, *, timeout: float = SUBPROCESS_TIMEOUT) -> StreamInfo:
     """Validated geometry, frame rate and frame count of the first video stream."""
     resolved = _existing_file(path)
-    result = subprocess.run(
-        ["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height,r_frame_rate,nb_frames,duration", "-of", "json",
-         file_url(resolved)],
-        capture_output=True, check=True, text=True, encoding="utf-8", errors="replace",
-        stdin=subprocess.DEVNULL, timeout=timeout,
-    )
+    command = [
+        "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,r_frame_rate,nb_frames,duration", "-of", "json",
+        file_url(resolved),
+    ]
+    result = video_tools.run_video_tool(command, timeout_seconds=timeout)
+    if result.returncode:
+        raise subprocess.CalledProcessError(result.returncode, command, result.stdout, result.stderr)
     try:
         streams = json.loads(result.stdout).get("streams") or []
     except (json.JSONDecodeError, AttributeError) as error:
@@ -263,10 +272,13 @@ def decode(
         "-i", file_url(resolved), "-fps_mode", "passthrough", "-frames:v", str(requested),
         "-f", "rawvideo", "-pix_fmt", "yuv420p", "pipe:1",
     ]
-    raw = subprocess.run(
-        command, capture_output=True, check=True, stdin=subprocess.DEVNULL, timeout=timeout,
-    ).stdout
     frame_bytes = info.luma_samples_per_frame * 3 // 2
+    result = video_tools.run_video_tool_bytes(
+        command, max_stdout_bytes=requested * frame_bytes, timeout_seconds=timeout,
+    )
+    if result.returncode:
+        raise subprocess.CalledProcessError(result.returncode, command, None, result.stderr)
+    raw = result.stdout
     if not raw or len(raw) % frame_bytes:
         raise ValueError("decoder output is not a whole number of frames")
     if max_frames is None and len(raw) // frame_bytes > limit:
