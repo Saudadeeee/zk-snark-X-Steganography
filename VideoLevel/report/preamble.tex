@@ -28,7 +28,23 @@
 \usepackage{subcaption}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,shapes.multipart,backgrounds,matrix,decorations.pathreplacing}
+\definecolor{accent}{RGB}{31,94,153}
+\definecolor{accentlight}{RGB}{222,234,246}
+\definecolor{warm}{RGB}{191,97,23}
+\definecolor{warmlight}{RGB}{252,236,220}
+\definecolor{okgreen}{RGB}{46,125,50}
+\definecolor{okgreenlight}{RGB}{226,242,227}
+\tikzset{
+  blk/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,
+              font=\small,minimum height=8mm,inner sep=3pt},
+  blkw/.style={blk,draw=warm,fill=warmlight},
+  blkg/.style={blk,draw=okgreen,fill=okgreenlight},
+  data/.style={draw=gray!70,fill=gray!8,align=center,font=\small,minimum height=7mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=gray!60!black},
+  lbl/.style={font=\scriptsize,align=center,text=gray!30!black},
+  field/.style={draw,minimum height=7mm,align=center,font=\scriptsize,inner sep=1pt},
+}
 
 % ---------------------------------------------------------------- references
 \usepackage[numbers,sort&compress]{natbib}

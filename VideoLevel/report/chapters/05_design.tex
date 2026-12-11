@@ -1,36 +1,306 @@
 \chapter{Design}\label{ch:design}
 
+This chapter describes how a proof is placed inside an H.264 stream and how a
+verifier checks it with nothing but the stego video and its own pinned
+configuration. The protocol is specified in \src{docs/LATTICE\_ZK\_BDLOP\_SPEC.md};
+the code entry points are \texttt{embed\_video\_proof} and
+\texttt{verify\_video\_proof} in \src{src/lattice\_zk/video\_pipeline.py}.
+
 \section{Overview}
-\plan{Fig: embed pipeline (cover, carrier analysis, ordering, placeholder
-envelope, statement, proof, final envelope, patching, stego). Fig: verify
-pipeline (stego, canonical digest, positions hash, extraction, chunk check,
-statement rebuild, proof check, session consume). Source:
-\src{docs/handoff/02\_kien\_truc.md}.}
 
-\section{Statement and identifiers}
-\plan{Equations: each id as $\Hash(\text{domain}\,\|\,\text{canonical JSON})$;
-table of ids and what they pin. Note: byte-identical KATs.}
+\Cref{fig:embed-pipeline,fig:verify-pipeline} show the two pipelines. Both run
+the same carrier analysis on the same bitstream syntax, so the verifier
+re-derives every value the prover used: carrier positions, their hash, and the
+canonical video digest.
 
-\section{Envelope and chunk framing}
-\plan{Fig: byte layout of ZKLB / ZKLR envelopes and ZKBC v1/v2 chunks.}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+  \node[data] (cover) {Cover\\H.264};
+  \node[blk,right=of cover] (seg) {Segment and\\check GOP policy};
+  \node[blk,right=of seg] (ana) {Carrier analysis\\(stable carriers)};
+  \node[blk,right=of ana] (ord) {Keyed\\ordering};
+  \node[blkw,below=22mm of ord] (ph) {Placeholder envelope\\(same length)};
+  \node[blk,left=of ph] (stmt) {Statement $x$\\(\cref{eq:statement})};
+  \node[blkw,left=of stmt] (prove) {Commit + prove\\(BDLOP, FS-aborts)};
+  \node[blk,left=of prove] (env) {Envelope\\ZKLB / ZKLR};
+  \node[blk,below=10mm of env] (chunk) {Chunks ZKBC\\+ frames ZKVP};
+  \node[blk,right=of chunk] (patch) {Patch CAVLC\\coefficients};
+  \node[data,right=of patch] (stego) {Stego\\H.264};
+  \draw[arr] (cover) -- (seg);
+  \draw[arr] (seg) -- (ana);
+  \draw[arr] (ana) -- (ord);
+  \draw[arr] (ord) -- node[lbl,right]{layout} (ph);
+  \draw[arr] (ph) -- (stmt);
+  \draw[arr] (stmt) -- (prove);
+  \draw[arr] (prove) -- (env);
+  \draw[arr] (env) -- (chunk);
+  \draw[arr] (chunk) -- (patch);
+  \draw[arr] (patch) -- (stego);
+  \node[data,above=4mm of prove] (secret) {payload $p$ or\\credential opening};
+  \draw[arr] (secret) -- (prove);
+  \node[data,above=4mm of stmt] (sess) {session challenge,\\registry pins};
+  \draw[arr] (sess) -- (stmt);
+\end{tikzpicture}
+\caption{Embedding pipeline. The placeholder fixes the carrier layout before the
+proof exists, because the statement depends on the layout
+(\cref{sec:two-pass}).}
+\label{fig:embed-pipeline}
+\end{figure}
 
-\section{Two-pass embedding}
-\plan{Fig: placeholder of the same length fixes the carrier layout before the
-proof exists; the real envelope must not change framing.}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 4mm]
+  \node[data] (stego) {Stego\\H.264};
+  \node[blkw,right=of stego] (cfg) {Configuration\\gate};
+  \node[blk,right=of cfg] (seg) {Segment, GOP\\check, analysis};
+  \node[blk,right=of seg] (rec) {Recompute\\positions hash,\\digest $D$};
+  \node[blk,below=10mm of rec] (ext) {Extract\\chunks};
+  \node[blk,left=of ext] (can) {Chunks equal\\canonical\\chunking?};
+  \node[blk,left=of can] (stmt) {Rebuild\\statement $x$};
+  \node[blk,left=of stmt] (ver) {Verify\\proof};
+  \node[blkg,below=10mm of ver] (cons) {Consume\\session};
+  \node[data,right=of cons] (ok) {\texttt{valid=True}};
+  \draw[arr] (stego) -- (cfg);
+  \draw[arr] (cfg) -- (seg);
+  \draw[arr] (seg) -- (rec);
+  \draw[arr] (rec) -- (ext);
+  \draw[arr] (ext) -- (can);
+  \draw[arr] (can) -- (stmt);
+  \draw[arr] (stmt) -- (ver);
+  \draw[arr] (ver) -- (cons);
+  \draw[arr] (cons) -- (ok);
+  \node[lbl,above=1mm of cfg] {misconfiguration\\$\Rightarrow$ error};
+  \node[lbl,below=1mm of can,xshift=6mm] {any failure $\Rightarrow$ \texttt{valid=False}};
+\end{tikzpicture}
+\caption{Verification pipeline. Nothing in the statement is read from the video;
+the verifier recomputes it.}
+\label{fig:verify-pipeline}
+\end{figure}
 
-\section{Carrier selection and blind synchronisation}
-\plan{Fig: keyed ordering of stable carriers; why the verifier can recompute
-positions from the stego video alone. Table: carrier contracts (magnitude,
-T1, T1-spread).}
+\section{Statement and identifiers}\label{sec:statement}
 
-\section{Canonical video digest}
-\plan{Equation: digest over the bitstream with carrier bits normalised;
-codec policies v1/v2.}
+The Fiat--Shamir statement is a fixed-width encoding; every digest is 32 bytes:
+\begin{equation}\label{eq:statement}
+x = \mathtt{ver}\,\|\,\mathit{rid}\,\|\,\mathit{pid}\,\|\,\mathit{root}\,\|\,\mathit{epoch}\,\|\,
+    \mathit{sc}\,\|\,\mathit{cid}\,\|\,\mathit{prof}\,\|\,n_c\,\|\,h_{\mathrm{pos}}\,\|\,v_c .
+\end{equation}
+The proof's challenge is $c=\Hash(\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w)$
+(\cref{ch:background}), so a proof verifies for one statement and one
+commitment only. \Cref{tab:statement} lists the fields and where the verifier
+gets each one.
 
-\section{Registry and sessions}
-\plan{Fig: registry record signed with ML-DSA-65; session challenge issue and
-atomic consume; offline epoch beacons.}
+\begin{table}[ht]
+\centering
+\caption{Statement fields. ``Pinned'' values come from the verifier's
+configuration and the signed registry; ``recomputed'' values come from the
+received bitstream.}
+\label{tab:statement}
+\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Field & Source & Meaning \\
+\midrule
+$\mathit{rid}$ relation id & pinned & hash of the registry relation descriptor (parameter set, key, credential, policy) \\
+$\mathit{pid}$ parameter id & pinned & SHA3-256 of the parameter values and the key seed \\
+$\mathit{root}$, $\mathit{epoch}$ & pinned & signed registry root and epoch \\
+$\mathit{sc}$ session challenge & pinned & 32 random bytes issued by the verifier, used once \\
+$\mathit{cid}$ codec policy id & pinned & canonical digest rules (v1/v2, CABAC) \\
+$\mathit{prof}$ carrier profile id & pinned & carrier contract, segment size, chunking, GOP policy \\
+$n_c$, $h_{\mathrm{pos}}$ & recomputed & number of carriers and SHA-256 of their ordered positions \\
+$v_c$ video commitment & recomputed & $\mathrm{SHA\text{-}256}(\text{domain}\,\|\,D)$, $D$ the canonical digest (\cref{sec:digest}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\section{Verification rules}
-\plan{Table: check, failure result (misconfiguration raises an error; any
-content problem returns \texttt{valid=False} with a reason).}
+All identifiers are computed the same way:
+\begin{equation}
+\mathit{id} = \Hash_{\mathrm{SHA\text{-}2/3}}\bigl(\text{fixed domain string}\,\|\,
+  \text{canonical JSON (sorted keys, no spaces) or fixed-width struct}\bigr).
+\end{equation}
+They never hash module paths or class names, so the code can be reorganised
+without changing any identifier. Known-answer tests
+(\src{research/bdlop\_params/kat\_v3.json}) pin the bytes.
+
+\section{Envelope and framing}\label{sec:envelope}
+
+The proof travels in an \emph{envelope}, which is split into \emph{chunks},
+one per carrying segment. \Cref{fig:envelope} shows the three layers.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.append style={font=\scriptsize}]
+  \node[anchor=south west,font=\small\bfseries] at (0,31) {ZKLB (in-band), \SizeEnvInBand~B};
+  \foreach \x/\w/\t in {0/11/{"ZKLB"},11/6/{v},17/14/{$\mathit{pid}$},31/14/{$\mathit{sc}$},45/50/{commitment $t$ (\SizeCommitment~B)},95/55/{opening proof $\pi$ (\SizeOpeningProof~B)}}
+    \node[field,minimum width=\w mm,anchor=south west] at (\x,24) {\t};
+  \node[anchor=south west,font=\small\bfseries] at (0,16) {ZKLR (registered), \SizeEnvRegistered~B};
+  \foreach \x/\w/\t in {0/11/{"ZKLR"},11/6/{v},17/14/{$\mathit{pid}$},31/14/{$\mathit{sc}$},45/55/{opening proof $\pi$ (\SizeOpeningProof~B)}}
+    \node[field,minimum width=\w mm,anchor=south west] at (\x,9) {\t};
+  \node[anchor=south west,font=\small\bfseries] at (0,1) {ZKBC chunk};
+  \foreach \x/\w/\t in {0/11/{"ZKBC"},11/6/{v},17/9/{index},26/9/{count},35/10/{total},45/10/{size},55/10/{CRC\\all},65/10/{CRC\\part},75/75/{part of the envelope}}
+    \node[field,minimum width=\w mm,anchor=south west,fill=accentlight] at (\x,-6) {\t};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt}] (0,-7) -- node[below=3pt]{23-byte header} (75,-7);
+\end{tikzpicture}
+\caption{Envelope formats and the chunk frame. The commitment of the registered
+mode is in the signed registry, not in the video. Each chunk is wrapped once
+more in a 14-byte frame (\texttt{"ZKVP"}, version, kind, length, CRC-32) and
+written to the ordered carriers of one segment.}
+\label{fig:envelope}
+\end{figure}
+
+The verifier re-splits the extracted envelope under the pinned chunk size and
+requires the extracted chunks to equal that encoding byte for byte. Without
+this rule, a single-chunk envelope would leave its 16-bit chunk-size field
+free (any value from the envelope length to 65\,535), a malleability found in
+the internal review (discrepancy D1, \cref{tab:discrepancies}).
+
+\section{Two-pass embedding}\label{sec:two-pass}
+
+The statement contains $h_{\mathrm{pos}}$ and $D$, which depend on where the
+envelope goes; the envelope contains the proof, which depends on the
+statement. The circle is broken by the fact that the envelope length is known
+in advance (\cref{fig:twopass}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=5mm and 8mm]
+  \node[blkw] (a) {1. Placeholder envelope\\of the exact final length};
+  \node[blk,right=of a] (b) {2. Chunk layout, carrier\\positions, digest $D$};
+  \node[blk,right=of b] (c) {3. Statement $x$,\\then the real proof};
+  \node[blkg,below=of b] (d) {4. Real envelope has the same length $\Rightarrow$ same chunks,\\same positions; $D$ normalises carriers, so it is unchanged};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c.south) |- (d.east);
+\end{tikzpicture}
+\caption{Breaking the circular dependency between the proof and the carrier
+layout. The code checks the invariant (envelope length equals placeholder
+length) before patching.}
+\label{fig:twopass}
+\end{figure}
+
+\section{Carriers and blind synchronisation}\label{sec:carriers}
+
+A \emph{carrier} is one bit of a CAVLC-coded luma $4\times4$ block of an IDR
+slice that can be changed without changing anything else in the bitstream
+syntax. Two contracts are used (\cref{fig:carriers}):
+
+\begin{itemize}
+\item \textbf{magnitude}: the least significant bit of the first AC
+  coefficient with $|\ell|\ge4$ that is not a trailing one; at most one
+  carrier per block. Flipping it keeps $|\ell|\ge3$, so \texttt{coeff\_token},
+  the trailing-ones count and every run stay the same;
+\item \textbf{T1 sign}: the sign flag of a trailing $\pm1$, coded as one raw
+  bit; flipping it never changes the code length.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=7mm,y=7mm]
+  \foreach \v [count=\i from 0] in {9,-5,3,0,1,0,-1,0,1,0,0,0,0,0,0,0}{
+    \node[draw,minimum size=7mm,font=\small] (z\i) at (\i,0) {$\v$};
+  }
+  \node[draw=warm,very thick,minimum size=7mm] at (1,0) {};
+  \node[draw=okgreen,very thick,minimum size=7mm] at (4,0) {};
+  \node[draw=okgreen,very thick,minimum size=7mm] at (6,0) {};
+  \node[draw=okgreen,very thick,minimum size=7mm] at (8,0) {};
+  \node[lbl,below=4mm of z1] {magnitude carrier:\\LSB of $|{-5}|$};
+  \node[lbl,below=4mm of z6] {T1 sign carriers\\(trailing $\pm1$)};
+  \node[lbl,above=2mm of z0] {DC};
+  \node[lbl,anchor=west] at (15.7,0) {zig-zag order};
+\end{tikzpicture}
+\caption{Carriers in one luma $4\times4$ block, coefficients in zig-zag order.
+The DC coefficient is never used.}
+\label{fig:carriers}
+\end{figure}
+
+Carriers of each segment are put in a keyed, geometry-aware order
+(\src{src/core/carrier\_order.py}): grouped per picture, the last macroblock
+rows of each picture first (changes there propagate least through intra
+prediction), each group in the order of
+$\mathrm{SHA\text{-}256}(\text{key}\,\|\,\text{position})$, and pictures
+interleaved round-robin. The carrier set of the stego video equals that of the
+cover (the bits used never change which positions qualify), so the verifier
+recomputes the identical order from the stego video alone.
+
+The ordering key decides only \emph{who can find} the envelope. With a secret
+key shared with the verifier, the channel stays hidden from everyone else; with
+the public key $\mathrm{SHA\text{-}256}(\text{domain}\,\|\,\mathit{pid}\,\|\,\mathit{prof})$
+anyone holding the registry can verify, at the cost of detectability.
+Soundness and zero knowledge do not depend on it.
+
+\section{Canonical video digest}\label{sec:digest}
+
+The proof must bind the video, but the envelope bits are inside it. The digest
+therefore normalises exactly the carriers. With $L$ segments of $F$ frames, of
+which the first $C$ carry chunks (codec policy v2):
+\begin{align}
+d_i &= \begin{cases}
+  \mathrm{SHA\text{-}256}\bigl(\text{tagged NAL serialisation with every carrier set to a fixed value}\bigr) & i<C,\\
+  \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\mathrm{len}\,\|\,\text{segment bytes}\bigr) & i\ge C,
+\end{cases}\\
+D &= \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\text{rule}\,\|\,F\,\|\,L\,\|\,C\,\|\,(i\,\|\,\mathit{frames}_i\,\|\,\mathit{kind}_i\,\|\,d_i)_{i<L}\bigr).
+\end{align}
+Every other bit is bound: headers, non-carrier NAL units, all RBSP bits of
+carrying IDR slices including bits after the stop bit, and the exact
+access-unit segmentation (checked byte by byte after \texttt{ffmpeg} splits the
+stream, so a different splitter fails closed). Changing a non-carrier bit
+changes $D$; changing a carrier changes the envelope. Both are rejected.
+
+\section{Registry and sessions}\label{sec:registry}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=8mm and 22mm]
+  \node[blk] (iss) {Issuer};
+  \node[data,right=of iss,align=left,font=\scriptsize] (reg) {\textbf{Relation registry} (root, epoch)\\signed with ML-DSA-65\\[2pt]
+     descriptor: suite, constraint module,\\parameter id, policy hash,\\key hash $\mathrm{H}(B_1'\,\|\,b_2'\,\|\,t\,[\,\|\,h])$};
+  \node[blk,right=of reg] (ver) {Verifier};
+  \node[data,below=10mm of ver,align=left,font=\scriptsize] (store) {\textbf{Session store}\\issue: 32 random bytes\\(only the digest is stored)\\consume: atomic, once};
+  \node[blk] (hold) at (iss |- store) {Holder};
+  \draw[arr] (iss) -- node[lbl,above]{sign} (reg);
+  \draw[arr] (reg) -- node[lbl,above]{pins} node[lbl,below]{check signature,\\epoch, one match} (ver);
+  \draw[arr] (ver) -- (store);
+  \draw[arr] (store) -- node[lbl,above]{session challenge $\mathit{sc}$} (hold);
+  \draw[arr] (iss) -- node[lbl,left]{credential\\commitment $t$} (hold);
+\end{tikzpicture}
+\caption{Trust objects. In registered mode the issuer's signature covers the
+holder's credential commitment $t$ (and optionally a holder identifier $h$),
+which is what makes a valid proof authenticate the holder.}
+\label{fig:registry}
+\end{figure}
+
+A session challenge is consumed with one conditional SQL update
+(\texttt{UPDATE \dots{} WHERE consumed\_at IS NULL}), so two concurrent
+verifications of the same video cannot both succeed. For verifiers without a
+live session service, the issuer can publish signed \emph{epoch beacons}; the
+challenge is derived from the signed fields, and a per-verifier ledger rejects
+a second use (freshness plus per-verifier replay protection, not global).
+
+\section{Verification rules}\label{sec:rules}
+
+The verifier separates two kinds of failure (\cref{tab:rules}). A wrong
+configuration is the operator's fault and must not look like a forged video;
+anything about the video itself is only ever a rejection with a reason.
+
+\begin{table}[ht]
+\centering
+\caption{Verification checks in order, and the result of a failure.}
+\label{tab:rules}
+\small
+\begin{tabularx}{\linewidth}{@{}rXl@{}}
+\toprule
+\# & Check & On failure \\
+\midrule
+1 & Parameter strength ($|\mathcal{C}|\ge2^{256}$), exactly one of session store or expected session, canonical credential, pins match the relation id and codec policy, \texttt{ZKSTEGO\_VIDEO\_*} limits parse & \texttt{ValueError} \\
+2 & Video within size, time and memory limits; only raw H.264 accepted & \texttt{valid=False} \\
+3 & GOP policy holds in every segment; carrier analysis succeeds & \texttt{valid=False} \\
+4 & Extracted chunks equal the canonical chunking of the envelope & \texttt{valid=False} \\
+5 & Envelope magic, version, parameter id; proof verifies for the rebuilt $x$ & \texttt{valid=False} \\
+6 & Session challenge known and not consumed; consumed atomically & \texttt{valid=False} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Stateless verification (an expected challenge instead of a store) has no replay
+protection and must be requested explicitly (\texttt{allow\_replay=True});
+otherwise it raises \texttt{ValueError}.
