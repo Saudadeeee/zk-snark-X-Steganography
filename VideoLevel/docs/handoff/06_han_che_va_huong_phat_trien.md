@@ -1,7 +1,7 @@
 # Giới hạn và hướng phát triển
 
 Mục đích: liệt kê trung thực các giới hạn và việc còn lại, kèm nơi mỗi mục được xử lý/theo dõi.
-cập nhật: 2026-10-22
+cập nhật: 2026-12-10
 
 Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q1) và
 `docs/review/QUESTIONS.md` (câu hỏi mở cho reviewer mật mã).
@@ -25,7 +25,9 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
 - **Dễ vỡ khi mã hóa lại**: carrier ở mức hệ số CAVLC; transcode/re-encode gần
   như chắc chắn phá bằng chứng. Hệ hướng tới toàn vẹn luồng bit, không chịu
   được chỉnh sửa hợp lệ.
-- **Chỉ Baseline/CAVLC (không CABAC)**: chưa hỗ trợ CABAC, profile cao hơn.
+- **CABAC mới là bản thử**: Main/High CABAC đã chạy E2E và có test
+  (`docs/CABAC_SUPPORT.md`), nhưng chưa có sweep đánh giá đầy đủ như luồng
+  CAVLC; giới hạn kỹ thuật ở §3.
 - **Giới hạn dung lượng**: clip QP cao hoặc nhiều chuyển động có thể không đủ
   chứa envelope; GOP>1 giảm dung lượng mạnh (xem `05_ket_qua.md` §6).
 - **Thách thức phiên tương tác (một-lần)**: chống phát lại cần verifier cấp và
@@ -34,14 +36,17 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
   relay. (QUESTIONS Q13)
 - **Phát hiện được bởi steganalysis học máy ở một số carrier**: magnitude khó
   phát hiện (P_E ~0.4–0.47), nhưng **t1-spread** dễ hơn (P_E ~0.27); khuếch đại
-  biên độ làm lộ rõ. Số học máy hiện là **v1 và đang hoãn đo lại v2**. (ROADMAP
-  §"Việc hoãn lại"; `docs/CNN_STEGANALYSIS.md`, `docs/CARRIERS_VA_CHUNKING.md`)
+  biên độ làm lộ rõ. Bộ dò FLD đã đo lại dưới v3
+  (`benchmark/results/v3/ml_eval.json`); số CNN vẫn là v1
+  (`benchmark/results/cnn_v1/`, cần GPU). (`docs/CNN_STEGANALYSIS.md`,
+  `docs/CARRIERS_VA_CHUNKING.md`)
 
 ## 3. Giới hạn kỹ thuật / chất lượng mã
 
-- **Phiên bản tham số**: sản xuất là `bdlop-open-128-v3` (2026-10-26); các số
-  đo trong `SUMMARY.md` và bảng E2E là v1/v2 và cần đo lại dưới v3
-  (`scripts/ops/system_e2e_v3.sh`). Codec policy v2 đã là mặc định.
+- **Phiên bản tham số**: sản xuất là `bdlop-open-128-v3` (2026-10-26). Mọi số
+  đo hiện hành nằm ở `benchmark/results/v3/` (sweep 2026-11-20, E2E toàn hệ 8/8
+  chế độ); ngoại lệ là CNN (v1) và HD (v2), xem `07_checklist_ban_giao.md` §3.
+  Codec policy v2 đã là mặc định.
 - **Chế độ offline theo epoch**: chỉ chống phát lại theo từng verifier và
   trong cửa sổ `max_age_epochs`; không thay thế phiên tương tác khi cần chống
   phát lại toàn cục (SPEC §3.7).
@@ -60,21 +65,28 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
 - **Python không constant-time**: số nguyên lớn Python + vòng lặp rejection phụ
   thuộc dữ liệu → có kênh thời gian. Không dùng cho môi trường cần chống kênh
   phụ. (SPEC §7)
-- **Kiểm thử là "chạy đúng", chưa stress/fuzz**: bộ test xác minh tính đúng chức
-  năng và đối chiếu claim↔code (`docs/review/CLAIMS.md`), nhưng chưa có
-  stress/fuzz diện rộng; nhiều reduction/mô phỏng không có test thực thi
+- **Kiểm thử chủ yếu là "chạy đúng"**: bộ test xác minh tính đúng chức năng và
+  đối chiếu claim↔code (`docs/review/CLAIMS.md`). Fuzz mới có quy mô nhỏ (parser
+  CABAC, `verify_video_proof` với clip đột biến trong
+  `test_video_tool_limits.py`, `docs/review/SECURITY_REVIEW.md`), chưa có
+  stress/fuzz diện rộng hay fuzz theo độ phủ; nhiều reduction/mô phỏng không có test thực thi
   (CLAIMS §"Gaps"). Phân phối đầu ra của simulator và tính đồng đều của
   SampleInBall/ternary sampler mới được lập luận, chưa kiểm thống kê mạnh.
 
-## 4. Hướng phát triển (theo `docs/ROADMAP.md`)
+## 4. Hướng phát triển và trạng thái (theo `docs/ROADMAP.md`)
 
-Giai đoạn A (đủ chuẩn Q2): A0 thí nghiệm còn lại (4CIF, đường cong mật độ, ML
-toàn bộ), A1 gia cố mã, A2 hiệu năng verify, A3 tái lập + CI, A4 bản thảo, A5 mô
-hình + chứng minh, A6 CNN steganalysis.
+Giai đoạn A (đủ chuẩn Q2) đã xong: A0 thí nghiệm (sweep v3), A1 gia cố mã, A2
+hiệu năng verify (4,8×), A3 tái lập + CI, A5 mô hình + chứng minh, A6 CNN
+steganalysis (số v1). A4 (bản thảo) bị bỏ khi bản thảo bị xóa 2026-10-28.
 
-Giai đoạn B (hướng Q1): **B1** embedding thích nghi theo chi phí (STC — đã có mã,
-cần tăng P_E học máy), **B2** binary/payload-range proof (đã có, cần nối vào mã
-hóa payload 24-bit), **B3** đánh giá rộng 720p/1080p/GOP>1, **B4** gói review mật
-mã bên ngoài.
+Giai đoạn B (hướng Q1):
+
+- **B1** embedding thích nghi (STC): đã có mã và E2E; P_E học máy chỉ tăng nhẹ
+  (0,41 → 0,43); chi phí `high-frequency` mới mô phỏng, chưa đo E2E.
+- **B2** binary/payload-range proof: đã có và đã nối vào envelope in-band
+  (phiên bản envelope 2, `--payload-range-bytes`).
+- **B3** đánh giá rộng: GOP > 1 chỉ có `reg_gop8` chạy thật với v3 (các case
+  GOP khác dùng `TOY`); 720p/1080p chỉ có số đo v2 (`benchmark/results/hd_v2/`).
+- **B4** gói review mật mã: sẵn ở `docs/review/`; **chưa có người review ngoài**.
 
 Các quyết định mở cho chủ mới được liệt kê trong `07_checklist_ban_giao.md` §4.

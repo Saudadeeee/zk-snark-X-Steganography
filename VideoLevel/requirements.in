@@ -3,6 +3,10 @@
 # requirements.lock is compiled from this file with hashes; see its header.
 # scikit-learn: learned steganalysis (benchmark/latticezk_ml_steganalysis.py).
 # pytest: test runner for scripts/run_unit_tests and CI.
+# pqcrypto 1.0.0 (github.com/backbone-hq/pqcrypto) is a Rust extension; its
+# wheel's CycloneDX SBOM (dist-info/sboms) names ML-DSA as the crate
+# backbone-ml-dsa 0.2.0 (with backbone-pqcrypto-internals 0.2.1). Which
+# upstream reference code that crate vendors is not recorded in the wheel.
 
 numpy==2.5.3
 matplotlib==3.11.2

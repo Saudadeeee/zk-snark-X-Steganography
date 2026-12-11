@@ -1,7 +1,7 @@
 # Tổng quan hệ thống
 
 Mục đích: giải thích bài toán, hệ thống làm gì end-to-end, hai chế độ, ý nghĩa "xác minh mù từ video", phạm vi, và "là gì / không là gì".
-cập nhật: 2026-10-22
+cập nhật: 2026-12-10
 
 ## 1. Bài toán
 
@@ -78,7 +78,10 @@ so khớp; nó không đọc giá trị statement nào từ phần do người t
 
 ## 5. Phạm vi
 
-- Codec: **H.264 Baseline, CAVLC** (không CABAC).
+- Codec: **H.264 Baseline, CAVLC** (luồng chính, đã đo đầy đủ) và **Main/High,
+  CABAC** (chỉ lát I/IDR mang carrier; codec policy `CODEC_POLICY_CABAC_V1`,
+  CLI `--codec-policy cabac`) — xem `docs/CABAC_SUPPORT.md`. Chế độ bền với nén
+  lại (semi-fragile) là hệ riêng: `docs/ROBUST_MODE.md`.
 - Cấu trúc khung: **all-intra** (mặc định, mọi slice là IDR) và **GOP > 1**
   (carrier chỉ trong IDR slice; P-slice và non-IDR I-slice được ràng buộc dạng
   raw RBSP) — xem `docs/GOP_HD_SUPPORT.md`.
@@ -86,8 +89,9 @@ so khớp; nó không đọc giá trị statement nào từ phần do người t
   `stable-carriers-video-only-v1`), **T1 sign** (`t1-sign-video-only-v2`),
   **syndrome-trellis-coded / STC** (`adaptive-stc-magnitude-video-only-v1`,
   opt-in).
-- Độ phân giải: CIF/4CIF đã đo; 720p/1080p mới chạy trên encode tổng hợp
-  (sweep HD còn hoãn).
+- Độ phân giải: CIF/4CIF đã đo dưới v3; 720p/1080p chỉ có số đo dung lượng,
+  thứ tự carrier và bộ nhớ (`benchmark/results/hd_v2/`, nguồn HD không có trong
+  manifest) và E2E với tham số `TOY` (sweep HD dưới v3 còn hoãn).
 
 ## 6. Là gì / không là gì (trung thực)
 

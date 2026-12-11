@@ -181,6 +181,10 @@ class SignedZkpRelationRegistry:
     ) -> tuple[str, int]:
         """Verify a statement against verifier-pinned relation configuration.
 
+        Legacy only (review item D10): this resolves ``lazer-v1`` relations for
+        ``src.legacy.video_zkp_contract``.  The BDLOP path never calls it; it
+        resolves pins with ``video_pipeline.pins_from_registry``.
+
         The expected relation and policy must come from verifier configuration,
         not from the statement or video.  The signed registry proves that this
         exact relation is issuer-authorized; its root and epoch must also match

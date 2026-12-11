@@ -32,15 +32,16 @@ python scripts/repro.py unit-tests                              # trực tiếp
 
 `scripts/repro.py unit-tests` chạy: (1) kiểm cú pháp mọi `.py` trong
 `src/lattice_zk, src/transport, src/registry, src/core, src/bitstream,
-research/bdlop_params, benchmark, scripts`; (2) một lần `pytest` trên 27 file
-(11 `test_latticezk_*` + 16 test module liên quan); (3) 5 suite dạng script
-(`test_lattice_pq_stack`, `test_zkp_registry`, và 3 suite legacy). Kỳ vọng:
+src/robust, research/bdlop_params, benchmark, scripts`; (2) một lần `pytest`
+trên 58 file (`LATTICE_ZK_PYTEST`, `TOUCHED_MODULE_PYTEST`,
+`CABAC_ROBUST_PYTEST` trong `scripts/repro.py`); (3) 14 suite dạng script
+(`SCRIPT_SUITES`: `test_lattice_pq_stack`, `test_zkp_registry`, các suite
+parser/patcher tự tạo clip bằng ffmpeg `testsrc2`, và 3 suite legacy). Kỳ vọng:
 `RESULT: PASS`. Mã thoát mỗi suite: `0`=OK, `2`=INCOMPLETE (có case bị skip,
-vẫn tính đạt), khác=FAIL. Con số case cụ thể tùy phạm vi/môi trường
-(đợt dọn dẹp 10/2026 ghi "434 passed, 1 skipped" cho phần pytest sau dọn
-dẹp; `ARTIFACT.md` ghi "174 passed, 1 skipped" cho wrapper, có chú thích "v2
-measurement pending"; `docs/review/README.md` ghi "209 passed" cho riêng
-`test_latticezk_*`) — **con số chính xác cần xác nhận lại khi chạy**.
+vẫn tính đạt), khác=FAIL. Số case và thời gian tùy dữ liệu local: trên máy v3
+có đủ `data/` (2026-12-11) là 1 228 pass, 123 skip, khoảng 30 phút (hai E2E
+CABAC 300 khung với tham số sản xuất chiếm ~14 phút); trên clone sạch các test
+cần `data/` bị skip.
 
 ## 3. Một E2E trên clip CIF (registered và in-band)
 

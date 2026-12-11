@@ -8,12 +8,12 @@ Research prototype (unaudited): a post-quantum lattice zero-knowledge proof (BDL
 
 This directory (`VideoLevel/`) is the project root for all commands: `pytest.ini` sets `pythonpath = .`, imports are `from src...`, modules run as `python -m src.lattice_zk.cli`, `python -m benchmark.latticezk_video_e2e`. The parent repo also has an older image-level README; ignore it for video work.
 
-Runtime: Python 3.12, `ffmpeg`/`ffprobe` 8.x with libx264 on `PATH`, packages from `requirements.lock`. Wrappers pick `.venv312` if present; override with `PYTHON=` / `$env:PYTHON`.
+Runtime: Python 3.12, `ffmpeg`/`ffprobe` with libx264 on `PATH` (release 6 or newer is enforced, `MIN_FFMPEG_MAJOR`; results were made with 8.x, CI uses Ubuntu's), packages from `requirements.lock`. Wrappers pick `.venv312` if present; override with `PYTHON=` / `$env:PYTHON`.
 
 ## Commands
 
 ```bash
-# Unit tests: syntax check + pytest on a curated file list + 5 script-style suites (~90 s, no data needed)
+# Unit tests: syntax check + pytest on a curated file list + 5 script-style suites (no data needed)
 sh scripts/run_unit_tests.sh
 powershell -ExecutionPolicy Bypass -File scripts\run_unit_tests.ps1
 python scripts/repro.py unit-tests [--junit-xml FILE]
@@ -39,10 +39,10 @@ cd docs/proofs && latexmk -pdf proofs.tex
 ```
 
 Test conventions:
-- The unit-test set is the explicit lists `LATTICE_ZK_PYTEST`, `TOUCHED_MODULE_PYTEST`, `SCRIPT_SUITES` in `scripts/repro.py`, not "everything under `src/runtest/`". When you add a test that must run in CI, add it there. CABAC (`test_cabac_*`) and robust (`test_robust_*`) tests are not in those lists; run them by hand.
+- The unit-test set is the explicit lists `LATTICE_ZK_PYTEST`, `TOUCHED_MODULE_PYTEST`, `CABAC_ROBUST_PYTEST`, `SCRIPT_SUITES` in `scripts/repro.py`, not "everything under `src/runtest/`". When you add a test that must run in CI, add it there. A file with only `t_*` functions is script-style and belongs in `SCRIPT_SUITES`: pytest collects nothing from it. Left out of the lists: most of `src/runtest/legacy/`. Suites that need an H.264 clip but no specific content use `_helpers.synthetic_cavlc_clip()` (ffmpeg `testsrc2`, Baseline, made at test time).
 - Script-style suites print `[PASS]/[FAIL]/[SKIP]` and exit `0` pass, `1` fail, `2` incomplete (a case was skipped; counted as OK by `repro.py`).
 - Tests that read gitignored covers under `data/` must use `@pytest.mark.needs_data("data/encoded/<file>")` (see `conftest.py`); they skip on a clean checkout. Many fixtures are synthesized with ffmpeg at test time.
-- `src/runtest/run_all.py` and most `src/runtest/legacy/` tests target the pre-lattice-ZK system and need local data.
+- Most `src/runtest/legacy/` tests target the pre-lattice-ZK system and need local data.
 - CI: `../.github/workflows/videolevel-latticezk.yml` runs `scripts/run_unit_tests.sh` on Ubuntu, Python 3.12.
 
 ## Architecture
@@ -64,11 +64,11 @@ Key flow invariants (from the handoff docs):
 - Stateless verify (`expected_session` instead of `session_store`) has no replay protection and needs `allow_replay=True`, else `ValueError`. Tests and benchmarks that use it pass the flag.
 - All ids (`relation_id`, `parameter_id`, `profile_id`, `codec_policy_id`, `plan_id`, `statement_id`) hash fixed domain constants plus canonical JSON (`sort_keys`, no whitespace) or fixed-width `struct` of pinned values — never module paths or class names. Changing any hashed field, domain string or serialization breaks the KATs (`research/bdlop_params/kat_v*.json`, checked by `test_latticezk_kat.py`) and byte-identity tests. Moving or renaming modules is safe.
 - The verifier reads the sync key from `ZKSTEGO_LATTICEZK_SYNC_KEY_HEX` (64 hex chars).
-- Every ffmpeg/ffprobe run on a video the verifier did not make goes through `src/core/video_tools.run_video_tool` (timeout, per-process memory cap, bounded output) with `RAW_H264_INPUT` (`-protocol_whitelist file -f h264`) before `-i`. Limits come from `ZKSTEGO_VIDEO_*` environment variables; a malformed one raises `ValueError`, a video above a limit gives `valid=False`. Route new tool calls through it.
+- Every ffmpeg/ffprobe run on a video the verifier did not make goes through `src/core/video_tools.run_video_tool` (text output) or `run_video_tool_bytes` (binary output of a stated size) (timeout, per-process memory cap, bounded output) with `RAW_H264_INPUT` (`-protocol_whitelist file -f h264`) before `-i`; the robust mode accepts containers and uses `-protocol_whitelist file` with `file:` URLs instead. Limits come from `ZKSTEGO_VIDEO_*` environment variables; a malformed one raises `ValueError`, a video above a limit gives `valid=False`. Route new tool calls through it.
 
 ## Legacy code
 
-`src/legacy/`, `benchmark/legacy/`, `legacy/` (Groth16 circuits, native x264 fork/C relay, LaZer container), `docs/legacy/`, and the "Historical" half of `README.md` describe the earlier ML-DSA-sidecar system. They are kept for traceability only and are not on the current code path. Do not use them to understand or extend the current system.
+`src/legacy/`, `benchmark/legacy/`, `legacy/` (Groth16 circuits, native x264 fork/C relay, LaZer container), and `docs/legacy/` describe the earlier ML-DSA-sidecar system. They are kept for traceability only and are not on the current code path. Do not use them to understand or extend the current system.
 
 ## Benchmarks and results
 

@@ -134,7 +134,7 @@ parser vốn đã làm theo từng NAL unit. x264 phát một slice mỗi ảnh 
 | `blind_sync._cap_per_idr`, `_filter_bottom_zone`, `derive_blind_positions_*` | `cif_mb_count=396`, `cif_mb_width=22` | thứ tự/chất lượng | chỉ dùng bởi các hợp đồng có `max_bits_per_idr` / `bottom_rows` > 0 (các hợp đồng header/diagnostic, không cái nào thuộc lattice); các hợp đồng `*-geo` truyền hình học SPS |
 | `core/matrix_embedding.rank_positions_cost_guided`, chaos shuffle `embedder.py`, `core/pipeline*` | `396` | thứ tự/chất lượng | chỉ pipeline SEC1 CIF legacy, không trên đường lattice |
 | `bitstream_ops.batch_psnr_validate` | "4 hàng dưới" | chất lượng | đã dùng width SPS; số hàng tinh chỉnh trên CIF (pipeline legacy) |
-| `benchmark/_common.py`, `sec1_quality.py`, `sec2_capacity.py`, `sec3_methods.py`, `blind_sync_diagnostic.py`, `validated_pool_proxy_diagnostic.py`, `latticezk_adaptive_e2e.py`, `latticezk_adaptive_sim.py` | `396` / `22` | chỉ benchmark | benchmark CIF (tên case là CIF) |
+| `benchmark/legacy/_common.py`, `latticezk_adaptive_e2e.py`, `latticezk_adaptive_sim.py` (các script SEC1-3 và diagnostic từng ghi ở đây đã xóa ở `e80b2b2`) | `396` / `22` | chỉ benchmark | benchmark CIF (tên case là CIF) |
 | `latticezk_ml_steganalysis.py`, `latticezk_embedding_sim.py` | `--macroblocks-per-frame` mặc định `396` | chỉ benchmark | sweep Q2 truyền `macroblocks_per_frame` của case (3 600 / 8 160 trong các case HD) |
 
 **Fix.** Các hợp đồng gốc giữ thứ tự lưới-CIF: carrier profile id, positions

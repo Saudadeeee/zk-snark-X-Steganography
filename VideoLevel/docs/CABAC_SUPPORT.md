@@ -217,6 +217,14 @@ thật, registry ký + pins):
 | **bdlop-open-128-v3, registered**, thích nghi, 100 khung/đoạn | foreman 300f High | HỢP LỆ; phong bì 8 741 B trong 1 đoạn (70 208 carrier); PSNR-Y 45,8 dB (xấu nhất 39,5); nhúng 142 s, kiểm 88 s |
 | **bdlop-open-128-v3, in-band**, thích nghi | foreman 300f High | HỢP LỆ; phong bì 16 421 B trong 2 đoạn (11 871 + 4 550 B, 131 928 carrier); PSNR-Y 47,8 dB (xấu nhất 38,5); nhúng 338 s, kiểm 129 s |
 
+Bảng trên là lượt đo 26/10 trên foreman. Từ 2026-12-10 các test dùng
+`coastguard_cif.y4m` (có trong `scripts/data_manifest.json`; foreman thì không
+tái lập được). Lượt chạy trên coastguard 300f High, bdlop-open-128-v3: registered
+8 741 B trong 1 đoạn (70 208 carrier), PSNR-Y 45,1 dB, xấu nhất 34,4 dB, nhúng
+177 s, verify 83 s; in-band 16 421 B trong 1 đoạn (131 648 carrier), PSNR-Y
+41,5 dB, xấu nhất 35,6 dB, nhúng 176 s, verify 160 s. Coastguard nhiều texture
+hơn nên khung xấu nhất thấp hơn foreman; ngưỡng test là 33,5 dB.
+
 Tấn công đều **bị từ chối**: đổi dấu một hệ số ±1 không phải carrier (stream vẫn
 hợp lệ, chính tắc) ở cả TOY lẫn sản xuất; lát IDR không chính tắc (set một
 `rbsp_alignment_zero_bit` — đúng kiểu flush libx264); lật một bit trong lát P;

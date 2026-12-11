@@ -78,9 +78,45 @@ Update this file when a step finishes. Times are local (UTC+7).
   Eva and zk-Cinema are the closest work. The novelty claim is now explicitly limited to the surveyed work.
   Updated `#report` (matrix, conclusion, closest-work note, sources) and TALKING_POINTS sections 0 and 4 and Q&A.
 
+## Architecture and quality pass (2026-12-10)
+
+- CI test set (`scripts/repro.py`) now covers 58 pytest files (was 29) and 14 script suites (was 5):
+  binary and payload-range proofs, envelope attachment, epoch challenges, CLI codec wiring, canonical
+  digest, H.264 syntax, equivalence tests, and a new `CABAC_ROBUST_PYTEST` group. `src/robust` is in
+  the syntax check.
+- CABAC and robust tests moved from the unreproducible `foreman_cif_300f.y4m` to `coastguard_cif.y4m`
+  from the manifest: 122 passed, 0 skipped (was 92 passed, 30 skipped). `test_phase22_*` uses
+  `needs_data` and manifest covers instead of failing on a clean checkout.
+- Robust `probe`/`decode` run through `video_tools` (`run_video_tool`, new `run_video_tool_bytes`);
+  robust verify checks the `ZKSTEGO_VIDEO_*` settings before decoding.
+- Robust and fragile pipelines share `bdlop_relation_descriptor`, `resolve_bdlop_pins`,
+  `pins_session_binding`; every id is byte-identical before and after (snapshot diff of relation ids,
+  descriptors, pins, session bindings for TOY and v3, both modes).
+- `stego.py` no longer turns `MemoryError` into "unsafe carrier"; `verify_video_proof` reports it as
+  `valid=False`.
+- CI actions pinned by commit SHA (checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2),
+  timeout 45 min. The change is staged in the index only, because `.github/` is outside this
+  checkout's sparse set.
+- Docs: review pack (CLAIMS, QUESTIONS, CHECKLIST) and SPEC §4.1 carried v2 numbers (M-SIS 140/127,
+  p_acc 0.1912, cap failure 2^-156.7); now v3 (172/156, 0.1698, 2^-137.5, equality 2^-173.0).
+  Handoff 01/03/06/08 and ROADMAP updated; README historical half replaced by a pointer;
+  `carrier_compare.md` generated from the v3 results; `proofs.pdf` rebuilt.
+- 2026-12-11 cleanup: five script-style files (`t_*` functions only) had been put in the pytest lists,
+  where pytest collects nothing; they are now in `SCRIPT_SUITES`. The pre-lattice parser, safety,
+  patcher and CAVLC bit-range suites and the blind-sync integration test encode their own clip with
+  ffmpeg `testsrc2` (`_helpers.synthetic_cavlc_clip`) instead of reading Foreman covers, and run in
+  CI. `test_cavlc_coefficient_bit_ranges` had a wrong expectation (a level of 2 after two trailing
+  ones is coded in one bit); fixed. Phase 3's Groth16 capacity case (imported `src.legacy`) became a
+  plain capacity check. `src/runtest/run_all.py` (pre-lattice runner, superseded by `repro.py`)
+  removed.
+- The single list of open items, including what needs a person, is `docs/ROADMAP.md`, section
+  "Việc còn lại (cần người làm)".
+
 ## Open points for the meeting (2026-11-20 15:00)
 
 - GOP E2E section 6 uses TOY parameters; only `reg_gop8` is a real v3 GOP>1 run.
 - CNN steganalysis numbers are v1 (`benchmark/results/cnn_v1/`, need a GPU to re-run).
 - `high-frequency` adaptive cost was simulated only, not measured end to end.
-- `foreman_cif_300f.y4m` is not reproducible from the manifest; 30 CABAC/robust tests skip on it.
+- `foreman_cif_300f.y4m` is not reproducible from the manifest. Since 2026-12-11 only one regression
+  test (phase22 i16x16) still needs a Foreman file (it skips without it); CABAC/robust tests use
+  coastguard, parser/patcher/blind-sync tests a clip made with ffmpeg `testsrc2`.

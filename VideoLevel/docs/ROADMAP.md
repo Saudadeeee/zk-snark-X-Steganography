@@ -40,21 +40,62 @@ gộp trên nhánh.
 | B3 | Đánh giá rộng: 720p/1080p, GOP > 1 (P-slice) | Dung lượng, chất lượng, steganalysis trên bộ dữ liệu mới |
 | B4 | Chuẩn bị review mật mã bên ngoài | Gói tài liệu cho người đọc lại: đặc tả, chứng minh, KAT, câu hỏi mở |
 
-## Việc hoãn lại (làm vào thời gian khác)
+## Việc còn lại (cần người làm)
 
-- **Đo lại steganalysis học máy dưới v2.** Lượt chạy lại v2 (2026-10-21) bỏ
-  qua bằng `ZKSTEGO_SKIP_LEARNED=1`: trích đặc trưng ML trong sweep, đánh giá
-  FLD (`ml_eval*.json`), mô phỏng nhúng (`embedding_*_sim.json`,
-  `adaptive_sim.json`), CNN (`cnn_*.json`, `adaptive_cnn_*.json`) và phần
-  detection của `adaptive_e2e`. Các số học máy trong bài vẫn là của v1
-  (envelope 7 589 B, v2 lớn hơn ~8 %) và phải ghi rõ như vậy. Cách làm lại:
-  chạy sweep không có biến đó (chỉ bước ML chạy, E2E đã có sẽ bỏ qua), rồi
-  `ml_steganalysis evaluate`, `embedding_sim`, `adaptive_sim`, các lệnh CNN
-  trong `docs/CNN_STEGANALYSIS.md` và `docs/CARRIERS_VA_CHUNKING.md`.
-- **Sweep HD** (`benchmark/latticezk_hd_cases.json`). Thứ tự nhúng theo hình
-  học SPS đã có (C4: hợp đồng `magnitude-geo` / `t1-geo` / `adaptive-geo`, hợp
-  đồng cũ giữ nguyên từng byte); các case HD dùng `magnitude-geo` và chunk
-  thích ứng. Lệnh và ước tính RAM/thời gian: `docs/GOP_HD_SUPPORT.md`.
+Cập nhật 2026-12-11. Đây là danh sách duy nhất các việc còn mở; các tài liệu
+khác trỏ về đây. Toàn bộ đánh giá (gồm bộ dò FLD `ml_eval.json`, mô phỏng
+nhúng `adaptive_sim.json`, adaptive E2E) đã chạy lại dưới v3 vào
+`benchmark/results/v3/`.
+
+**Review mật mã (cần chuyên gia lattice bên ngoài).** Phải xong trước khi gọi
+hệ thống là an toàn. Gói tài liệu ở `docs/review/`; câu hỏi cụ thể:
+
+- D9: một commitment key toàn cục dùng chung cho mọi statement.
+- Q1/Q2: mô phỏng prover có abort; soundness nới lỏng (relaxed).
+- Q10: chưa có chứng minh trong QROM.
+- D11: cần xác nhận trích dẫn.
+
+**Đo đạc (cần máy, chạy nhiều giờ).**
+
+- **CNN steganalysis dưới v3.** Số đo vẫn là v1 (`benchmark/results/cnn_v1/`);
+  cần GPU và `torch`. Lệnh trong `docs/CNN_STEGANALYSIS.md`.
+- **Sweep HD dưới v3** (`benchmark/latticezk_hd_cases.json`). Nguồn HD chưa có
+  trong `scripts/data_manifest.json`; số đo v2 ở `benchmark/results/hd_v2/`.
+  Lệnh và ước tính RAM/thời gian: `docs/GOP_HD_SUPPORT.md`.
+- **GOP > 1 với tham số sản xuất.** Chỉ `reg_gop8` chạy thật với v3; các case
+  GOP khác dùng `TOY`.
+- **Chi phí thích nghi `high-frequency`**: mới mô phỏng, chưa đo E2E.
+
+**Quyết định cần chủ dự án.**
+
+- **Độ khó phát hiện carrier T1.** `benchmark/results/v3/carrier_compare.md`
+  (bộ dò FLD, v3) cho P_E kết hợp LOCO 0,188 với T1, trong khi tài liệu vẫn
+  trích ~0,27 từ CNN v1. Cần chọn: sửa phát biểu theo số FLD, hoặc chờ CNN v3.
+- **R9 (chuỗi context FIPS 204 cho ML-DSA).** Đổi sẽ làm mọi registry đã ký
+  không còn kiểm được; để dành cho phiên bản giao thức sau
+  (`docs/review/SECURITY_REVIEW.md`).
+
+**Vận hành và chuỗi cung ứng.**
+
+- **Sandbox hệ điều hành cho verifier** (R3, bước 1 trong
+  `docs/review/SECURITY_REVIEW.md`): `video_tools` đã giới hạn thời gian, bộ
+  nhớ và đầu ra, nhưng ffmpeg vẫn chạy với quyền của tiến trình. Đây là quyết
+  định triển khai.
+- **Nguồn của crate `backbone-ml-dsa` 0.2.0** (trong wheel `pqcrypto` 1.0.0,
+  xem `requirements.in`): wheel không ghi nó vendor mã tham chiếu nào; cần tra
+  ở upstream.
+- **Workflow CI** (`.github/workflows/videolevel-latticezk.yml`): các action
+  đã pin theo SHA (checkout v7.0.1, setup-python v7.1.0, upload-artifact
+  v7.0.2) nhưng chưa chạy lần nào trên GitHub; xem lần chạy đầu sau khi push.
+- **Một test còn cần Foreman**:
+  `test_phase22_parser_integrity_gate.py::test_i16x16_luma_dc_context_uses_neighboring_luma_4x4_blocks`
+  đọc `foreman_cif_g8_300f_b800k.h264`, không tái tạo được từ manifest; test
+  tự bỏ qua khi thiếu file. Muốn chạy lại cần một clip khác có macroblock
+  I16x16 tương ứng.
+
+**Không làm (đã cân nhắc).** Tách các hàm parser 370–417 dòng trong
+`src/bitstream/`: rủi ro làm sai đầu ra từng byte, không có lợi cho người
+dùng. Xoá `verify_statement_binding` (D10): mã legacy còn gọi.
 
 ## Trạng thái
 
@@ -116,3 +157,10 @@ gộp trên nhánh.
   `test_latticezk_cli_codec_wiring.py`. Robust mode được cấp CLI riêng
   (`src/robust/cli.py`). Còn chờ: đo lại steganalysis học máy, sweep HD, review
   lattice ngoài, các `\todo` bảng sweep v1/v2 trong bài.
+- 2026-11-20: sweep v3 đầy đủ (23/23 case verify, city CIF magnitude không đủ
+  chỗ), extras (Groth16 chạy lại, GOP, adaptive, E2E toàn hệ 8/8 chế độ, attack
+  suite 45/45). Bản thảo đã xóa 2026-10-28 nên A4 và các `\todo` của bài không
+  còn áp dụng.
+- 2026-12-10: tổng kết. Giai đoạn A: A0, A1, A2, A3, A5, A6 xong (A6 với số v1),
+  A4 bỏ. Giai đoạn B: B1, B2 xong (B2 đã nối vào envelope in-band); B3 một phần
+  (xem "Việc còn lại (cần người làm)"); B4 gói tài liệu xong, chưa có người review ngoài.

@@ -2,7 +2,7 @@
 
 This file tells a reviewer how to rerun the evaluation of the lattice
 zero-knowledge video system (`src/lattice_zk/`, production parameter set
-`bdlop-open-128-v3`). It covers the unit tests (about 90 s), one short
+`bdlop-open-128-v3`). It covers the unit tests (minutes on a clean checkout, about 30 min with local data), one short
 end-to-end run (10-15 min) and the full sweep (tens of hours).
 Run every command from `VideoLevel/`. Each step has a PowerShell (`.ps1`) and a
 POSIX (`.sh`) wrapper in `scripts/`. Both call `scripts/repro.py`, which needs
@@ -158,7 +158,7 @@ mismatch is known.
 
 ## 4. How to run
 
-### 4.1 Unit tests (about 90 s, no data needed)
+### 4.1 Unit tests (no data needed)
 
 ```bash
 sh scripts/run_unit_tests.sh                     # POSIX
@@ -166,14 +166,18 @@ powershell -ExecutionPolicy Bypass -File scripts\run_unit_tests.ps1   # Windows
 python scripts/repro.py unit-tests --junit-xml tmp/unit_tests.junit.xml
 ```
 
-The script first checks that every file in `src/lattice_zk`,
-`research/bdlop_params`, `benchmark` and `scripts` compiles. It then runs 29
+The script first checks that every file in `src/lattice_zk`, `src/transport`,
+`src/registry`, `src/core`, `src/bitstream`, `src/robust`,
+`research/bdlop_params`, `benchmark` and `scripts` compiles. It then runs 63
 pytest files and five script-style suites:
 
-- 12 lattice-ZK test files (`LATTICE_ZK_PYTEST` in `scripts/repro.py`);
-- 17 test files of modules the pipeline uses (`TOUCHED_MODULE_PYTEST`: carrier
-  analysis and its cache, RBSP patching, chunk framing, blind transport,
-  sessions, session HTTP);
+- 20 lattice-ZK test files (`LATTICE_ZK_PYTEST` in `scripts/repro.py`: proofs,
+  envelopes, payload range attachment, epoch challenges, CLI);
+- 35 test files of modules the pipeline uses (`TOUCHED_MODULE_PYTEST`: carrier
+  analysis and its cache, canonical digest, H.264 parsing, RBSP patching,
+  chunk framing, blind transport, sessions, session HTTP);
+- 8 CABAC and robust-mode test files (`CABAC_ROBUST_PYTEST`); tests that need a
+  raw Xiph source under `data/raw/` skip on a clean checkout;
 - 5 script-style suites (`SCRIPT_SUITES`: lattice PQ stack, relation registry,
   video ZKP statement contract, context relation, fail-closed SIS prototype).
 
@@ -182,7 +186,11 @@ It exits non-zero if any of them fails. Some fixtures are synthesised with
 with a reason when the file is absent (`conftest.py`, marker `needs_data`). CI
 runs the same script.
 
-The reference run on the v3 host is `benchmark/results/v3/unit_tests.junit.xml`.
+The reference run on the v3 host is `benchmark/results/v3/unit_tests.junit.xml`
+(2026-11-20, before the test lists were extended on 2026-12-10). With the
+local data the extended set took 28.5 minutes on that host on 2026-12-11
+(1 228 passed, 123 skipped, all 14 script suites OK); the two
+300-frame CABAC end-to-end runs with production parameters take about 14.
 
 ### 4.2 Known-answer vectors (about 10 s)
 
@@ -337,10 +345,12 @@ file by hand; regenerate it after a rerun.
 ## 6. Tests that need local data
 
 The CI subset runs on a clean checkout. Tests in it that read gitignored data
-are skipped when the file is absent (marker `needs_data`). The older phase
-suites (`src/runtest/run_all.py`, most of `src/runtest/legacy/`) target the
-pre-lattice system, need the covers in `data/encoded/`, and are not part of
-this artifact.
+are skipped when the file is absent (marker `needs_data`). The parser,
+safety-filter and patcher suites (`test_phase2/3/4_*`,
+`test_cavlc_coefficient_bit_ranges.py`) encode their own clip with ffmpeg
+`testsrc2` and need no data. Most of `src/runtest/legacy/` targets the
+pre-lattice system, needs covers in `data/encoded/`, and is not part of this
+artifact.
 
 ## 7. Reference run of `reproduce_small`
 
@@ -361,10 +371,9 @@ host, Windows 11, CPython 3.12) gives 483 passed and 2 skipped pytest cases
 the POSIX file-mode test, which cannot run on Windows, and a test that needs
 the gitignored cover `foreman_cif_g8_300f_b800k.h264`.
 
-The CABAC and robust tests are not in the CI lists and were run by hand on the
-same host (`pytest src/runtest/test_cabac_*.py src/runtest/test_robust_*.py`):
-92 passed, 30 skipped. Every skip is a test that needs
-`data/raw/foreman_cif_300f.y4m`, which is not in `scripts/data_manifest.json`.
+On 2026-12-10 the CABAC and robust tests joined the CI lists and moved from
+the unreproducible `foreman_cif_300f.y4m` to `coastguard_cif.y4m` from the
+manifest; with the local data all 122 pass (before: 92 passed, 30 skipped).
 
 `benchmark/results/v3/system_e2e_check.json` is the summary of
 `scripts/ops/system_e2e_v3.sh`: one end-to-end run of each of 8 system modes

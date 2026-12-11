@@ -3,6 +3,21 @@
 > Note (2026-11-20): `benchmark/results/q2/` and `benchmark/results/q2_v3/`, cited below, were
 > replaced by one full re-run under `bdlop-open-128-v3` in `benchmark/results/v3/` (see
 > `ARTIFACT.md`). This record keeps its original paths.
+>
+> Status (2026-12-10):
+> - R5 is resolved: every quoted result is the v3 run in `benchmark/results/v3/`, apart from
+>   the CNN (`cnn_v1/`) and HD (`hd_v2/`) sets, which are labelled as such.
+> - R3: the robust mode's `probe` and `decode` now also run through
+>   `src.core.video_tools` (`run_video_tool`, `run_video_tool_bytes`), so they get the memory cap
+>   and bounded output; the OS sandbox (next step 1) is still open.
+> - R4: the CI actions are pinned by commit SHA (next step 2). `pqcrypto` 1.0.0 is a Rust
+>   extension; its wheel's SBOM names ML-DSA as the crate `backbone-ml-dsa` 0.2.0
+>   (`requirements.in`). Which reference code that crate vendors is still not recorded.
+> - Next step 3 (Foreman): the CABAC and robust tests now use `coastguard_cif.y4m` from the
+>   manifest; the parser, patcher and blind-sync integration tests encode their own clip with
+>   ffmpeg `testsrc2`. Only `test_phase22_parser_integrity_gate.py::test_i16x16_luma_dc_context_uses_neighboring_luma_4x4_blocks`
+>   still needs the unreproducible `foreman_cif_g8_300f_b800k.h264`; it skips without it.
+> - R9 (ML-DSA prefix instead of the FIPS 204 context string) is unchanged.
 
 This review covers the code and tests on branch `feature/lattice-pq-stack` at
 commit `861bc54`. It looks for implementation errors and unsafe techniques. It
