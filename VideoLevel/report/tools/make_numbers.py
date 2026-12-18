@@ -202,6 +202,14 @@ def system_numbers(m: Macros) -> None:
     m.add("AttackTotal", str(attack["attacks"]), src)
     m.add("AttackPassed", str(attack["passed"]), src)
     m.add("AttackBitFlips", attack["bit_flips_rejected"].replace("/", "/"), src)
+    # Honest controls are expected to be accepted; every other case is an attack.
+    cases = load(RESULTS / "attack_suite.json")["results"]
+    controls = [c for c in cases if c["expected"] == "accepted"]
+    hostile = [c for c in cases if c["expected"] != "accepted"]
+    m.add("AttackControls", str(len(controls)), src)
+    m.add("AttackControlsPassed", str(sum(c["passed"] for c in controls)), src)
+    m.add("AttackHostile", str(len(hostile)), src)
+    m.add("AttackHostilePassed", str(sum(c["passed"] for c in hostile)), src)
 
 
 def e2e_numbers(m: Macros) -> None:

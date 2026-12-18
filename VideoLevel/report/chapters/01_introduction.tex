@@ -57,7 +57,7 @@ proofs but are broken by a quantum computer.
 \toprule
 Requirement & Mechanism & Where \\
 \midrule
-Post-quantum & BDLOP commitment and Fiat--Shamir-with-aborts proof over module lattices (M-SIS, M-LWE); ML-DSA-65 registry signature & \cref{sec:scheme} \\
+Post-quantum & BDLOP commitment and Fiat--Shamir-with-aborts proof over module lattices (M-SIS, M-LWE); ML-DSA-65 registry signature; proofs in the classical ROM only & \cref{sec:scheme,sec:qrom} \\
 Zero knowledge & aborting prover whose accepted responses are independent of the witness; payload hiding under M-LWE & \cref{lem:sim,thm:hiding} \\
 Self-contained & proof embedded in quantised coefficients; verifier re-derives carriers, statement and digest from the stego video & \cref{ch:design} \\
 Bound and fresh & statement hashes a canonical video digest, the carrier positions, a one-use session challenge and the signed registry & \cref{sec:statement,thm:integrity,thm:replay} \\
@@ -79,7 +79,8 @@ Bound and fresh & statement hashes a canonical video digest, the carrier positio
   carrier layout before the proof exists (\cref{ch:design}).
 \item \textbf{Parameters and proofs.} Parameter set \texttt{\ParamSet} with
   M-SIS \MsisClassical/\MsisQuantum{} and M-LWE \MlweClassical/\MlweQuantum{}
-  bits (classical/quantum core-SVP), and classical-ROM proofs of zero
+  bits (classical/quantum core-SVP hardness; the soundness reduction loses a
+  square root to rewinding, \cref{thm:se}), and classical-ROM proofs of zero
   knowledge, soundness bound to the statement, hiding, replay resistance,
   authenticity and integrity (\cref{ch:security}, \cref{app:proofs}).
 \item \textbf{Extensions.} CABAC streams, GOP longer than one, adaptive
@@ -88,7 +89,8 @@ Bound and fresh & statement hashes a canonical video digest, the carrier positio
   (\cref{ch:extensions}, \cref{app:binary}).
 \item \textbf{A hardened implementation and its evaluation.} \CodeLines{}
   lines of Python with \TestsPassed{} passing tests; \EtoEVerified/\EtoECases{}
-  end-to-end cases verified, \AttackPassed/\AttackTotal{} attacks rejected,
+  end-to-end cases verified, \AttackHostilePassed/\AttackHostile{} attacks rejected and
+  \AttackControlsPassed/\AttackControls{} honest controls accepted,
   \SysVerified/\SysScenarios{} system modes verified, plus capacity, quality and
   steganalysis measurements (\cref{ch:impl,ch:eval}).
 \end{enumerate}

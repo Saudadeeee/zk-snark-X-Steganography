@@ -5,7 +5,7 @@ A receiver of a steganographic video may need to know that the hidden content
 satisfies a statement, for instance that it is a credential registered by a
 trusted issuer and that it was made for this video and this request, without
 learning the content. This report presents a system that carries a
-post-quantum zero-knowledge proof of such a statement \emph{inside} an H.264
+lattice-based (plausibly post-quantum) zero-knowledge proof of such a statement \emph{inside} an H.264
 video and verifies it from the stego video alone, with no sidecar file and no
 cover.
 
@@ -18,12 +18,15 @@ verifier session challenge and an ML-DSA-65-signed relation registry; a
 two-pass embedding fixes the carrier layout before the proof exists, so the
 proof can cover the very bytes that carry it.
 
-With parameter set \texttt{\ParamSet} (M-SIS \MsisClassical/\MsisQuantum{} and
-M-LWE \MlweClassical/\MlweQuantum{} bits, classical/quantum core-SVP), the
-envelope is \SizeEnvRegistered{}~B in registered mode and \SizeEnvInBand{}~B
-in-band. On public Xiph sequences, \EtoEVerified{} of \EtoECases{} end-to-end
-runs verified, \AttackPassed/\AttackTotal{} tampering, replay and
-misconfiguration cases were rejected as expected, and \SysVerified/\SysScenarios{}
+With parameter set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
+\MsisClassical/\MsisQuantum{} and \MlweClassical/\MlweQuantum{} bits to attack
+(classical/quantum core-SVP), the envelope is \SizeEnvRegistered{}~B in
+registered mode and \SizeEnvInBand{}~B in-band. These are hardness levels: the
+soundness reduction loses a square root to rewinding, so at $2^{64}$ hash
+queries it bounds a forgery only by about $2^{-32}$. On public Xiph sequences, \EtoEVerified{} of \EtoECases{} end-to-end
+runs verified, \AttackHostilePassed/\AttackHostile{} tampering, replay and
+misconfiguration attacks were rejected and \AttackControlsPassed/\AttackControls{}
+honest controls accepted, and \SysVerified/\SysScenarios{}
 system modes verified. Classical-ROM proofs cover zero knowledge, knowledge
 soundness bound to the statement, payload hiding, replay resistance,
 registered-mode authenticity and video integrity. Extensions add GOP longer

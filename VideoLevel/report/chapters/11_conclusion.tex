@@ -1,6 +1,6 @@
 \chapter{Conclusion}\label{ch:conclusion}
 
-This project built a system that hides a post-quantum zero-knowledge proof in
+This project built a system that hides a lattice-based (plausibly post-quantum) zero-knowledge proof in
 an H.264 video and verifies it from the stego video alone. The holder commits
 to a payload with a BDLOP commitment, proves knowledge of an opening with a
 Fiat--Shamir-with-aborts proof, and embeds both in quantised coefficients. The
@@ -9,12 +9,13 @@ positions, a one-use session challenge and an ML-DSA-65-signed registry, so
 an accepted video is bound to its own bytes, to one request and to one issuer.
 
 \paragraph{What it shows.} With parameter set \texttt{\ParamSet} (M-SIS
-\MsisClassical/\MsisQuantum{} and M-LWE \MlweClassical/\MlweQuantum{} bits), the
+\MsisClassical/\MsisQuantum{} and M-LWE \MlweClassical/\MlweQuantum{} bits of
+hardness; the provable soundness bound is weaker, \cref{thm:se}), the
 envelope is \SizeEnvRegistered{}~B in registered mode and \SizeEnvInBand{}~B
 in-band. Proving takes \TimeProveMs{}~ms and verifying \TimeVerifyMs{}~ms in pure
 Python; the cost of a run is dominated by the bitstream analysis, not by the
 cryptography. \EtoEVerified{} of \EtoECases{} end-to-end runs verified, all
-\AttackTotal{} attack cases were rejected as expected, and all
+\AttackHostile{} attacks were rejected and both honest controls accepted, and all
 \SysScenarios{} system modes verified. The security statements reduce to
 M-SIS, M-LWE, ML-DSA and SHA-2 in the classical random-oracle model, with full
 proofs in \cref{app:proofs,app:binary}.

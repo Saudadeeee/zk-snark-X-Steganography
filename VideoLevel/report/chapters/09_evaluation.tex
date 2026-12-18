@@ -157,9 +157,10 @@ repeated because the v3 host has no CUDA PyTorch.}
 
 \section{Security tests}\label{sec:eval-security}
 
-The attack suite (\cref{tab:attacks-run}) runs \AttackTotal{} attacks against a
-registered stego video (30-frame CIF clip, T1 carriers) and checks each outcome: \AttackPassed{} behave as
-expected. Misconfiguration (a registry signed by the wrong key, toy
+The attack suite (\cref{tab:attacks-run}) runs \AttackTotal{} cases against a
+registered stego video (30-frame CIF clip, T1 carriers): \AttackControls{} honest
+controls that must be accepted and \AttackHostile{} attacks that must be rejected.
+All \AttackPassed{} behave as expected. Misconfiguration (a registry signed by the wrong key, toy
 parameters, a credential without its opening) raises \texttt{ValueError};
 anything about the video content yields \texttt{valid=False}.
 

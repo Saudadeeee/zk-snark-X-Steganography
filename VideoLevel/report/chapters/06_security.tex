@@ -67,7 +67,10 @@ hiding reduces to Module-LWE with secret and error in $S_1$.
 \Cref{tab:estimates} gives the cost of the best known attacks from two
 independent estimators. Both instances are above 128 bits against quantum
 attacks. The claimed hiding level is the lowest figure (dual hybrid), not the
-pq-crystals one.
+pq-crystals one. These are costs of solving the problems, not end-to-end
+bounds: the soundness reductions of \cref{sec:sec-props} lose a square root to
+rewinding (\cref{thm:se}), so the provable bound on a forgery is much weaker
+(\cref{tab:limits}).
 
 \begin{table}[ht]
 \centering
