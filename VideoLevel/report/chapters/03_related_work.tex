@@ -1,7 +1,8 @@
 \chapter{Related Work}\label{ch:related}
 
-Three lines of work meet in this project: media provenance and watermarking,
-zero-knowledge proofs about media, and post-quantum proof systems.
+Four lines of work meet in this project: compressed-domain video
+steganography, media provenance and watermarking, zero-knowledge proofs about
+media, and post-quantum proof systems.
 \Cref{tab:related} places them on the four properties that matter here.
 
 \newcommand{\Y}{\checkmark}
@@ -26,6 +27,8 @@ This work, robust mode (\cref{sec:robust}) & \Y & \Y & \Y & \Pa & same envelope;
 \addlinespace
 C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \N & signed manifest in metadata \\
 Video Seal \citep{ref:videoseal} & \N & \N & \Y & \Y & neural watermark, no cryptography \\
+H.264 hiding without drift \citep{ref:ma10drift} & \N & \N & \Y & \N & hides bits in intra coefficients; proves nothing \\
+STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \N & \N & \Y & \N & adaptive embedding; images, proves nothing \\
 ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \N & \SizeMldsaSixtyFive~B, beside the video \\
 Zero-knowledge watermark detection \citep{ref:adelsbach} & \N & \Y & \Y & \Pa & interactive; proves a watermark is present \\
 \addlinespace
@@ -39,6 +42,21 @@ STARK \citep{ref:stark} & \Y & \Y & -- & -- & hash-based, transparent, tens of k
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\paragraph{Compressed-domain video steganography.} H.264 data hiding changes
+quantised coefficients, motion vectors or prediction modes. The closest prior
+work changes paired coefficients of intra $4\times4$ blocks and uses the intra
+prediction directions so that the change does not drift into neighbouring
+blocks \citep{ref:ma10drift}. This project limits drift more coarsely, by
+filling the last macroblock rows of each picture first (\cref{sec:carriers}),
+and does not measure the effect. Adaptive embedding minimises an additive
+distortion with syndrome-trellis codes \citep{ref:stc}, with costs such as
+UNIWARD that make changes cheap in textured regions and expensive in smooth
+ones \citep{ref:uniward}; \cref{sec:adaptive} applies the same idea with a
+simpler texture cost. Detection is measured with ensemble classifiers on
+handcrafted features \citep{ref:ensemble} or with deep networks
+\citep{ref:srnet}. These methods hide bits; none proves anything about what the
+bits contain, which is the gap this work addresses.
 
 \paragraph{Provenance and watermarking.} Deployed provenance (C2PA) signs a
 manifest stored in metadata, which is stripped by most re-encodes and is not

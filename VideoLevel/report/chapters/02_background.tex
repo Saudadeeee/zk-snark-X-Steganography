@@ -64,9 +64,17 @@ be patched in place if its new codeword is valid in the same context. CABAC
 requires decoding and re-encoding the slice (\cref{sec:cabac}).
 
 \emph{Steganography} hides a message in a cover so that the result (the stego
-object) cannot be told apart from an unmodified cover. Its quality is measured
-by distortion (PSNR, SSIM) and by detectability: the error $P_E$ of the best
-detector, where $P_E=0.5$ means guessing \citep{ref:ensemble}.
+object) cannot be told apart from an unmodified cover. Formally, a system is
+$\varepsilon$-secure if the relative entropy between the cover and stego
+distributions is at most $\varepsilon$ \citep{ref:cachin98}; then no detector
+does much better than guessing. Real cover distributions are unknown, so
+practice measures distortion (PSNR, SSIM) and detectability: the error $P_E$ of
+the best detector that can be trained, where $P_E=0.5$ means guessing
+\citep{ref:ensemble,ref:srnet}. $P_E$ is an empirical proxy for the formal
+notion and is only as strong as the detectors tried. The payload that stays
+undetectable grows only with the square root of the amount of cover
+\citep{ref:ker06batch}, so a fixed-size envelope is harder to hide in a short
+clip.
 
 \section{Lattice problems}\label{sec:lattices}
 
