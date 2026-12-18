@@ -65,6 +65,39 @@ Bound and fresh & statement hashes a canonical video digest, the carrier positio
 \end{tabularx}
 \end{table}
 
+\paragraph{An example.} \Cref{tab:scenario} follows one illustrative
+deployment; it was not evaluated with users. A press-freedom organisation (the
+issuer) gives a source a credential: a BDLOP commitment to the source's
+accreditation attributes, listed in its signed registry. A newsroom (the
+verifier) sends the source a session challenge. The source records a video,
+embeds a registered-mode proof and sends the file as a document, so the bytes
+arrive unchanged. The newsroom checks that the video comes from a registered
+credential, was made for its request and is unedited, without learning the
+attributes. Later the source can show an editor that two videos carry the same
+credential message, or disclose the attributes, without handing anyone the
+opening. To someone who searches the file without the synchronisation key it
+is an ordinary video.
+
+\begin{table}[ht]
+\centering
+\caption[An example deployment.]{An example deployment and the requirement of
+\cref{tab:requirements} that each step needs.}
+\label{tab:scenario}
+\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Step & In the example & Requirement \\
+\midrule
+Issue & issuer commits to the source's attributes and signs the registry & bound (registry) \\
+Embed & proof made after the newsroom's challenge, for these bytes; file sent unchanged & bound and fresh; self-contained \\
+Verify & newsroom learns: registered credential, this video, this request; not the attributes & zero knowledge \\
+Later & link two videos or disclose the attributes; the opening stays with the source & zero knowledge (\cref{sec:baselines}) \\
+Long term & credentials stay valid for years & post-quantum \\
+Search & without the sync key the file looks like a cover video & covertness, measured (\cref{sec:eval-steg}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \section{Contributions}
 
 \begin{enumerate}[leftmargin=*]

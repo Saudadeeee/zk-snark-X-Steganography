@@ -168,3 +168,64 @@ Code & \src{zkp\_sessions.py} & \src{epoch\_challenges.py} & \texttt{allow\_repl
 
 The stateless mode exists for tests and benchmarks; the API raises
 \texttt{ValueError} unless the caller passes \texttt{allow\_replay=True}.
+
+\Cref{tab:channels} says which mode works on which kind of channel. The main
+mode needs the exact bytes, so it suits direct file transfer, not platforms
+that re-encode.
+
+\begin{table}[ht]
+\centering
+\caption[Channels and the mode that works on each.]{Channels and the mode that
+works on each. ``Bytes kept'': the received file is bit-identical to the
+holder's.}
+\label{tab:channels}
+\small
+\begin{tabularx}{\linewidth}{@{}LcLL@{}}
+\toprule
+Channel & Bytes kept & Mode that verifies & Freshness \\
+\midrule
+File sent to one verifier (upload form, attachment sent as a document) & yes & main mode, registered or in-band & session store \\
+Same file to several verifiers, no round trip & yes & main mode & epoch beacon (per-verifier ledger) \\
+Platform or messenger that re-encodes & no & main mode rejects; robust mode up to CRF~23 (\cref{sec:robust}) & session store or epoch beacon \\
+Edited or cut video & no & none: both modes reject, by design & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Why a proof and not a signature}\label{sec:baselines}
+
+Two simpler constructions give some of the facts of \cref{tab:proven}
+(\cref{tab:baselines}). In registered mode the verifier pins the credential,
+so a holder signature over the same statement $x$, with the holder's ML-DSA
+key in the registry, also shows that a registered holder made the video for
+this request and these bytes. In in-band mode a hash commitment
+$\Hash(p\,\|\,s)$ inside $x$ fixes the payload for a later reveal.
+
+\begin{table}[ht]
+\centering
+\caption[Baselines for the same statement.]{Baselines for the same statement
+$x$. ``Disclosure'': showing the committed message to a third party later.}
+\label{tab:baselines}
+\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+& Holder ML-DSA-65 signature over $x$ & Hash commitment $\Hash(p\,\|\,s)$ in $x$ & BDLOP commitment and opening proof \\
+\midrule
+In-video bytes & \SizeMldsaSixtyFive & 32 & \SizeEnvRegistered{} / \SizeEnvInBand \\
+Embedder knew the committed value & -- (no committed value) & no: a hash can be copied into another $x$ & yes: knowledge soundness (\cref{thm:se}) \\
+Hidden from the verifier & -- & $p$ & $p$ and $r$ \\
+Disclosure & -- & reveal $p$ and $s$; the recipient can then reuse them & equality proof; $r$ stays with the holder (\cref{thm:link}) \\
+Link two videos without revealing $p$ & no & no & yes (\cref{thm:link}) \\
+Statements about the hidden $p$ & no & no & binary and range proofs, \SizeRangeProofMin--\SizeRangeProofMax~B (\cref{sec:binary}) \\
+Assumptions & M-LWE, SelfTargetMSIS (ML-DSA) & hash & M-SIS, M-LWE, ROM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+If a verifier needs only the facts of \cref{tab:proven}, the baselines are
+smaller and simpler: a signature in registered mode, a hash commitment in
+in-band mode. The BDLOP proof is needed when the committed message must later
+be disclosed without handing over its opening, linked across videos without
+being revealed, or constrained (binary, range) while hidden, as in the example
+of \cref{tab:scenario}. These are the uses behind the zero-knowledge row of
+\cref{tab:requirements}.
