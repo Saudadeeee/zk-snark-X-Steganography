@@ -1,0 +1,563 @@
+{
+  "magnitude": {
+    "cases": [
+      "coastguard_cif_q22_reg",
+      "container_cif_q22_reg",
+      "hall_cif_q22_reg"
+    ],
+    "clips": [
+      "coastguard",
+      "container",
+      "hall_monitor"
+    ],
+    "frame_pairs": 900,
+    "protocols": {
+      "leave_one_clip_out": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.6029,
+          "folds": [
+            {
+              "auc": 0.6419,
+              "p_e": 0.3883
+            },
+            {
+              "auc": 0.5885,
+              "p_e": 0.42
+            },
+            {
+              "auc": 0.5783,
+              "p_e": 0.4383
+            }
+          ],
+          "p_e_mean": 0.4155
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.5632,
+          "folds": [
+            {
+              "auc": 0.5739,
+              "p_e": 0.4383
+            },
+            {
+              "auc": 0.5582,
+              "p_e": 0.4433
+            },
+            {
+              "auc": 0.5575,
+              "p_e": 0.4417
+            }
+          ],
+          "p_e_mean": 0.4411
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.6039,
+          "folds": [
+            {
+              "auc": 0.5506,
+              "p_e": 0.45
+            },
+            {
+              "auc": 0.5757,
+              "p_e": 0.435
+            },
+            {
+              "auc": 0.6855,
+              "p_e": 0.355
+            }
+          ],
+          "p_e_mean": 0.4133
+        },
+        "combined/logistic": {
+          "auc_mean": 0.5601,
+          "folds": [
+            {
+              "auc": 0.5359,
+              "p_e": 0.4633
+            },
+            {
+              "auc": 0.5468,
+              "p_e": 0.4583
+            },
+            {
+              "auc": 0.5975,
+              "p_e": 0.4167
+            }
+          ],
+          "p_e_mean": 0.4461
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.5773,
+          "folds": [
+            {
+              "auc": 0.5202,
+              "p_e": 0.4717
+            },
+            {
+              "auc": 0.5311,
+              "p_e": 0.4683
+            },
+            {
+              "auc": 0.6806,
+              "p_e": 0.3717
+            }
+          ],
+          "p_e_mean": 0.4372
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.564,
+          "folds": [
+            {
+              "auc": 0.5233,
+              "p_e": 0.4733
+            },
+            {
+              "auc": 0.5351,
+              "p_e": 0.4633
+            },
+            {
+              "auc": 0.6336,
+              "p_e": 0.3917
+            }
+          ],
+          "p_e_mean": 0.4428
+        }
+      },
+      "paired_half_split": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.6319,
+          "folds": [
+            {
+              "auc": 0.6319,
+              "p_e": 0.3956
+            }
+          ],
+          "p_e_mean": 0.3956
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.609,
+          "folds": [
+            {
+              "auc": 0.609,
+              "p_e": 0.41
+            }
+          ],
+          "p_e_mean": 0.41
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.7094,
+          "folds": [
+            {
+              "auc": 0.7094,
+              "p_e": 0.35
+            }
+          ],
+          "p_e_mean": 0.35
+        },
+        "combined/logistic": {
+          "auc_mean": 0.656,
+          "folds": [
+            {
+              "auc": 0.656,
+              "p_e": 0.38
+            }
+          ],
+          "p_e_mean": 0.38
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.6602,
+          "folds": [
+            {
+              "auc": 0.6602,
+              "p_e": 0.3867
+            }
+          ],
+          "p_e_mean": 0.3867
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.6418,
+          "folds": [
+            {
+              "auc": 0.6418,
+              "p_e": 0.3944
+            }
+          ],
+          "p_e_mean": 0.3944
+        }
+      }
+    }
+  },
+  "t1": {
+    "cases": [
+      "coastguard_cif_q22_reg_t1",
+      "container_cif_q22_reg_t1",
+      "hall_monitor_cif_q22_reg_t1"
+    ],
+    "clips": [
+      "coastguard-t1",
+      "container-t1",
+      "hall_monitor-t1"
+    ],
+    "frame_pairs": 300,
+    "protocols": {
+      "leave_one_clip_out": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.5435,
+          "folds": [
+            {
+              "auc": 0.5119,
+              "p_e": 0.465
+            },
+            {
+              "auc": 0.5663,
+              "p_e": 0.425
+            },
+            {
+              "auc": 0.5524,
+              "p_e": 0.435
+            }
+          ],
+          "p_e_mean": 0.4417
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.5227,
+          "folds": [
+            {
+              "auc": 0.51,
+              "p_e": 0.47
+            },
+            {
+              "auc": 0.5246,
+              "p_e": 0.455
+            },
+            {
+              "auc": 0.5335,
+              "p_e": 0.46
+            }
+          ],
+          "p_e_mean": 0.4617
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.8719,
+          "folds": [
+            {
+              "auc": 0.901,
+              "p_e": 0.165
+            },
+            {
+              "auc": 0.9312,
+              "p_e": 0.13
+            },
+            {
+              "auc": 0.7834,
+              "p_e": 0.27
+            }
+          ],
+          "p_e_mean": 0.1883
+        },
+        "combined/logistic": {
+          "auc_mean": 0.7695,
+          "folds": [
+            {
+              "auc": 0.7994,
+              "p_e": 0.26
+            },
+            {
+              "auc": 0.7857,
+              "p_e": 0.265
+            },
+            {
+              "auc": 0.7233,
+              "p_e": 0.315
+            }
+          ],
+          "p_e_mean": 0.28
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.8387,
+          "folds": [
+            {
+              "auc": 0.8357,
+              "p_e": 0.19
+            },
+            {
+              "auc": 0.9072,
+              "p_e": 0.18
+            },
+            {
+              "auc": 0.7733,
+              "p_e": 0.255
+            }
+          ],
+          "p_e_mean": 0.2083
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.7548,
+          "folds": [
+            {
+              "auc": 0.7478,
+              "p_e": 0.28
+            },
+            {
+              "auc": 0.8238,
+              "p_e": 0.26
+            },
+            {
+              "auc": 0.6928,
+              "p_e": 0.35
+            }
+          ],
+          "p_e_mean": 0.2967
+        }
+      },
+      "paired_half_split": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.5872,
+          "folds": [
+            {
+              "auc": 0.5872,
+              "p_e": 0.41
+            }
+          ],
+          "p_e_mean": 0.41
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.563,
+          "folds": [
+            {
+              "auc": 0.563,
+              "p_e": 0.4333
+            }
+          ],
+          "p_e_mean": 0.4333
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.9347,
+          "folds": [
+            {
+              "auc": 0.9347,
+              "p_e": 0.12
+            }
+          ],
+          "p_e_mean": 0.12
+        },
+        "combined/logistic": {
+          "auc_mean": 0.8629,
+          "folds": [
+            {
+              "auc": 0.8629,
+              "p_e": 0.2133
+            }
+          ],
+          "p_e_mean": 0.2133
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.9302,
+          "folds": [
+            {
+              "auc": 0.9302,
+              "p_e": 0.14
+            }
+          ],
+          "p_e_mean": 0.14
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.8532,
+          "folds": [
+            {
+              "auc": 0.8532,
+              "p_e": 0.2167
+            }
+          ],
+          "p_e_mean": 0.2167
+        }
+      }
+    }
+  },
+  "t1-spread": {
+    "cases": [
+      "coastguard_cif_q22_reg_t1_spread",
+      "container_cif_q22_reg_t1_spread",
+      "hall_cif_q22_reg_t1_spread"
+    ],
+    "clips": [
+      "coastguard-t1-spread",
+      "container-t1-spread",
+      "hall-t1-spread"
+    ],
+    "frame_pairs": 900,
+    "protocols": {
+      "leave_one_clip_out": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.5159,
+          "folds": [
+            {
+              "auc": 0.5082,
+              "p_e": 0.4817
+            },
+            {
+              "auc": 0.5208,
+              "p_e": 0.4683
+            },
+            {
+              "auc": 0.5188,
+              "p_e": 0.47
+            }
+          ],
+          "p_e_mean": 0.4733
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.5139,
+          "folds": [
+            {
+              "auc": 0.509,
+              "p_e": 0.485
+            },
+            {
+              "auc": 0.5146,
+              "p_e": 0.48
+            },
+            {
+              "auc": 0.518,
+              "p_e": 0.475
+            }
+          ],
+          "p_e_mean": 0.48
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.6886,
+          "folds": [
+            {
+              "auc": 0.711,
+              "p_e": 0.3117
+            },
+            {
+              "auc": 0.7279,
+              "p_e": 0.3283
+            },
+            {
+              "auc": 0.627,
+              "p_e": 0.395
+            }
+          ],
+          "p_e_mean": 0.345
+        },
+        "combined/logistic": {
+          "auc_mean": 0.6148,
+          "folds": [
+            {
+              "auc": 0.6436,
+              "p_e": 0.3967
+            },
+            {
+              "auc": 0.6231,
+              "p_e": 0.4033
+            },
+            {
+              "auc": 0.5777,
+              "p_e": 0.4283
+            }
+          ],
+          "p_e_mean": 0.4094
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.663,
+          "folds": [
+            {
+              "auc": 0.667,
+              "p_e": 0.355
+            },
+            {
+              "auc": 0.6888,
+              "p_e": 0.345
+            },
+            {
+              "auc": 0.6331,
+              "p_e": 0.395
+            }
+          ],
+          "p_e_mean": 0.365
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.6166,
+          "folds": [
+            {
+              "auc": 0.6326,
+              "p_e": 0.3883
+            },
+            {
+              "auc": 0.6562,
+              "p_e": 0.3767
+            },
+            {
+              "auc": 0.5609,
+              "p_e": 0.4433
+            }
+          ],
+          "p_e_mean": 0.4028
+        }
+      },
+      "paired_half_split": {
+        "coefficient/fld_ensemble": {
+          "auc_mean": 0.5288,
+          "folds": [
+            {
+              "auc": 0.5288,
+              "p_e": 0.4733
+            }
+          ],
+          "p_e_mean": 0.4733
+        },
+        "coefficient/logistic": {
+          "auc_mean": 0.522,
+          "folds": [
+            {
+              "auc": 0.522,
+              "p_e": 0.4744
+            }
+          ],
+          "p_e_mean": 0.4744
+        },
+        "combined/fld_ensemble": {
+          "auc_mean": 0.7963,
+          "folds": [
+            {
+              "auc": 0.7963,
+              "p_e": 0.2744
+            }
+          ],
+          "p_e_mean": 0.2744
+        },
+        "combined/logistic": {
+          "auc_mean": 0.6982,
+          "folds": [
+            {
+              "auc": 0.6982,
+              "p_e": 0.3556
+            }
+          ],
+          "p_e_mean": 0.3556
+        },
+        "pixel/fld_ensemble": {
+          "auc_mean": 0.7862,
+          "folds": [
+            {
+              "auc": 0.7862,
+              "p_e": 0.2767
+            }
+          ],
+          "p_e_mean": 0.2767
+        },
+        "pixel/logistic": {
+          "auc_mean": 0.7388,
+          "folds": [
+            {
+              "auc": 0.7388,
+              "p_e": 0.3167
+            }
+          ],
+          "p_e_mean": 0.3167
+        }
+      }
+    }
+  }
+}

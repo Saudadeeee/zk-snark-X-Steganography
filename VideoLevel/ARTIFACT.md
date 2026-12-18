@@ -331,7 +331,7 @@ file by hand; regenerate it after a rerun.
 | VMAF, file size, bitrate | `lay_metrics.json` |
 | Why some frames fall below 40 dB (error propagation, changed coefficients per frame) | `frame_quality.json` |
 | Classical steganalysis | `steg_*.json` |
-| Learned steganalysis | `ml_eval.json`; CNN in `../cnn_v1/` |
+| Learned steganalysis | `ml_eval.json`, `carrier_compare_learned.json` (all folds of the carrier comparison), `adaptive_e2e.json`; CNN in `../cnn_v1/` |
 | Proof sizes and timings | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |
 | Comparison with ML-DSA and Groth16 / PLONK | `baselines.json`, `groth16_rerun.json` |
 | Attack suite | `attack_suite.json` |

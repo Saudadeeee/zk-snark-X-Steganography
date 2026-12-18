@@ -244,6 +244,52 @@ def steganalysis_numbers(m: Macros) -> None:
     m.add("FldTOneSpreadCombined", values["t1-spread"][3], src)
 
 
+def _best(protocol: dict) -> tuple[str, float, list[float]]:
+    """Detector with the lowest mean P_E in one protocol, its mean, and its per-fold P_E."""
+    key = min(protocol, key=lambda k: protocol[k]["p_e_mean"])
+    return key, protocol[key]["p_e_mean"], [f["p_e"] for f in protocol[key]["folds"]]
+
+
+def steganalysis_overview(m: Macros) -> None:
+    """One row per learned-steganalysis experiment, so every P_E in the report has a source row."""
+    src = ("benchmark/results/v3/carrier_compare_learned.json, ml_eval.json, "
+           "adaptive_e2e.json")
+    compare = load(RESULTS / "carrier_compare_learned.json")
+    feature = load(RESULTS / "ml_eval.json")
+    adaptive = load(RESULTS / "adaptive_e2e.json")["detection"]
+    experiments = [
+        ("Carrier comparison", "magnitude", compare["magnitude"]),
+        ("", "T1 sign, packed", compare["t1"]),
+        ("", "T1 sign, spread", compare["t1-spread"]),
+        ("Feature study", "magnitude", feature),
+        ("Adaptive carriers", "magnitude, direct", adaptive["b1mag"]),
+        ("", "STC, uniform cost", adaptive["b1adapt"]),
+        ("", "STC, texture cost", adaptive["b1adtex"]),
+    ]
+    rows, loco, group = [], {}, ""
+    for experiment, carrier, report in experiments:
+        group = experiment or group  # blank cells continue the experiment above
+        _, paired, _ = _best(report["protocols"]["paired_half_split"])
+        _, mean, folds = _best(report["protocols"]["leave_one_clip_out"])
+        loco[(group, carrier)] = (mean, folds)
+        space = "\\addlinespace " if experiment and rows else ""
+        rows.append(f"{space}{experiment} & {carrier} & {len(folds)} & {num(report['frame_pairs'])} & "
+                    f"{paired:.3f} & {mean:.3f} & {min(folds):.3f}--{max(folds):.3f}")
+    write_table("steg_overview", "@{}llrrrrr@{}",
+                "Experiment & Carrier & Clips & Pairs & Paired $P_E$ & \\multicolumn{2}{c@{}}{Leave one clip out} \\\\\n"
+                "\\cmidrule(l){6-7}\n & & & & & $P_E$ & folds", rows)
+
+    magnitude = [v for (e, c), v in loco.items() if c.startswith("magnitude")]
+    m.add("StegMagLocoMin", f"{min(v[0] for v in magnitude):.3f}", src)
+    m.add("StegMagLocoMax", f"{max(v[0] for v in magnitude):.3f}", src)
+    m.add("StegMagFoldMin", f"{min(min(v[1]) for v in magnitude):.3f}", src)
+    m.add("StegExperiments", str(len({e for e, _ in loco})), src)
+    direct = loco[("Adaptive carriers", "magnitude, direct")][1]
+    stc = [loco[("Adaptive carriers", c)][1] for c in ("STC, uniform cost", "STC, texture cost")]
+    separate = all(min(f) > max(direct) for f in stc)
+    m.add("StcFoldsSeparate", "do not overlap" if separate else "overlap", src)
+
+
 def test_numbers(m: Macros) -> None:
     src = "benchmark/results/v3/unit_tests.junit.xml"
     suite = ET.parse(RESULTS / "unit_tests.junit.xml").getroot().find("testsuite")
@@ -362,6 +408,8 @@ def evaluation_tables(m: Macros) -> None:
     write_table("steg_ml", "@{}llrrrr@{}",
                 "Features & Detector & \\multicolumn{2}{c}{Paired split} & \\multicolumn{2}{c@{}}{Leave one clip out} \\\\\n"
                 "\\cmidrule(lr){3-4}\\cmidrule(l){5-6}\n & & $P_E$ & AUC & $P_E$ & AUC", rows)
+
+    steganalysis_overview(m)
 
     # Attack suite by group.
     attack = load(RESULTS / "attack_suite.json")

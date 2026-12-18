@@ -229,6 +229,15 @@ the public key $\mathrm{SHA\text{-}256}(\text{domain}\,\|\,\mathit{pid}\,\|\,\ma
 anyone holding the registry can verify, at the cost of detectability.
 Soundness and zero knowledge do not depend on it.
 
+\emph{Who holds the key.} The holder and every verifier of a video must share
+the key, and each of them can then find every envelope made under it. A
+deployment can use one key per verifier, agreed with the session, so that only
+that verifier can detect; one key per issuer, distributed with the registry, so
+that every verifier of that issuer can; or the public key, so that anyone can.
+The implementation reads the key from \texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}
+and leaves its distribution to the deployment. The steganalysis results of
+\cref{sec:eval-steg} describe hiding only from parties without the key.
+
 \section{Canonical video digest}\label{sec:digest}
 
 The proof must bind the video, but the envelope bits are inside it. The digest

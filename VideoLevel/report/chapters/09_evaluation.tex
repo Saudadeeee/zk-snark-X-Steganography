@@ -126,22 +126,47 @@ carrier. $p<0.05$ counts cases where the sign or histogram test detects.}
 \resizebox{\linewidth}{!}{\input{generated/tables/steg_classical}}
 \end{table}
 
-\emph{Learned detectors} are trained on cover/stego frame pairs
-(\cref{fig:steganalysis}). $P_E$ is the detection error: 0.5 is guessing.
-Magnitude carriers are the hardest to detect, with $P_E\ge0.35$ for the
-feature-based detectors and $\ge0.46$ for the CNN; T1 carriers are clearly
-detectable when packed ($P_E=\FldTOneCombined$ leave-one-clip-out).
-\Cref{tab:steg-ml} gives the full feature-based result for magnitude carriers
-(\MlFramePairs{} frame pairs, \MlClips{} clips); the best detector reaches
-$P_E=\MlWorstPe$ in the paired split, which lets the detector see the same
-clip in training and test and so overstates real-world strength.
+\emph{Learned detectors} are trained on cover/stego frame pairs. $P_E$ is
+the detection error: 0.5 is guessing. \StegExperiments{} experiments measured
+them, on different clip sets and for different purposes;
+\cref{tab:steg-overview} lists all of them, so every $P_E$ in this report has
+one source row. Each cell is the best of six detectors (coefficient, pixel or
+combined features; logistic regression or FLD ensemble). Leave one clip out is
+the realistic protocol; the paired split lets the detector see the same clip in
+training and test and so overstates its strength.
+
+For magnitude carriers the best detector reaches a leave-one-clip-out $P_E$ of
+\StegMagLocoMin--\StegMagLocoMax{} across the experiments, and
+\StegMagFoldMin{} on the hardest held-out clip. With three or four clips per
+experiment, differences of a few hundredths between rows lie within the fold
+spread. T1 carriers are clearly detectable when packed
+($P_E=\FldTOneCombined$). The CNN of \cref{fig:steganalysis} ran only on the
+v1 envelope and stays at or above 0.46. \Cref{tab:steg-ml} gives every detector
+of the largest experiment (\MlFramePairs{} frame pairs, \MlClips{} clips).
+
+These numbers measure hiding against a party without the synchronisation key
+(\cref{sec:carriers}), using the detectors above. A holder of the key reads the
+envelope directly, and a stronger detector may do better (\cref{ch:discussion}).
+
+\begin{table}[ht]
+\centering
+\caption[Every learned-steganalysis experiment.]{Every learned-steganalysis
+experiment (CIF, QP~22, registered envelope). $P_E$: best of six detectors in
+each protocol; folds: range of that detector's $P_E$ over the held-out clips.
+Carrier comparison (\cref{fig:steganalysis}): coastguard, container, hall
+monitor; feature study (\cref{tab:steg-ml}): the same plus deadline; adaptive
+carriers (\cref{sec:adaptive}): coastguard, container, deadline.}
+\label{tab:steg-overview}
+\small
+\input{generated/tables/steg_overview}
+\end{table}
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{fig_steganalysis}
 \caption[Learned steganalysis, detection error per carrier.]{Learned steganalysis, detection error per carrier. FLD: Fisher
 linear discriminant ensemble on combined coefficient and pixel features, v3
-results. CNN: earlier run with the v1 envelope (7\,589~B, about 13\,\% smaller than
+results of the carrier-comparison experiment (\cref{tab:steg-overview}). CNN: earlier run with the v1 envelope (7\,589~B, about 13\,\% smaller than
 v3's), so it is an upper bound on how well v3 hides; it was not
 repeated because the v3 host has no CUDA PyTorch.}
 \label{fig:steganalysis}

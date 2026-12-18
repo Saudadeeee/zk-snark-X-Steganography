@@ -23,7 +23,8 @@ In-band mode is anonymous & anyone with a live session can embed a valid in-band
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Steganography}} \\
 Fragile to re-encoding & any transcode of the main mode destroys the proof; the verifier rejects & robust mode survives x264 CRF${}\le23$ (\RobustAccepted{} accepted, \cref{tab:robust}) but carries a watermark, not the proof \\
-T1 carriers are easier to detect & FLD $P_E$ \FldTOneCombined{} for T1 against \FldMagnitudeCombined{} for magnitude carriers & prefer magnitude, T1 spread or STC carriers (\cref{sec:adaptive}) when covertness matters \\
+Hiding is conditional & holds only against parties without the sync key and against the tested feature-based detectors; magnitude $P_E$ \StegMagLocoMin--\StegMagLocoMax{} (\StegMagFoldMin{} on the hardest clip) & per-verifier keys (\cref{sec:carriers}); a deep detector on v3 \\
+T1 carriers are easier to detect & $P_E$ \FldTOneCombined{} for packed T1 against \FldMagnitudeCombined{} for magnitude carriers in the same experiment (\cref{tab:steg-overview}) & prefer magnitude, T1 spread or STC carriers (\cref{sec:adaptive}) when covertness matters \\
 Capacity & the registered envelope (\SizeEnvRegistered{}~B) needs about 70\,kbit; short clips need T1 carriers, and one configuration did not fit (\cref{tab:e2e}) & smaller proofs (shorter responses, aggregated proofs) \\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Implementation and evaluation}} \\
@@ -50,7 +51,9 @@ which have not been checked by anyone else.
 end-to-end system of this kind is feasible at CIF resolution with envelopes of
 \SizeEnvRegistered{}--\SizeEnvInBand{}~B; its verifier rejects every tampering, replay and misconfiguration
 case that was tried (\cref{tab:attacks-run}); and with magnitude carriers the
-tested detectors reach a combined $P_E$ of \FldMagnitudeCombined{}, where
-$0.5$ is random guessing. It does not support a claim of covertness against
-an arbitrary adversary, nor of security beyond the classical random-oracle
+best tested detector reaches a leave-one-clip-out $P_E$ of
+\StegMagLocoMin--\StegMagLocoMax{} across \StegExperiments{} experiments
+(\StegMagFoldMin{} on the hardest held-out clip), where $0.5$ is random
+guessing, against a party without the synchronisation key. It does not support
+a claim of covertness against a key holder or an arbitrary adversary, nor of security beyond the classical random-oracle
 model.

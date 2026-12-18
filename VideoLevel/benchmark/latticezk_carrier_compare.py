@@ -5,7 +5,12 @@ reports capacity, frames used, decoded quality, timing, classical
 steganalysis and learned steganalysis (leave-one-clip-out over the paired
 clips, same detector and features for both carriers).
 
-    python -m benchmark.latticezk_carrier_compare --output benchmark/results/v3/carrier_compare.md
+    python -m benchmark.latticezk_carrier_compare --output benchmark/results/v3/carrier_compare.md \
+        --json benchmark/results/v3/carrier_compare_learned.json
+
+``--json`` also writes the full learned-steganalysis report per carrier
+(every detector, every fold), which the report's consolidated steganalysis
+table reads.
 """
 
 from __future__ import annotations
@@ -91,13 +96,15 @@ def _row(case: str, carrier: str) -> dict[str, Any] | None:
     return row
 
 
-def learned(cases: list[str]) -> dict[str, Any]:
+def learned(cases: list[str], reports: dict[str, Any] | None = None) -> dict[str, Any]:
     results = {}
     for carrier, suffix in CARRIERS:
         paths = [FEATURES / f"mlfeat_{_variant_name(case, suffix)}.npz" for case in cases]
         if len(paths) < 2 or not all(path.exists() for path in paths):
             continue
         report = steg.evaluate(paths)
+        if reports is not None:
+            reports[carrier] = {"cases": [_variant_name(case, suffix) for case in cases], **report}
         best = report["protocols"]["leave_one_clip_out"]
         results[carrier] = {
             "frame_pairs": report["frame_pairs"],
@@ -119,7 +126,7 @@ def _fmt(value: Any, digits: int = 2) -> str:
     return str(value)
 
 
-def build() -> str:
+def build(reports: dict[str, Any] | None = None) -> str:
     cases = paired_cases()
     rows = [row for case in cases for carrier, _ in CARRIERS if (row := _row(case, carrier))]
     lines = ["# Carrier comparison: magnitude-LSB vs trailing-one sign (generated)\n",
@@ -135,7 +142,7 @@ def build() -> str:
             _fmt(row.get("t1_sign_p"), 3), _fmt(row.get("position_sign_p"), 3),
             _fmt(row.get("pov_stego"), 3), _fmt(row.get("magnitude_hist_p"), 3),
         ]) + " |")
-    ml = learned(cases)
+    ml = learned(cases, reports)
     if ml:
         lines += ["", "## Learned steganalysis (P_E; 0.5 = chance)", "",
                   "| Carrier | Frame pairs | Coefficient LOCO | Combined LOCO | Pixel LOCO | Combined paired |",
@@ -150,10 +157,14 @@ def build() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--json", type=Path, help="also write the full learned-steganalysis reports")
     arguments = parser.parse_args()
-    text = build()
+    reports: dict[str, Any] = {}
+    text = build(reports)
     if arguments.output is not None:
         arguments.output.write_text(text, encoding="utf-8")
+    if arguments.json is not None:
+        arguments.json.write_text(json.dumps(reports, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     sys.stdout.write(text)
     return 0
 

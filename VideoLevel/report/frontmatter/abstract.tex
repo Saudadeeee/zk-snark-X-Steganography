@@ -27,7 +27,10 @@ queries it bounds a forgery only by about $2^{-32}$. On public Xiph sequences, \
 runs verified, \AttackHostilePassed/\AttackHostile{} tampering, replay and
 misconfiguration attacks were rejected and \AttackControlsPassed/\AttackControls{}
 honest controls accepted, and \SysVerified/\SysScenarios{}
-system modes verified. Classical-ROM proofs cover zero knowledge, knowledge
+system modes verified. Against the feature-based detectors tested, and for
+parties without the synchronisation key, magnitude carriers keep the detection
+error at \StegMagLocoMin--\StegMagLocoMax{} (0.5 is guessing). Classical-ROM
+proofs cover zero knowledge, knowledge
 soundness bound to the statement, payload hiding, replay resistance,
 registered-mode authenticity and video integrity. Extensions add GOP longer
 than one, adaptive carriers, binary and payload range proofs, and a

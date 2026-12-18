@@ -97,8 +97,10 @@ unchanged, so the statement and proof layers are untouched.
 
 STC halves the number of changes (0.24--0.32 per envelope bit instead of 0.51)
 and gains 1--2~dB with uniform cost. Learned steganalysis moves towards chance:
-the worst leave-one-clip-out $P_E$ is \StcPeDirect{} (direct), \StcPeUniform{}
-(uniform cost) and \StcPeTexture{} (texture cost). The texture cost model did
+the best detector's leave-one-clip-out $P_E$ is \StcPeDirect{} (direct),
+\StcPeUniform{} (uniform cost) and \StcPeTexture{} (texture cost), and the
+fold ranges of the STC rows \StcFoldsSeparate{} with the direct row's
+(\cref{tab:steg-overview}). The texture cost model did
 not beat uniform cost. A related transport change, ZKBC v2, sizes each chunk
 to its segment's capacity, so clips with uneven content waste fewer segments;
 the canonical-chunking check of D1 still applies.

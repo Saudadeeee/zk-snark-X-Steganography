@@ -586,7 +586,8 @@ def _all_evaluation_steps(python: str, workers: int) -> list[Step]:
         Step("report: tables and figures", (python, "-B", "-m", "benchmark.latticezk_q2_report",
                                             "--results", str(RESULTS)), always=True),
         Step("report: carrier comparison", (python, "-B", "-m", "benchmark.latticezk_carrier_compare",
-                                            "--output", str(RESULTS / "carrier_compare.md")), always=True),
+                                            "--output", str(RESULTS / "carrier_compare.md"),
+                                            "--json", str(RESULTS / "carrier_compare_learned.json")), always=True),
         Step("report: density", (python, "-B", "-m", "benchmark.latticezk_density_report",
                                  "--output", str(RESULTS / "density_report.json")), always=True),
     ]
