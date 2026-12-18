@@ -122,6 +122,14 @@ are large (\cref{tab:proofs}): a range proof for a 32-byte payload is five
 times an opening proof. The in-band mode with a 32-byte range proof verifies
 end to end (\cref{tab:system}).
 
+Their security is less settled than that of the opening proof. The soundness
+argument (\cref{sec:bin-security}) is a sketch with three open points: the
+M-SIS terms carry the square-root loss of rewinding; the extractor bound of
+Attema, Fehr and Klo{\ss} has not been checked line by line for adaptively
+chosen statements; and the analysis is classical-ROM only. Nobody other than
+the author has checked it. The round-by-round soundness error is
+$2^{\BinRbrBits}$, above the $2^{-256}$ of the opening proof.
+
 \begin{table}[ht]
 \centering
 \caption[Proof sizes.]{Proof sizes, production parameters. $\ell$: number of auxiliary

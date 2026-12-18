@@ -18,6 +18,7 @@ Limitation & Consequence & Next step \\
 \multicolumn{3}{@{}l}{\emph{Security claims}} \\
 Classical ROM only (\cref{sec:qrom}) & ``plausibly post-quantum'': assumptions are lattice-based, but rewinding and programming are not proven in the QROM & check the hypotheses of QROM Fiat--Shamir results for the relaxed extractor and aborting prover \\
 Square-root loss of rewinding (\cref{thm:se}) & with $Q_H=2^{64}$, an extraction probability of $2^{-128}$ bounds a forgery only by about $2^{-32}$ & a tight SelfTargetMSIS argument as for ML-DSA (\cref{thm:auth}, remark) \\
+Binary and range proofs are sketches & soundness argument with three open points, not checked independently (\cref{sec:bin-security}) & check the Attema--Fehr--Klo{\ss} step for adaptive statements; include it in the external review \\
 No external review & self-implemented protocol and proofs; open items D9 (one global commitment key) and D11 (citation) & send the package in \src{docs/review/} to a lattice cryptographer \\
 In-band mode is anonymous & anyone with a live session can embed a valid in-band proof; it shows knowledge of an opening, not who made the video & use registered mode when provenance matters \\
 \addlinespace
