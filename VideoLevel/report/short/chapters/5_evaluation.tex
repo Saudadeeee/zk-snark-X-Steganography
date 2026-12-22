@@ -1,0 +1,322 @@
+\chapter{Implementation and Evaluation}\label{ch:eval}
+
+This chapter describes the implementation and then measures whether a proof
+fits and verifies from the video alone, what embedding costs in quality and
+time, whether a steganalyst can tell stego from cover, and whether the
+verifier rejects what it should. Every number is read from
+\src{benchmark/results/v3/} by \src{report/tools/make\_numbers.py} and
+\src{make\_figures.py}.
+
+\section{Implementation}\label{sec:impl}
+
+The system consists of about \CodeLines{} lines of Python 3.12, with
+ffmpeg/ffprobe for decoding and libx264 for encoding. The ring arithmetic, the
+proofs and both entropy coders are implemented in the repository, while
+ML-DSA-65 comes from the \texttt{pqcrypto} package. The packages form layers
+in which each layer calls only the layers below it (\cref{fig:layers}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[layer/.style={blk,minimum width=104mm,minimum height=9mm,text width=100mm,align=left}]
+  \node[layer] (zk) at (0,0) {\textbf{lattice\_zk}\quad ring, BDLOP, opening and equality proofs, statement, envelopes, pipeline, CLI};
+  \node[layer,draw=warm,fill=warmlight,below=2mm of zk] (tr) {\textbf{transport}\quad blind sync, ZKBC chunking, GOP policy, canonical digest, CABAC transport};
+  \node[layer,below=2mm of tr] (core) {\textbf{core}\quad carrier analysis, keyed ordering, cost model, CAVLC patching, bounded ffmpeg runner};
+  \node[layer,draw=warm,fill=warmlight,below=2mm of core] (bs) {\textbf{bitstream}\quad H.264 parsing and patching: CAVLC, CABAC (Main/High)};
+  \node[blkg,minimum height=9mm,text width=26mm,right=4mm of zk.north east,anchor=north west] (reg) {\textbf{registry}\\ML-DSA-65 registry, sessions, beacons};
+  \node[blkg,minimum height=9mm,text width=26mm,below=12mm of reg] (rob) {\textbf{robust}\\watermark variant (uses lattice\_zk)};
+  \draw[arr] (zk.east) -- (reg.west |- zk.east);
+  \draw[arr] (rob.west) -- (rob.west -| zk.east);
+\end{tikzpicture}
+\caption[Package layering.]{Package layering under \src{src/}. The pipeline
+uses \texttt{registry} for pins and sessions.}
+\label{fig:layers}
+\end{figure}
+
+Since a verifier reads videos from strangers, every input path is bounded and
+fails closed (\cref{tab:hardening}), and the rule that a misconfiguration
+raises \texttt{ValueError} while anything about the video yields
+\texttt{valid=False} holds throughout.
+
+\begin{table}[ht]
+\centering
+\caption{Engineering measures and the threat each addresses.}
+\label{tab:hardening}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}L@{}}
+\toprule
+Threat & Measure \\
+\midrule
+Hostile video exhausts the host & every ffmpeg/ffprobe run has a timeout, a memory cap and bounded output, and input size, frame count and frame area are capped (\src{src/core/video\_tools.py}) \\
+Container tricks, remote protocols & raw H.264 only, with \texttt{-protocol\_whitelist file -f h264} before \texttt{-i} \\
+Malformed bitstream & strict parsers with pinned limits, parser errors mapped to \texttt{valid=False} \\
+Weak or wrong configuration & toy parameters, foreign registry keys and mismatched pins raise \texttt{ValueError} before the video is read \\
+Silent format drift & identifiers hash canonical JSON or fixed structs, and \KatFiles{} known-answer files pin the bytes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The unit-test set is an explicit list in \src{scripts/repro.py} that includes
+\ScriptSuites{} script-style suites, and the reference run has \TestsPassed{}
+passed, \TestsSkipped{} skipped and \TestsFailed{} failed out of
+\TestsTotal{} cases, where most skips are syntax windows that need local
+data. Besides positive cases, the tests check what must fail, including
+one-bit flips, non-canonical CABAC slices, random mutations of a real IDR slice
+and replay through the session store. A line-by-line comparison of the
+specification with the code found eleven items, of which eight were fixed with
+a negative test each and three informational items remain open (\Companion{},
+Table 6.5).
+
+\section{Setup}\label{sec:eval-setup}
+
+\Cref{tab:setup} gives the evaluation setup.
+
+\begin{table}[ht]
+\centering
+\caption{Evaluation setup.}
+\label{tab:setup}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Item & Value \\
+\midrule
+Covers & Xiph test sequences, H.264 Baseline (CAVLC), all-intra, x264 \\
+\quad CIF ($352\times288$) & \EvalClipsCif \\
+\quad 4CIF ($704\times576$) & \EvalClipsFourCif \\
+QP & 18, 22, 28 (22 unless stated) \\
+Parameter set & \texttt{\ParamSet}, envelopes \SizeEnvRegistered{}~B (registered) and \SizeEnvInBand{}~B (in-band) \\
+Host & \EvalCpu, Windows 11, Python \EvalPython, single-threaded cryptography \\
+Verification & from the stego video only, with a session store, replay and one-bit tamper checks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Capacity and end-to-end verification}\label{sec:eval-e2e}
+
+Magnitude carriers give tens of kbit per 100 frames at QP~22, so the
+registered envelope needs about 200 to 300 CIF frames, whereas T1 sign
+carriers give about ten times more and fit in 100 frames
+(\cref{fig:capacity}). Capacity falls steeply with QP, since few coefficients
+reach $|\ell|\ge4$ at QP~28.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_capacity}
+\caption[Carrier capacity per clip and per QP.]{Left, mean carrier capacity per
+clip at QP~22 (log scale), where the dashed and dotted lines are the envelope
+bits per 100 frames for a 300-frame clip. Right, magnitude capacity against
+QP.}
+\label{fig:capacity}
+\end{figure}
+
+\EtoEVerified{} of \EtoECases{} end-to-end runs verify from the video alone
+(\cref{tab:e2e}), and every run that included the security checks rejected
+both the replayed session and the one-bit tamper. One further configuration
+(city CIF, magnitude carriers) was not run because the envelope exceeds its
+scanned capacity.
+
+\begin{table}[ht]
+\centering
+\caption[End-to-end runs grouped by carrier and mode.]{End-to-end runs grouped
+by carrier and mode. PSNR is the luma PSNR of the modified frames against the
+cover, and ``Worst'' is the lowest single frame. ``Replay+tamper'' counts the
+runs that included those checks.}
+\label{tab:e2e}
+\small
+\resizebox{\linewidth}{!}{\input{../generated/tables/e2e_summary}}
+\end{table}
+
+\section{Quality and cost}\label{sec:eval-quality}
+
+The mean PSNR of the modified frames is \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB,
+and SSIM is at least \EtoESsimMin{} in every run (\cref{fig:quality}). The
+worst single frame reaches \EtoEWorstMin{}~dB in the in-band run on container
+at QP~22, where the larger envelope needs every frame.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_quality}
+\caption[Luma PSNR of every verified run.]{Luma PSNR of every verified run,
+mean over modified frames (filled) and worst frame (open).}
+\label{fig:quality}
+\end{figure}
+
+The proof itself is fast (\cref{tab:crypto}). A complete embedding takes
+\EtoEEmbedMinutesMin{} to \EtoEEmbedMinutesMax{} minutes and a verification
+\EtoEVerifyMinutesMin{} to \EtoEVerifyMinutesMax{} minutes, and this time is
+dominated by carrier analysis and the pure-Python bitstream parser rather than
+by cryptography.
+
+\begin{table}[ht]
+\centering
+\caption[Sizes and median running times.]{Sizes and median running times
+(\BenchRuns{} runs, pure Python, single thread).}
+\label{tab:crypto}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Object & Size (B) & Operation & Time (ms) \\
+\midrule
+Commitment & \SizeCommitment & Commit & \TimeCommitMs \\
+Opening proof & \SizeOpeningProof & Prove & \TimeProveMs \\
+ & & Verify & \TimeVerifyMs \\
+Equality proof (linkage, disclosure) & \SizeEqualityProof & Prove & \TimeEqProveMs \\
+ & & Verify & \TimeEqVerifyMs \\
+Envelope, registered / in-band & \SizeEnvRegistered{} / \SizeEnvInBand & & \\
+ML-DSA-65 signature (registry) & \SizeMldsaSixtyFive & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Steganalysis evaluation}\label{sec:eval-steg}
+
+Classical targeted detectors compare each stego video with its exact cover
+(\cref{tab:steg-classical}). Neither the pairs-of-values attack nor the
+magnitude histogram test detects magnitude carriers, because a carrier keeps
+its magnitude class and the changes are spread over many blocks. The sign test
+detects T1 sign carriers packed into one segment in 2 of 4 cases, whereas
+spreading them over segments gave no detection.
+
+\begin{table}[ht]
+\centering
+\caption[Classical steganalysis against the exact cover.]{Classical
+steganalysis against the exact cover, worst case per carrier. The column
+$p<0.05$ counts the cases in which the sign or histogram test detects.}
+\label{tab:steg-classical}
+\small
+\resizebox{\linewidth}{!}{\input{../generated/tables/steg_classical}}
+\end{table}
+
+Learned detectors are trained on cover and stego frame pairs, and their
+detection error $P_E$ is reported, where 0.5 is guessing. \StegExperiments{}
+experiments measured them on different clip sets (\cref{tab:steg-overview}),
+and each cell is the best of six detectors (coefficient, pixel or combined
+features, with logistic regression or an FLD ensemble). Leaving one clip out
+is the realistic protocol, whereas the paired split lets the detector see the
+same clip in training and test and so overstates its strength.
+
+\begin{table}[ht]
+\centering
+\caption[Every learned-steganalysis experiment.]{Every learned-steganalysis
+experiment (CIF, QP~22, registered envelope). $P_E$ is the best of six
+detectors in each protocol, and ``folds'' is the range of that detector's
+$P_E$ over the held-out clips.}
+\label{tab:steg-overview}
+\small
+\input{../generated/tables/steg_overview}
+\end{table}
+
+For magnitude carriers the best detector reaches a leave-one-clip-out $P_E$ of
+\StegMagLocoMin{} to \StegMagLocoMax{} across the experiments and
+\StegMagFoldMin{} on the hardest held-out clip, and with three or four clips
+per experiment, differences of a few hundredths between rows lie within the
+fold spread. Packed T1 carriers are detected more easily
+($P_E=\FldTOneCombined$, \cref{fig:steganalysis}), so magnitude, spread T1 or
+STC carriers are the choice when covertness matters. These figures describe a
+party without the synchronisation key and the detectors listed, since a
+holder of the key reads the envelope directly.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\linewidth]{fig_steganalysis_v3}
+\caption[Learned steganalysis, detection error per carrier.]{Learned
+steganalysis, detection error per carrier. FLD ensemble on combined
+coefficient and pixel features, carrier-comparison experiment of
+\cref{tab:steg-overview}.}
+\label{fig:steganalysis}
+\end{figure}
+
+\section{Variants}\label{sec:variants}
+
+The core design covers Baseline CAVLC, all-intra streams and the opening
+proof, and four variants widen it (\cref{tab:variants}). None of them changes
+the opening proof or its parameters, since each new choice enters the carrier
+profile or codec policy and therefore the relation id, so that a proof made
+under one profile never verifies under another.
+
+CABAC streams need a different treatment because an arithmetic coder cannot
+be patched in place. The implementation decodes each IDR slice to syntax
+elements and re-encodes it with one shared syntax walk, and since two encoders
+may end the arithmetic code differently for the same syntax, the design fixes
+a canonical form $\mathrm{encode}(\mathrm{decode}(s))$. The embedder
+re-encodes every carrier slice canonically, the verifier rejects a carrier
+slice that is not canonical, and the digest hashes the canonical code, so that
+the syntax fixes every byte of the slice.
+
+\begin{table}[ht]
+\centering
+\caption[Variants of the core design and their measured results.]{Variants of
+the core design and their measured results (details in \Companion{},
+Chapter 7).}
+\label{tab:variants}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Variant & What changes & Result \\
+\midrule
+CABAC (Main/High) & carriers in CABAC IDR slices, slices re-encoded in canonical form & a 300-frame High-profile clip carries both production envelopes in one segment (\src{docs/CABAC\_SUPPORT.md}) \\
+GOP $>1$ & carriers only in IDR pictures, P slices hashed byte for byte & the registered envelope needs \GopFramesEight{} frames at GOP~8 instead of \GopFramesOne{} (container), and a GOP-8 run with the production envelope verifies (\cref{tab:system}) \\
+Adaptive carriers & envelope written as an STC syndrome over all carriers & \StcChangesPerBitMin{} to \StcChangesPerBitMax{} changes per envelope bit instead of \DirectChangesPerBit, leave-one-clip-out $P_E$ \StcPeUniform{} instead of \StcPeDirect \\
+Robust variant & envelope in decoded pixels, video bound by a content fingerprint & \RobustAccepted{} re-encodings accepted, \RobustRejected{} edits rejected, PSNR \RobustPsnrMin{} to \RobustPsnrMax{}~dB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The texture cost model of the adaptive carriers gave no measurable benefit over
+the uniform cost (leave-one-clip-out $P_E$ \StcPeTexture{} against
+\StcPeUniform). The robust variant makes integrity semi-fragile, since an edit
+that keeps every $64\times64$ cell mean within tolerance is accepted, and its
+low-frequency watermark targets robustness rather than hiding.
+
+\section{Security tests}\label{sec:eval-security}
+
+The attack suite (\cref{tab:attacks-run}) runs \AttackTotal{} cases against a
+registered stego video, namely \AttackControls{} honest controls that must be
+accepted and \AttackHostile{} attacks that must be rejected, and all
+\AttackPassed{} behave as expected. Misconfigurations, such as a registry
+signed by the wrong key, toy parameters or a credential without its opening,
+raise \texttt{ValueError}, and anything about the video content yields
+\texttt{valid=False}. \Cref{tab:system} runs every system mode end to end, and
+\SysVerified{} of \SysScenarios{} scenarios verify from the video alone and
+reject both replay and tamper.
+
+\begin{table}[ht]
+\centering
+\caption[Attack suite.]{Attack suite
+(\src{benchmark/results/v3/attack\_suite.json}).}
+\label{tab:attacks-run}
+\small
+\input{../generated/tables/attacks}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption[System modes.]{System modes. ``All checks'' means verified from the
+video alone, replay rejected and tamper rejected.}
+\label{tab:system}
+\small
+\resizebox{\linewidth}{!}{\input{../generated/tables/system}}
+\end{table}
+
+\section{Comparison}\label{sec:eval-compare}
+
+\Cref{tab:comparison} sets the opening proof against other proof and signature
+systems, whose values come from different statements and hosts and are not
+directly comparable. A Groth16 proof is much smaller, but it is not
+post-quantum, needs a trusted setup per circuit and was run on a different
+statement (a \GrothConstraints-constraint circuit from an earlier project), so
+only its order of magnitude is comparable. An ML-DSA signature is smaller and
+faster but proves no knowledge and hides nothing, and \cref{sec:baselines}
+gives the uses that need these properties. The table thus quantifies the size
+of a transparent, post-quantum zero-knowledge proof, which occupies
+\SizeEnvRegistered{} bytes in the video.
+
+\begin{table}[ht]
+\centering
+\caption[Comparison with other proof and signature systems.]{Comparison with
+other proof and signature systems. $^{a}$ISW21's lattice assumption is
+post-quantum, but its knowledge assumption is broken by quantum oblivious
+sampling, and its numbers were recorded on another host.}
+\label{tab:comparison}
+\small
+\resizebox{\linewidth}{!}{\input{../generated/tables/comparison}}
+\end{table}

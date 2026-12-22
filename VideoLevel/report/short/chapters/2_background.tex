@@ -1,0 +1,249 @@
+\chapter{Background and Related Work}\label{ch:background}
+
+This chapter gives the H.264 syntax that holds the carriers, the lattice
+problems and the commitment behind the proof, and the Fiat--Shamir-with-aborts
+technique, and then places the work among related systems.
+
+\section{H.264 intra coding and steganographic security}\label{sec:h264}
+
+An H.264 stream \citep{ref:h264,ref:wiegand03} is a sequence of NAL units
+(\cref{fig:h264}). Parameter sets (SPS, PPS) describe the picture, and slices
+carry the coded pictures. Since an IDR slice is coded without reference to
+other pictures, changing it never breaks the decoding of a neighbouring
+segment. Each macroblock of $16\times16$ luma samples is predicted from its
+neighbours, and the residual is transformed and quantised in $4\times4$
+blocks, where the quantisation parameter QP sets the step size.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=3mm and 3mm, every node/.style={font=\small}]
+  \node[field,minimum width=12mm,fill=gray!10] (sps) {SPS};
+  \node[field,minimum width=12mm,fill=gray!10,right=0mm of sps] (pps) {PPS};
+  \node[field,minimum width=22mm,fill=accentlight,right=0mm of pps] (idr) {IDR slice};
+  \node[field,minimum width=22mm,fill=accentlight,right=0mm of idr] (idr2) {IDR slice};
+  \node[field,minimum width=14mm,right=0mm of idr2] (dots) {\dots};
+  \node[lbl,left=2mm of sps] {NAL units};
+  \node[field,minimum width=16mm,below=10mm of idr.south west,anchor=north west,xshift=-14mm] (hdr) {header};
+  \node[field,minimum width=12mm,fill=accentlight,right=0mm of hdr] (mb1) {MB};
+  \node[field,minimum width=12mm,fill=accentlight,right=0mm of mb1] (mb2) {MB};
+  \node[field,minimum width=12mm,right=0mm of mb2] (mbd) {\dots};
+  \draw[gray] (idr.south west) -- (hdr.north west);
+  \draw[gray] (idr.south east) -- (mbd.north east);
+  \node[lbl,left=2mm of hdr] {slice};
+  \begin{scope}[shift={($(mb2.south)+(-8mm,-6mm)$)}]
+    \foreach \i in {0,...,3} \foreach \j in {0,...,3}
+      \draw[gray!70,fill=white] (\i*4mm,-\j*4mm) rectangle ++(4mm,-4mm);
+    \draw[accent,thick,fill=accentlight] (8mm,-4mm) rectangle ++(4mm,-4mm);
+    \coordinate (blk) at (12mm,-6mm);
+  \end{scope}
+  \draw[gray] (mb2.south west) -- ++(-1.6mm,-6mm);
+  \draw[gray] (mb2.south east) -- ++(4.4mm,-6mm);
+  \node[lbl,anchor=east] at ($(mb2.south)+(-10mm,-14mm)$) {macroblock:\\$4\times4$ luma blocks};
+  \node[field,minimum width=17mm,right=8mm of blk,anchor=west] (ct) {coeff\_token};
+  \node[field,minimum width=12mm,fill=okgreenlight,right=0mm of ct] (t1) {T1 signs};
+  \node[field,minimum width=12mm,fill=warmlight,right=0mm of t1] (lev) {levels};
+  \node[field,minimum width=16mm,right=0mm of lev] (tz) {total\_zeros};
+  \node[field,minimum width=15mm,right=0mm of tz] (rb) {run\_before};
+  \draw[arr] (blk) -- (ct.west);
+  \node[lbl,below=1mm of t1.south east,anchor=north east] {T1 carriers};
+  \node[lbl,below=1mm of lev.south west,anchor=north west] {magnitude carriers};
+\end{tikzpicture}
+\caption[From stream to carrier bits.]{From stream to carrier bits. CAVLC codes
+a $4\times4$ block as the number of nonzero coefficients and trailing $\pm1$s
+(\texttt{coeff\_token}), the signs of the trailing ones, the remaining levels
+and the zero runs. The two carrier kinds of \cref{sec:carriers} sit in the
+shaded elements.}
+\label{fig:h264}
+\end{figure}
+
+Two entropy coders exist. CAVLC (Baseline profile) uses variable-length codes
+whose tables depend on the neighbours' coefficient counts, so a coefficient can
+be patched in place when its new codeword is valid in the same context,
+whereas CABAC (Main and High profiles) is an adaptive arithmetic coder in which
+changing one level requires decoding and re-encoding the slice.
+
+A steganographic system is $\varepsilon$-secure \citep{ref:cachin98} when the
+relative entropy between the cover distribution $P_C$ and the stego
+distribution $P_S$ is bounded,
+\begin{equation}\label{eq:cachin}
+D(P_C\,\|\,P_S)\le\varepsilon ,
+\end{equation}
+in which case no detector does much better than guessing. Because real cover
+distributions are unknown, practice measures distortion (PSNR, SSIM) and the
+detection error $P_E$ of the best detector that can be trained, where
+$P_E=0.5$ means guessing \citep{ref:ensemble,ref:srnet}. $P_E$ is an empirical
+proxy for \cref{eq:cachin} and is as strong as the detectors tried. The
+payload that stays undetectable grows only with the square root of the amount
+of cover \citep{ref:ker06batch}, so a fixed-size envelope is harder to hide in
+a short clip.
+
+\section{Lattices, BDLOP commitments and ML-DSA}\label{sec:lattices}
+
+All arithmetic is in the ring
+\begin{equation}
+\Rq=\Z_q[X]/(X^N+1),\qquad N=\ParamDegree,\quad q=\ParamModulus\approx2^{\ParamModulusBits},
+\end{equation}
+whose elements are polynomials of degree below $N$, and $\infnorm{\cdot}$ is
+the largest coefficient in absolute value (centred modulo $q$). Two problems
+on module lattices are assumed hard \citep{ref:ls15}:
+\begin{align}
+\textbf{M-SIS}_{n,k,\beta}:&\quad\text{given uniform } A\in\Rq^{n\times k},
+  \text{ find } x\neq0,\ \infnorm{x}\le\beta,\ Ax=0;\\
+\textbf{M-LWE}_{m,\lambda}:&\quad\text{distinguish } (A,\,As+e)
+  \text{ from uniform, } A\in\Rq^{m\times\lambda},\ s,e \text{ small}.
+\end{align}
+Lattice reduction (BKZ) is the best known attack, and in the core-SVP model a
+block size $b$ costs about $2^{0.292b}$ operations classically and $2^{0.265b}$
+quantumly \citep{ref:aps15}. No efficient quantum algorithm is known for
+either problem, which is why they underlie the NIST post-quantum standards.
+
+The BDLOP scheme \citep{ref:bdlop} commits to a message $m\in\Rq$ with short
+randomness $r$. Its commitment key $(B_1,b_2)$ is expanded from a fixed public
+seed,
+\begin{equation}\label{eq:bdlop}
+B_1=[\,I_n\mid B_1'\,]\in\Rq^{n\times k},\quad
+b_2=[\,0^n\mid 1\mid b_2'\,]\in\Rq^{1\times k},\quad
+\Com(m;r)=(t_1,t_2)=\bigl(B_1r,\ \langle b_2,r\rangle+m\bigr),
+\end{equation}
+with $k=n+\lambda+1$ and $r\in S_1^k$, the vectors with coefficients in
+$\{-1,0,1\}$. The commitment is hiding because $t$ looks uniform under M-LWE,
+and binding because two openings give a short $x$ with $B_1x=0$, which is an
+M-SIS solution.
+
+ML-DSA \citep{ref:fips204}, formerly Dilithium \citep{ref:dilithium}, is the
+NIST lattice signature standard. The issuer signs the relation registry with
+ML-DSA-65, whose signatures are \SizeMldsaSixtyFive{} bytes. A signature
+authenticates data but is not zero-knowledge, and \cref{sec:baselines} shows
+when a proof is needed instead.
+
+\section{Zero knowledge and Fiat--Shamir with aborts}\label{sec:fs-bg}
+
+A proof of knowledge convinces a verifier that the prover knows a witness,
+here an opening of $t$, and is expected to be complete (an honest prover is
+accepted), knowledge-sound (an extractor that may rewind an accepted prover
+obtains a witness) and zero-knowledge (a simulator without the witness
+produces transcripts that look the same). The Fiat--Shamir transform
+\citep{ref:fs86} makes a three-move protocol (commitment $w$, challenge $c$,
+response $z$) non-interactive by deriving the challenge from a hash of the
+statement $x$ and the first message,
+\begin{equation}\label{eq:fs}
+c=\Hash(x,w),
+\end{equation}
+so that the proof is bound to $x$. This is the mechanism that binds the
+video to the proof.
+
+Over lattices the response $z=y+cr$ would leak the secret $r$ through its
+distribution. Lyubashevsky's \emph{aborts} \citep{ref:lyu09,ref:lyu12} remove
+this leak, since the prover draws the mask $y$ from a wide box and outputs $z$
+only when it falls in a smaller box that every shift $cr$ covers entirely
+(\cref{fig:aborts}). An accepted $z$ is then uniform on that box whatever $r$
+is, and the prover retries otherwise.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.8mm,y=1mm]
+  \draw[->,gray] (-75,0) -- (75,0) node[right,font=\scriptsize]{$z$};
+  \fill[accentlight] (-60,0) rectangle (60,10);
+  \draw[accent] (-60,0) rectangle (60,10);
+  \node[lbl,above] at (0,10) {$y+cr$: uniform on $[-\gamma,\gamma]$ shifted by $|cr|\le\kappa$};
+  \fill[okgreenlight] (-48,-1) rectangle (48,-9);
+  \draw[okgreen] (-48,-1) rectangle (48,-9);
+  \node[lbl] at (0,-5) {accept: $|z|\le B=\gamma-\kappa-1$ (uniform, independent of $r$)};
+  \fill[warmlight] (-60,-1) rectangle (-48,-9); \fill[warmlight] (48,-1) rectangle (60,-9);
+  \draw[warm] (-60,-1) rectangle (-48,-9); \draw[warm] (48,-1) rectangle (60,-9);
+  \node[lbl] at (-54,-13) {reject}; \node[lbl] at (54,-13) {reject};
+  \draw[dashed,gray] (-60,10) -- (-60,-9); \draw[dashed,gray] (60,10) -- (60,-9);
+\end{tikzpicture}
+\caption[Rejection sampling, one coefficient.]{Rejection sampling, one
+coefficient. The kept window does not depend on the shift $cr$, so an accepted
+$z$ reveals nothing about $r$. Over all $kN=\ParamKN$ coefficients one attempt
+is accepted with probability $\ParamAcceptance$.}
+\label{fig:aborts}
+\end{figure}
+
+\section{Related work}\label{sec:related}
+
+Four lines of work meet in this project, namely compressed-domain video
+steganography, media provenance and watermarking, zero-knowledge proofs about
+media, and post-quantum proof systems. \Cref{tab:related} places them on the
+four properties that matter here.
+
+\newcommand{\Y}{\checkmark}
+\newcommand{\N}{$\times$}
+\newcommand{\Pa}{$\circ$}
+\begin{table}[ht]
+\centering
+\caption[Surveyed methods.]{Surveyed methods. \Y{} yes, \N{} no, \Pa{} partly
+or not claimed. PQ is \Y{} when every assumption is believed hard for quantum
+computers, whatever the proof model, and \Pa{} when one assumption is not. ``In
+picture data'' means that the evidence travels inside the coded pictures. The
+notes come from different works and are not directly comparable.}
+\label{tab:related}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}ccccL@{}}
+\toprule
+Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Survives\\re-encoding} & Note \\
+\midrule
+\textbf{This work} & \Y & \Y & \Y & \N & \SizeEnvRegistered~B envelope \\
+This work, robust variant (\cref{sec:variants}) & \Y & \Y & \Y & \Pa & same envelope, x264/x265 CRF $\le23$ \\
+\addlinespace
+C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \N & signed manifest in metadata \\
+Video Seal \citep{ref:videoseal} & \N & \N & \Y & \Y & neural watermark, no cryptography \\
+H.264 hiding without drift \citep{ref:ma10drift} & \N & \N & \Y & \N & bits in intra coefficients \\
+STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \N & \N & \Y & \N & adaptive embedding, images \\
+ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \N & \SizeMldsaSixtyFive~B, beside the video \\
+ZK watermark detection \citep{ref:adelsbach} & \N & \Y & \Y & \Pa & interactive, about the watermark \\
+\addlinespace
+PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \Pa & \Y & \N & \Pa & proofs about permitted image edits \\
+Eva \citep{ref:eva} & \N & \Y & \N & \Pa & H.264 provenance, elliptic-curve folding \\
+Groth16 \citep{ref:groth16} & \N & \Y & \N & \N & \SizeGroth~B, trusted setup per circuit \\
+\addlinespace
+LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \Y & \Y & -- & -- & general lattice proofs, tens of kB \\
+STARK \citep{ref:stark} & \Y & \Y & -- & -- & hash-based, tens of kB or more \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Compressed-domain video steganography.} H.264 data hiding changes
+quantised coefficients, motion vectors or prediction modes. Ma et al.\ change
+paired coefficients of intra $4\times4$ blocks and use the intra prediction
+directions so that the change does not drift into neighbouring blocks
+\citep{ref:ma10drift}, and our carrier ordering builds on the same idea in a
+coarser form, by filling the last macroblock rows of each picture first. Our
+adaptive carriers build on syndrome-trellis codes \citep{ref:stc}, which
+minimise an additive distortion whose costs, as in UNIWARD
+\citep{ref:uniward}, make changes cheap in textured regions. These methods
+hide bits, whereas none of them proves a statement about what the bits
+contain.
+
+\paragraph{Provenance and watermarking.} Binding evidence to a hash of the
+content is the idea of C2PA, which signs a manifest stored in metadata, and the
+statement of this work builds on the same idea with a digest of the bitstream
+syntax. A C2PA manifest is removed by most re-encodes and relies on classical
+signatures. Neural watermarks such as Video Seal survive compression but carry
+a short identifier without a cryptographic guarantee, and Adelsbach and
+Sadeghi proved interactively and in zero knowledge that a watermark is
+present, which is a statement about the watermark rather than about hidden
+content.
+
+\paragraph{Zero-knowledge media proofs.} PhotoProof, ZK-IMG, VerITAS and VIMz
+prove that an image was derived from a signed original by permitted edits, and
+Eva does the same for H.264 video. These systems are the closest prior work.
+They prove richer statements than this work, but their pairing-based or
+elliptic-curve proofs are not post-quantum and travel beside the media. They
+answer a complementary question (whether an edit chain is honest), and a
+post-quantum version would need a lattice folding scheme such as LatticeFold
+\citep{ref:latticefold}.
+
+\paragraph{Post-quantum proof systems.} General lattice proof systems (LNP22,
+LaBRADOR and Greyhound, implemented in LaZer \citep{ref:lazer}) and hash-based
+STARKs prove arbitrary relations with proofs of tens of kilobytes or more,
+which exceeds what magnitude carriers hold in a short clip
+(\cref{fig:capacity}). This work proves one fixed relation, knowledge of a
+BDLOP opening bound to a statement \citep{ref:bdlop,ref:lyu09}, which keeps the
+proof at \SizeOpeningProof{} bytes.
+
+Among the surveyed methods, only this work is post-quantum, zero-knowledge and
+inside the picture data at the same time. Its main mode suits channels that
+deliver the file unchanged, and its robust variant (\cref{sec:variants})
+covers channels that re-encode.

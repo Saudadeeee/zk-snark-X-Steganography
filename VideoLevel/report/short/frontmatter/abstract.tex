@@ -1,0 +1,34 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+A receiver of a steganographic video may need to know that the hidden content
+satisfies a statement, for instance that it is a credential registered by a
+trusted issuer and that it was made for this video and this request, without
+learning the content. This report presents a system that carries a
+lattice-based zero-knowledge proof of such a statement inside an H.264 video
+and verifies it from the stego video alone, with no sidecar file and no cover.
+
+The holder commits to the payload with a BDLOP commitment and proves knowledge
+of an opening with a Fiat--Shamir-with-aborts proof, both implemented from the
+published protocols and embedded in quantised CAVLC or CABAC coefficients. The
+statement under the proof hashes a canonical digest of the video, the carrier
+positions, a one-use session challenge and an ML-DSA-65-signed relation
+registry, and a two-pass embedding fixes the carrier layout before the proof
+exists, so that the proof covers the bytes that carry it.
+
+With parameter set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
+\MsisClassical/\MsisQuantum{} and \MlweClassical/\MlweQuantum{} bits to attack
+(classical/quantum core-SVP), the envelope is \SizeEnvRegistered{}~B in
+registered mode and \SizeEnvInBand{}~B in-band, and the security arguments
+are given in the classical random-oracle model. On public Xiph sequences,
+\EtoEVerified{} of \EtoECases{} end-to-end runs verified,
+\AttackHostilePassed{} of \AttackHostile{} tampering, replay and
+misconfiguration attacks were rejected, and the mean luma PSNR of the modified
+frames was \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB. With magnitude carriers, the
+best tested feature-based detector reached a leave-one-clip-out detection
+error of \StegMagLocoMin{} to \StegMagLocoMax{} against a party without the
+synchronisation key.
+
+\medskip
+\noindent\textbf{Keywords:} zero-knowledge proof, lattice cryptography, BDLOP
+commitment, video steganography, H.264, post-quantum.

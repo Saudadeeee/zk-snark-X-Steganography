@@ -1,0 +1,135 @@
+\chapter{Introduction}\label{ch:intro}
+
+Steganography hides a message in a cover so that nobody notices it. In some
+applications the receiver needs more than the message, since it must know that
+the hidden content satisfies a statement without learning the content itself.
+Such a statement may say that the content is a credential registered by a
+trusted issuer, that it belongs to exactly this video, and that it was made
+for this request rather than replayed. A zero-knowledge proof about hidden data
+gives this assurance, and this project carries such a proof \emph{inside} an
+H.264 video, where it is verified from the stego video alone
+(\cref{fig:intro}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    box/.style={blk,minimum height=12mm,font=\small,align=center}]
+  \node[box,text width=24mm] (hol) at (0,0) {\textbf{Holder}\\secret\\payload $p$};
+  \node[box,text width=28mm] (emb) at (3.6,0) {embed\\$t=\Com(p;r)$\\proof $\pi$};
+  \node[box,text width=35mm,fill=okgreenlight,draw=okgreen] (vid) at (7.7,0) {\textbf{stego video}\\looks like the cover\\$(t,\pi)$ in coefficients};
+  \node[box,text width=26mm] (ver) at (11.8,0) {\textbf{Verifier}\\registry, session};
+  \node[box,text width=28mm,minimum height=8mm] (cov) at (3.6,1.8) {cover video};
+  \node[box,text width=26mm,minimum height=8mm] (iss) at (11.8,1.8) {\textbf{Issuer}\\signed registry};
+  \draw[arr] (hol) -- (emb);
+  \draw[arr] (cov) -- (emb);
+  \draw[arr] (emb) -- (vid);
+  \draw[arr] (vid) -- (ver);
+  \draw[arr] (iss) -- (ver);
+  \node[blkg,anchor=north,text width=68mm,align=left,font=\small] (yes) at (5.0,-2.0) {%
+    \textbf{The verifier learns}\\
+    a payload is committed in this video;\\
+    the proof is bound to these bytes,\\
+    this session and this signed registry;\\
+    registered mode: the issuer registered it.};
+  \node[blk,anchor=north,text width=46mm,align=left,font=\small,draw=warm,fill=warmlight] (no) at (11.2,-2.0) {%
+    \textbf{The verifier does not learn}\\
+    the payload $p$;\\
+    the randomness $r$;\\
+    the cover video.};
+  \draw[arr] (ver.south) -- ++(0,-0.5) coordinate (s) -| (yes.north);
+  \draw[arr] (s) -| (no.north);
+\end{tikzpicture}
+\caption[The problem in one picture.]{The problem in one picture. The proof
+travels inside the video, so the verifier needs no sidecar file, no cover and
+no secret of the holder.}
+\label{fig:intro}
+\end{figure}
+
+\section{Problem and requirements}\label{sec:problem}
+
+Four requirements shape the design (\cref{tab:requirements}). Existing tools
+meet some of them (\cref{sec:related}). Signed metadata such as C2PA is removed
+by most re-encodes and relies on classical signatures, watermarks carry bits
+without proving anything about them, and pairing-based zk-SNARKs such as
+Groth16 give very small proofs whose assumptions a quantum computer breaks.
+
+As an illustration, consider a press-freedom organisation (the issuer) that
+gives a source a credential, which is a BDLOP commitment to the source's
+accreditation attributes listed in the issuer's signed registry. A newsroom
+(the verifier) sends the source a session challenge, and the source embeds a
+registered-mode proof in a recorded video and sends the file unchanged. The
+newsroom then learns that the video comes from a registered credential, was
+made for its request and is unedited, whereas the attributes stay hidden. The
+last column of \cref{tab:requirements} shows which step of this illustrative
+deployment, which was not evaluated with users, needs each requirement.
+
+\begin{table}[ht]
+\centering
+\caption[Requirements, mechanisms and the example that needs them.]{Requirements,
+the mechanism that meets each, and the step of the example deployment that
+needs it.}
+\label{tab:requirements}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Requirement & Mechanism & In the example \\
+\midrule
+Post-quantum assumptions & BDLOP commitment and Fiat--Shamir-with-aborts proof over module lattices (M-SIS, M-LWE), ML-DSA-65 registry signature (\cref{sec:lattices,sec:params}) & credentials stay valid for years \\
+Zero knowledge & aborting prover whose accepted responses do not depend on the witness, payload hidden under M-LWE (\cref{sec:other-props}) & the newsroom learns the credential is registered, not the attributes \\
+Self-contained & proof embedded in quantised coefficients, verifier re-derives carriers, statement and digest from the stego video (\cref{sec:pipelines}) & the newsroom needs only the received file \\
+Bound and fresh & statement hashes a canonical video digest, the carrier positions, a one-use session challenge and the signed registry (\cref{sec:statement}) & the proof holds for these bytes and this request only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Assumptions and threat}\label{sec:intro-threat}
+
+We assume that the issuer, which vets holders and signs the registry, and the
+verifier, which keeps a durable one-use session store, are honest. The threat
+is a classical adversary who controls the channel between holder and verifier
+and knows the synchronisation key, and who tries to forge a proof without
+knowing an opening, to move a valid proof to another video, to edit a stego
+video or to replay one. \Cref{sec:assumptions} states these assumptions
+formally together with the cryptographic ones.
+
+\section{Contributions}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{An in-band lattice zero-knowledge proof in H.264.} A
+  self-implemented BDLOP commitment and opening proof
+  \citep{ref:bdlop,ref:lyu09} is carried in quantised coefficients and
+  verified from the stego video alone, with an envelope of
+  \SizeEnvRegistered{}~B in registered mode and \SizeEnvInBand{}~B in-band
+  (\cref{ch:design}).
+\item \textbf{Binding to content and context.} A canonical video digest, a
+  positions hash, a one-use session challenge and an ML-DSA-65-signed
+  relation registry enter the Fiat--Shamir hash, and a two-pass embedding
+  fixes the carrier layout before the proof exists, so that the proof covers
+  the bytes that carry it (\cref{sec:statement,sec:two-pass}).
+\item \textbf{Parameters and security arguments.} Parameter set
+  \texttt{\ParamSet} reaches M-SIS \MsisClassical/\MsisQuantum{} and M-LWE
+  \MlweClassical/\MlweQuantum{} bits (classical/quantum core-SVP), which two
+  independent estimators confirm, and the security arguments in the classical
+  random-oracle model cover soundness bound to the statement, integrity,
+  replay resistance, hiding, authenticity and linkage (\cref{ch:security}).
+\item \textbf{Implementation and evaluation.} About \CodeLines{} lines of
+  Python, including CABAC streams, streams with GOP longer than one, adaptive
+  carriers and a robust variant, with \TestsPassed{} passing tests.
+  \EtoEVerified{} of \EtoECases{} end-to-end runs verify,
+  \AttackHostilePassed{} of \AttackHostile{} attacks are rejected, and
+  capacity, quality and steganalysis are measured on public sequences
+  (\cref{ch:eval}).
+\end{enumerate}
+
+\section{Organisation}
+
+\Cref{ch:background} gives the background and places the work among related
+systems. \Cref{ch:design} defines the system model and the design,
+\cref{ch:security} the parameters and the security arguments, and
+\cref{ch:eval} the implementation and its evaluation. \Cref{ch:conclusion}
+discusses the scope of the results and concludes. The contribution lies in
+binding a lattice zero-knowledge proof to the video that carries it, and
+general statements about the payload, such as binary and range proofs, are
+outside the scope of this report. Full proofs, parameter derivations and
+detailed tables are in \Companion{}, whose location the Data and Code
+Availability statement gives.

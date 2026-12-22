@@ -1,0 +1,83 @@
+\chapter{Scope of the Results and Conclusion}\label{ch:conclusion}
+
+\section{Scope of the results}\label{sec:scope}
+
+These guarantees apply within a defined scope. The security claims of
+\cref{ch:security} are stated in the classical random-oracle model, in which
+the rewinding argument loses a square root, so that at $2^{64}$ hash queries
+the provable forgery bound is about $2^{-32}$, while the best known attacks
+cost more than $2^{128}$ quantum operations. The protocol and proofs follow
+published work but are the author's own and have not yet been reviewed
+externally, and three informational items of the specification review remain
+open, among them a single global commitment key and one unchecked citation. In in-band mode
+a valid proof shows knowledge of an opening rather than who embedded it, so
+registered mode is the one to use when provenance matters. The main mode binds
+every bit of the stream, so it verifies only when the file arrives unchanged,
+and the robust variant covers channels that re-encode at the cost of a
+semi-fragile binding. Statements about the content of the payload, such as the
+binary and range proofs of \Companion{} (Appendix B), are outside the scope of
+this report, although one system-mode run of \cref{tab:system} includes a
+range proof.
+
+The measurements were made on one host with a limited set of public sequences
+(\EvalClipsCif{} at CIF and \EvalClipsFourCif{} at 4CIF), encoded all-intra at
+fixed QP, so real videos with longer GOPs, other encoders or rate control may
+give different capacity and detectability. The steganalysis results describe
+parties that do not hold the synchronisation key and the feature-based
+detectors tested, which were trained on frames of a small set of clips.
+Packed T1 carriers were detected, so the covertness figures refer to magnitude,
+spread T1 or STC carriers. The running times reflect a pure-Python
+implementation that is not constant time, and the ffmpeg tools run with
+resource limits but without an operating-system sandbox, which is a deployment
+decision.
+
+\section{Conclusion}\label{sec:conclusion}
+
+This project hides a lattice-based zero-knowledge proof in an H.264 video and
+verifies it from the stego video alone. The holder commits to a payload with a
+BDLOP commitment, proves knowledge of an opening with a
+Fiat--Shamir-with-aborts proof and embeds both in quantised coefficients. The
+statement under the proof hashes a canonical digest of the video, the carrier
+positions, a one-use session challenge and an ML-DSA-65-signed registry, so an
+accepted video is bound to its own bytes, to one request and to one issuer.
+
+With parameter set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
+\MsisClassical/\MsisQuantum{} and \MlweClassical/\MlweQuantum{} bits to attack
+(classical/quantum core-SVP), the envelope is \SizeEnvRegistered{}~B in
+registered mode and \SizeEnvInBand{}~B in-band. Proving takes \TimeProveMs{}~ms
+and verifying \TimeVerifyMs{}~ms in pure Python. \EtoEVerified{} of
+\EtoECases{} end-to-end runs verified, \AttackHostilePassed{} of
+\AttackHostile{} attacks were rejected while both honest controls were
+accepted, and \SysVerified{} of \SysScenarios{} system modes verified. With
+magnitude carriers, the best tested detector reached a leave-one-clip-out
+$P_E$ of \StegMagLocoMin{} to \StegMagLocoMax{} against a party without the
+synchronisation key.
+
+Three steps would extend these results, namely an external review of the
+protocol and proofs, a quantum random-oracle or tight analysis of the
+soundness bound, and a constant-time native implementation that would make
+the system fast enough for longer videos.
+
+\section*{Data and Code Availability}\label{sec:availability}
+\addcontentsline{toc}{section}{Data and Code Availability}
+
+The code, the result files and the sources of this report are available at
+\url{https://github.com/Saudadeeee/zk-snark-X-Steganography}, in the directory
+\src{VideoLevel/}. The cover videos are public Xiph test sequences, which
+\src{scripts/prepare\_data.sh} downloads and checks against
+\src{scripts/data\_manifest.json}. \src{scripts/repro.py} reruns the unit tests
+and the evaluation, and \src{ARTIFACT.md} maps every table and figure to its
+driver and result file. \Companion{}, with the full proofs, the binary and
+range proofs, the parameter derivation and the command-line usage, is built
+from \src{VideoLevel/report/main.tex}.
+
+\section*{Declaration}
+\addcontentsline{toc}{section}{Declaration}
+
+I declare that this report presents my own project work under the supervision
+of \SupervisorName{}, and that all work of others used in it is cited.
+\emph{[Statement on the use of AI tools in preparing the code and the report,
+to be completed according to the university's rules.]}
+
+\vspace{1cm}
+\noindent Hanoi, \ReportDate \hfill \StudentName
