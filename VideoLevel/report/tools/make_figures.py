@@ -183,22 +183,27 @@ def fig_quality() -> None:
     plt.close(figure)
 
 
-def fig_steganalysis() -> None:
+def fig_steganalysis(with_cnn: bool = True) -> None:
+    """FLD bars of the v3 carrier comparison, plus the v1 CNN run unless with_cnn is False.
+
+    The version without CNN (fig_steganalysis_v3.pdf) is used by the short report.
+    """
     text = (RESULTS / "carrier_compare.md").read_text(encoding="utf-8").split("## Learned steganalysis", 1)[1]
     fld = {}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 6 and cells[0] in COLOR:
             fld[cells[0]] = {"loco": float(cells[3]), "paired": float(cells[5])}
-    cnn = {}
-    for carrier, stem in (("magnitude", "cnn_magnitude"), ("t1-spread", "cnn_t1_spread")):
-        cnn[carrier] = {p: load(CNN / f"{stem}_{p}.json")["summary"]["frame_p_e_mean"]
-                        for p in ("loco", "paired")}
     groups = [("FLD ensemble (v3)\nleave-one-clip-out", fld, "loco"),
-              ("FLD ensemble (v3)\npaired split", fld, "paired"),
-              ("CNN (v1 run)\nleave-one-clip-out", cnn, "loco"),
-              ("CNN (v1 run)\npaired split", cnn, "paired")]
-    figure, axis = plt.subplots(figsize=(6.3, 2.5), layout="constrained")
+              ("FLD ensemble (v3)\npaired split", fld, "paired")]
+    if with_cnn:
+        cnn = {}
+        for carrier, stem in (("magnitude", "cnn_magnitude"), ("t1-spread", "cnn_t1_spread")):
+            cnn[carrier] = {p: load(CNN / f"{stem}_{p}.json")["summary"]["frame_p_e_mean"]
+                            for p in ("loco", "paired")}
+        groups += [("CNN (v1 run)\nleave-one-clip-out", cnn, "loco"),
+                   ("CNN (v1 run)\npaired split", cnn, "paired")]
+    figure, axis = plt.subplots(figsize=(6.3 if with_cnn else 4.6, 2.5), layout="constrained")
     width = 0.26
     for g, (_, source, protocol) in enumerate(groups):
         for j, carrier in enumerate(COLOR):
@@ -217,7 +222,8 @@ def fig_steganalysis() -> None:
     axis.set_ylabel("Detection error $P_E$ (higher hides better)")
     axis.legend(loc="upper left", ncol=3, bbox_to_anchor=(0, 1.16))
     grid(axis, "y")
-    figure.savefig(OUT / "fig_steganalysis.pdf", metadata={"CreationDate": None})
+    name = "fig_steganalysis.pdf" if with_cnn else "fig_steganalysis_v3.pdf"
+    figure.savefig(OUT / name, metadata={"CreationDate": None})
     plt.close(figure)
 
 
@@ -227,6 +233,7 @@ def main() -> int:
     fig_capacity(env_reg, env_inb)
     fig_quality()
     fig_steganalysis()
+    fig_steganalysis(with_cnn=False)
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("fig_*.pdf"))))
     return 0
 

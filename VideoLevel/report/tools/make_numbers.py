@@ -228,6 +228,12 @@ def e2e_numbers(m: Macros) -> None:
     m.add("EtoEPsnrMax", f"{max(psnr):.1f}", src)
     m.add("EtoEWorstMin", f"{min(worst):.1f}", src)
     m.add("EtoESsimMin", f"{min(ssim):.4f}", src)
+    embed_min = [r["timings_s"]["embed_s"] / 60 for r in verified]
+    verify_min = [r["timings_s"]["verify_s"] / 60 for r in verified]
+    m.add("EtoEEmbedMinutesMin", f"{min(embed_min):.1f}", src)
+    m.add("EtoEEmbedMinutesMax", f"{max(embed_min):.1f}", src)
+    m.add("EtoEVerifyMinutesMin", f"{min(verify_min):.1f}", src)
+    m.add("EtoEVerifyMinutesMax", f"{max(verify_min):.1f}", src)
 
 
 def steganalysis_numbers(m: Macros) -> None:
@@ -502,6 +508,10 @@ def extension_tables(m: Macros) -> None:
                 "P-slice tamper rej. & PSNR mod. & Worst", rows)
     toy = {g["e2e_envelope_bytes"] for g in gop if g.get("e2e_envelope_bytes")}
     m.add("GopToyEnvelope", num(min(toy)), "benchmark/results/v3/gop_summary.json")
+    # Frames the registered envelope needs on container at GOP 1 and GOP 8 (short report).
+    frames = {g["gop"]: g["registered_128_frames_needed_estimate"] for g in gop if g["clip"] == "container"}
+    m.add("GopFramesOne", num(frames[1]), "benchmark/results/v3/gop_summary.json")
+    m.add("GopFramesEight", num(frames[8]), "benchmark/results/v3/gop_summary.json")
 
     ada = load(RESULTS / "adaptive_e2e.json")
     names = {"magnitude": "direct", "adaptive": "STC, uniform cost", "adaptive-texture": "STC, texture cost"}
@@ -514,6 +524,13 @@ def extension_tables(m: Macros) -> None:
                     f"{fq['luma_psnr_worst_frame_db']:.1f}")
     write_table("adaptive", "@{}llrrrrr@{}",
                 "Clip & Coding & Carriers & Changes & Changes/bit & PSNR mod. & Worst", rows)
+    per_bit = {"direct": [], "stc": []}
+    for c in ada["cases"].values():
+        per_bit["direct" if c["carrier"] == "magnitude" else "stc"].append(c["changes_per_envelope_bit"])
+    src = "benchmark/results/v3/adaptive_e2e.json"
+    m.add("StcChangesPerBitMin", f"{min(per_bit['stc']):.2f}", src)
+    m.add("StcChangesPerBitMax", f"{max(per_bit['stc']):.2f}", src)
+    m.add("DirectChangesPerBit", f"{max(per_bit['direct']):.2f}", src)
     det = ada["detection"]
     worst = {}
     for mode, label in (("b1mag", "direct"), ("b1adapt", "uniform"), ("b1adtex", "texture")):
