@@ -1,4 +1,4 @@
-\chapter{Introduction}\label{ch:intro}
+\chapterEN{1}{INTRODUCTION}\label{ch:intro}
 
 Steganography hides a message in a cover so that nobody notices it. In some
 applications the receiver needs more than the message, since it must know that
@@ -45,7 +45,7 @@ no secret of the holder.}
 \label{fig:intro}
 \end{figure}
 
-\section{Problem and requirements}\label{sec:problem}
+\subsection{Problem and requirements}\label{sec:problem}
 
 Four requirements shape the design (\cref{tab:requirements}). Existing tools
 meet some of them (\cref{sec:related}). Signed metadata such as C2PA is removed
@@ -82,7 +82,7 @@ Bound and fresh & statement hashes a canonical video digest, the carrier positio
 \end{tabularx}
 \end{table}
 
-\section{Assumptions and threat}\label{sec:intro-threat}
+\subsection{Assumptions and threat}\label{sec:intro-threat}
 
 We assume that the issuer, which vets holders and signs the registry, and the
 verifier, which keeps a durable one-use session store, are honest. The threat
@@ -92,7 +92,7 @@ knowing an opening, to move a valid proof to another video, to edit a stego
 video or to replay one. \Cref{sec:assumptions} states these assumptions
 formally together with the cryptographic ones.
 
-\section{Contributions}
+\subsection{Contributions}
 
 \begin{enumerate}[leftmargin=*]
 \item \textbf{An in-band lattice zero-knowledge proof in H.264.} A
@@ -121,15 +121,16 @@ formally together with the cryptographic ones.
   (\cref{ch:eval}).
 \end{enumerate}
 
-\section{Organisation}
+\subsection{Organisation}
 
 \Cref{ch:background} gives the background and places the work among related
 systems. \Cref{ch:design} defines the system model and the design,
 \cref{ch:security} the parameters and the security arguments, and
-\cref{ch:eval} the implementation and its evaluation. \Cref{ch:conclusion}
-discusses the scope of the results and concludes. The contribution lies in
+\cref{ch:eval} the implementation, its evaluation and the scope of the
+results, and the Conclusion closes the report. The contribution lies in
 binding a lattice zero-knowledge proof to the video that carries it, and
 general statements about the payload, such as binary and range proofs, are
 outside the scope of this report. Full proofs, parameter derivations and
-detailed tables are in \Companion{}, whose location the Data and Code
-Availability statement gives.
+detailed tables are in \Companion{}, whose location the Conclusion gives.
+
+\clearpage

@@ -14,6 +14,27 @@ and is cited as the companion technical report.
   repository. The table at the end of this file maps each long-report item to
   its fate.
 
+## HUST template (2026-12-22)
+
+The report uses the school's template, `thesis-config.cls`, copied unchanged
+from `report/GraduationThesisTemplate/` together with its logo and the two form
+pages (`frontmatter/NhiemVuDoAnTotNghiep.tex`,
+`frontmatter/PhieuDanhGiaCanBoPhanBien.tex`). `preamble-hust.tex` adds the
+packages, colours, notation and TikZ styles of the long report and switches
+the class's Vietnamese labels to English, because the body is English; the
+cover and the forms stay in Vietnamese. Structure follows the template:
+cover twice, task form, evaluation forms, declaration, abstract with
+signature, contents, abbreviations, lists, five numbered chapters
+(`\chapterEN`, sections are `\subsection`), an unnumbered Conclusion
+(general conclusion, future work, data and code availability) and the
+references (IEEEtran). "Scope of the results" is the last section of
+Chapter 5. With 13 pt type the body is 32 pages.
+
+Placeholders in square brackets on the cover (email, Ngành, Chuyên ngành, Bộ
+môn), in the declaration (use of AI tools) and in the abstract (knowledge and
+skills gained) are for the student. The two form files give overfull-box
+warnings that come from the template itself.
+
 ## Build layout
 
 - Directory `report/short/`: `main.tex`, `chapters/`, `frontmatter/abstract.tex`,

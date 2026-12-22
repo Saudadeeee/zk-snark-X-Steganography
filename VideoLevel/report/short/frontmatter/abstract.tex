@@ -1,34 +1,40 @@
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{empty}
 
+% Acknowledgements are optional in the template (100 to 150 words).
+% \subsection*{\centering Acknowledgements}
+
+\subsection*{\centering Abstract}
 A receiver of a steganographic video may need to know that the hidden content
 satisfies a statement, for instance that it is a credential registered by a
 trusted issuer and that it was made for this video and this request, without
-learning the content. This report presents a system that carries a
-lattice-based zero-knowledge proof of such a statement inside an H.264 video
-and verifies it from the stego video alone, with no sidecar file and no cover.
+learning the content. This project carries a lattice-based zero-knowledge
+proof of such a statement inside an H.264 video and verifies it from the stego
+video alone. The holder commits to the payload with a BDLOP commitment, proves
+knowledge of an opening with a Fiat--Shamir-with-aborts proof, and embeds both
+in quantised CAVLC or CABAC coefficients. The statement hashes a canonical
+digest of the video, the carrier positions, a one-use session challenge and an
+ML-DSA-65-signed registry, and a two-pass embedding fixes the carrier layout
+before the proof exists, so that the proof covers the bytes that carry it.
+The system is implemented in Python with ffmpeg and libx264. With parameter
+set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
+\MsisQuantum{} and \MlweQuantum{} bits against quantum core-SVP attacks, the
+envelope is \SizeEnvRegistered{}~B in registered mode, and the security
+arguments are given in the classical random-oracle model. On public Xiph
+sequences, \EtoEVerified{} of \EtoECases{} end-to-end runs verified,
+\AttackHostilePassed{} of \AttackHostile{} attacks were rejected, and the mean
+luma PSNR of the modified frames was \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB. The
+best tested feature-based detector reached a detection error of
+\StegMagLocoMin{} to \StegMagLocoMax{} on magnitude carriers against a party
+without the synchronisation key. The results suit channels that deliver the
+file unchanged, such as a source sending a video to a newsroom, and an
+external review and a constant-time native implementation are the next steps.
+\emph{[Knowledge and skills gained, to be completed by the student.]}
 
-The holder commits to the payload with a BDLOP commitment and proves knowledge
-of an opening with a Fiat--Shamir-with-aborts proof, both implemented from the
-published protocols and embedded in quantised CAVLC or CABAC coefficients. The
-statement under the proof hashes a canonical digest of the video, the carrier
-positions, a one-use session challenge and an ML-DSA-65-signed relation
-registry, and a two-pass embedding fixes the carrier layout before the proof
-exists, so that the proof covers the bytes that carry it.
+\vfill
+\noindent
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+    & Student \\
+    &\fontsize{10pt}{0}\selectfont (Signature and full name) \\
+\end{tabularx}
 
-With parameter set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
-\MsisClassical/\MsisQuantum{} and \MlweClassical/\MlweQuantum{} bits to attack
-(classical/quantum core-SVP), the envelope is \SizeEnvRegistered{}~B in
-registered mode and \SizeEnvInBand{}~B in-band, and the security arguments
-are given in the classical random-oracle model. On public Xiph sequences,
-\EtoEVerified{} of \EtoECases{} end-to-end runs verified,
-\AttackHostilePassed{} of \AttackHostile{} tampering, replay and
-misconfiguration attacks were rejected, and the mean luma PSNR of the modified
-frames was \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB. With magnitude carriers, the
-best tested feature-based detector reached a leave-one-clip-out detection
-error of \StegMagLocoMin{} to \StegMagLocoMax{} against a party without the
-synchronisation key.
-
-\medskip
-\noindent\textbf{Keywords:} zero-knowledge proof, lattice cryptography, BDLOP
-commitment, video steganography, H.264, post-quantum.
+\thesisbreak

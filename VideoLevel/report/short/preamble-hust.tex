@@ -1,0 +1,97 @@
+% Additions to thesis-config.cls (the HUST template, copied unchanged from
+% ../GraduationThesisTemplate). The class sets page, fonts, spacing, headings,
+% captions and the cover; this file adds what the report needs on top and
+% switches the class's Vietnamese labels to English, since the body is
+% English. To go back to Vietnamese labels, delete the block "English labels".
+
+% ---------------------------------------------------------------- packages
+\usepackage{microtype}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds,decorations.pathreplacing}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[capitalise,noabbrev]{cleveref}
+\graphicspath{{../figures/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------------------------------------------------------------- English labels
+\renewcommand{\contentsname}{\centering TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{\centering LIST OF FIGURES}
+\renewcommand{\listtablename}{\centering LIST OF TABLES}
+\renewcommand{\refname}{\centering REFERENCES}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\floatname{algorithm}{Algorithm}
+\makeatletter
+\def\tagform@#1{\maketag@@@{\textit{\fontsize{12pt}{0}\selectfont Eq. #1}}}
+\makeatother
+
+% \chapterEN{n}{TITLE}: the class's \chaptercustom with "CHAPTER" for "CHƯƠNG".
+% Label a chapter with \label[chapter]{...} so that \cref prints "Chapter".
+\newcommand{\chapterEN}[2]{%
+    \setcounter{section}{\numexpr#1-1\relax}%
+    \refstepcounter{section}%
+    \section*{\centering CHAPTER #1. #2}%
+    \addcontentsline{toc}{section}{\numberline{}CHAPTER #1. #2}%
+    \setcounter{figure}{0}%
+    \setcounter{table}{0}%
+    \setcounter{equation}{0}}
+\crefname{chapter}{Chapter}{Chapters}
+\crefname{section}{Chapter}{Chapters}
+\crefname{subsection}{Section}{Sections}
+\crefname{subsubsection}{Section}{Sections}
+\crefname{equation}{Equation}{Equations}
+
+% ---------------------------------------------------------------- claims
+\newtheorem{claim}{Claim}[section]
+\crefname{claim}{Claim}{Claims}
+\newenvironment{argument}{\par\noindent\textit{Argument.}\ }{\hfill$\square$\par}
+
+% ---------------------------------------------------------------- figures
+\definecolor{accent}{RGB}{31,94,153}
+\definecolor{accentlight}{RGB}{222,234,246}
+\definecolor{warm}{RGB}{191,97,23}
+\definecolor{warmlight}{RGB}{252,236,220}
+\definecolor{okgreen}{RGB}{46,125,50}
+\definecolor{okgreenlight}{RGB}{226,242,227}
+\tikzset{
+  blk/.style={draw=accent,fill=accentlight,rounded corners=2pt,align=center,
+              font=\small,minimum height=8mm,inner sep=3pt},
+  blkw/.style={blk,draw=warm,fill=warmlight},
+  blkg/.style={blk,draw=okgreen,fill=okgreenlight},
+  data/.style={draw=gray!70,fill=gray!8,align=center,font=\small,minimum height=7mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=gray!60!black},
+  lbl/.style={font=\scriptsize,align=center,text=gray!30!black},
+  field/.style={draw,minimum height=7mm,align=center,font=\scriptsize,inner sep=1pt},
+}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Rq}{R_q}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\infnorm}[1]{\lVert #1 \rVert_\infty}
+\newcommand{\Hash}{\mathsf{H}}
+\newcommand{\Com}{\mathsf{Com}}
+\newcommand{\Adv}{\mathsf{Adv}}
+\newcommand{\MSIS}{\mathsf{MSIS}}
+\newcommand{\MLWE}{\mathsf{MLWE}}
+\newcommand{\epszk}{\varepsilon_{\mathsf{zk}}}
+\newcommand{\Amax}{A_{\max}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\Cdiff}{\bar{\mathcal{C}}}
+
+% Source-file reference with line breaks allowed after "/" and "_".
+\ExplSyntaxOn
+\tl_new:N \l__report_src_tl
+\NewDocumentCommand{\src}{m}{
+  \tl_set:Nn \l__report_src_tl {#1}
+  \tl_replace_all:Nnn \l__report_src_tl {/} {/\allowbreak}
+  \tl_replace_all:Nnn \l__report_src_tl {\_} {\_\allowbreak}
+  {\small\ttfamily \tl_use:N \l__report_src_tl}
+}
+\ExplSyntaxOff
+
+% The long report, cited for full proofs and detailed tables.
+\newcommand{\Companion}{the companion technical report}

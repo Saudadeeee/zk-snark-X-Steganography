@@ -1,4 +1,4 @@
-\chapter{Security Analysis}\label{ch:security}
+\chapterEN{4}{SECURITY ANALYSIS}\label{ch:security}
 
 This chapter gives the concrete parameters and the cost of the best known
 attacks on them, states the assumptions, and argues the three properties on
@@ -7,7 +7,7 @@ video integrity and replay resistance. The remaining properties are
 summarised in one table. Full proofs are in \Companion{} (Appendix A) and in
 \src{docs/proofs/}.
 
-\section{Parameters}\label{sec:params}
+\subsection{Parameters}\label{sec:params}
 
 The opening proof of \cref{fig:fsa} draws masks uniformly from
 $Y=[-\gamma+1,\gamma]^{kN}$ and keeps a response only if it lies in
@@ -73,10 +73,10 @@ $\log_2$ operations (\src{research/bdlop\_params/}). The claimed binding level
 is the pq-crystals estimate, and the claimed hiding level is the lowest
 figure, rounded down.}
 \label{tab:estimates}
-\input{../generated/tables/estimates}
+\resizebox{\linewidth}{!}{\input{../generated/tables/estimates}}
 \end{table}
 
-\section{Assumptions}\label{sec:assumptions}
+\subsection{Assumptions}\label{sec:assumptions}
 
 The claims below hold under the following assumptions, in which $Q_H$ counts
 random-oracle queries, $Q_P$ honest proofs and $Q_I$ issued sessions.
@@ -100,7 +100,7 @@ model, and \cref{sec:qrom} discusses quantum adversaries. Side channels, codec
 bugs and transport correctness, whose failure only causes a rejection, are
 outside the model.
 
-\section{Knowledge soundness bound to the statement}\label{sec:claim-soundness}
+\subsection{Knowledge soundness bound to the statement}\label{sec:claim-soundness}
 
 Two facts about the challenge set are used. Every difference $f\in\Cdiff$ of
 two distinct challenges is invertible in $\Rq$, which makes the message
@@ -133,7 +133,7 @@ where
 \end{equation}
 \end{claim}
 
-\begin{proof}[Argument]
+\begin{argument}
 Honest proofs are first replaced by simulated ones at the cost $\epszk$. The
 acceptance of an attempt does not depend on the witness or on $c$, so the
 simulator samples the number of attempts from a truncated geometric law and
@@ -151,7 +151,7 @@ recomputed. Finally, two relaxed openings of one commitment with different
 messages give $x=f'\bar r-f\bar r'$ with $B_1x=0$, which is nonzero by the
 invertibility of $f$ and has norm at most $\beta$, so binding reduces to M-SIS
 as in Baum et al.\ \citep{ref:bdlop}.
-\end{proof}
+\end{argument}
 
 The square root in \cref{eq:se} is the usual cost of rewinding. With
 $Q_H=2^{64}$, an extraction probability of $2^{-128}$ bounds $\varepsilon$ by
@@ -159,7 +159,7 @@ about $2^{-32}$, which is therefore the provable forgery bound in the
 idealised model, while the attack costs of \cref{tab:estimates} describe the
 best known attacks.
 
-\section{Video integrity and replay resistance}\label{sec:claim-integrity}
+\subsection{Video integrity and replay resistance}\label{sec:claim-integrity}
 
 \begin{claim}[Video integrity]\label{cl:integrity}
 Under \ref{a:msis}, \ref{a:mlwe}, \ref{a:rom} and \ref{a:hash}, let an honest
@@ -168,14 +168,16 @@ outputs a video $V^*$ that is accepted for $N_s$ with the same commitment,
 then $\mathsf{Canon}(V^*)=\mathsf{Canon}(V_h)$, $P^*=P_h$ and $E^*=E_h$, except
 with probability at most
 \begin{equation}\label{eq:integrity}
-4\,\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}
-+\sqrt{Q_H\bigl(\Adv^{\mathsf{row}}_{Q_P}+Q_H2^{-256}+2^{-257}\bigr)},
+\begin{split}
+&4\,\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}\\
+&\quad+\sqrt{Q_H\bigl(\Adv^{\mathsf{row}}_{Q_P}+Q_H2^{-256}+2^{-257}\bigr)},
+\end{split}
 \end{equation}
 where $\Adv^{\mathsf{row}}_{Q}=\Adv^{\MSIS}+Q\bigl(\Adv^{\MLWE}+3^{kN}q^{-(n+1)N}\bigr)$
 bounds finding a relaxed opening of one of $Q$ honest commitments.
 \end{claim}
 
-\begin{proof}[Argument]
+\begin{argument}
 If $x^*\ne x_h$, the triple is new, and the extractor of \cref{cl:soundness}
 opens an honest commitment, which the bound $\Adv^{\mathsf{row}}$ rules out. If
 $x^*=x_h$, the positions hash and $D$ match. The digest serialisation is
@@ -184,7 +186,7 @@ $\mathrm{sgn}(\ell)(2\lfloor|\ell|/2\rfloor+b)$, so $(D,P,E)$ fixes the
 segmentation, every byte outside the carrier blocks and every coefficient of
 the carrier blocks. This step needs the carrier bits to be the unique encoding
 of $E$, which the canonical-chunking rule of \cref{sec:two-pass} enforces.
-\end{proof}
+\end{argument}
 
 Integrity concerns the bitstream syntax that survives the pinned segmenter. It
 does not extend to container data, to alternative CAVLC codewords for the same
@@ -200,15 +202,15 @@ probability that an accepted proof was computed from an oracle query made
 before $N_s$ was issued is at most $Q_HQ_I\,2^{-256}$.
 \end{claim}
 
-\begin{proof}[Argument]
+\begin{argument}
 Rows exist only for issued challenges, and consumption is one conditional
 \texttt{UPDATE} inside a write transaction, which a linearizable store applies
 once. Since $N_s$ is part of $x$, an earlier oracle query would have to predict
 a uniform 256-bit value. A stateless verifier gives up the first part, because
 a non-interactive proof is transferable.
-\end{proof}
+\end{argument}
 
-\section{Other properties}\label{sec:other-props}
+\subsection{Other properties}\label{sec:other-props}
 
 \Cref{tab:other-props} summarises the remaining properties, each of which is
 proven in \Companion{} (Appendix A) by the same techniques.
@@ -220,15 +222,15 @@ bounds and assumptions. The full proofs are in \Companion{}.}
 \label{tab:other-props}
 \small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}L>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}L>{\raggedright\arraybackslash}p{0.16\linewidth}@{}}
 \toprule
 Property & Bound on the adversary's advantage & Assumptions \\
 \midrule
 Zero knowledge & $\epszk(Q_P,Q_H)$ of \cref{eq:epszk}, also for the equality proof with $p_{\mathrm{acc}}^2$ & \ref{a:rom} \\
 Binding & $\Adv^{\MSIS}$, for honest and relaxed openings & \ref{a:msis} \\
 Payload hiding & $2\,\epszk(Q_P+1,Q_H)+2\,\Adv^{\MLWE}$, payloads up to \ParamMaxPayloadBytes{}~B & \ref{a:mlwe}, \ref{a:rom} \\
-Registered-mode authenticity & $\Adv^{\mathsf{euf\text{-}cma}}_{\mathsf{ML\text{-}DSA}}+\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}$ plus the bound of \cref{eq:se} with $\varepsilon_{\mathsf{ext}}=\Adv^{\mathsf{row}}_{Q_C}$ & \ref{a:msis} to \ref{a:hash} \\
-Linkage & bound of \cref{eq:se} with $\varepsilon_{\mathsf{ext}}\le\Adv^{\MSIS}$, and the common payload is hidden up to $2\,\epszk(Q_P+1,Q_H)+4\,\Adv^{\MLWE}$ & \ref{a:msis} to \ref{a:rom} \\
+Authenticity (registered mode) & $\Adv^{\mathsf{euf\text{-}cma}}_{\mathsf{ML\text{-}DSA}}+\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}$ plus the bound of \cref{eq:se} with $\varepsilon_{\mathsf{ext}}=\Adv^{\mathsf{row}}_{Q_C}$ & \ref{a:msis} to \ref{a:hash} \\
+Linkage & bound of \cref{eq:se} with $\varepsilon_{\mathsf{ext}}\le\Adv^{\MSIS}$, and the common payload is hidden up to $2\,\epszk(Q_P+1,Q_H)$ ${}+4\,\Adv^{\MLWE}$ & \ref{a:msis} to \ref{a:rom} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -240,7 +242,7 @@ vetting. A disclosure consists of $p$ and an equality proof between $t$ and
 $\Com(\mathsf{enc}(p);0)$, so the recipient learns $p$ without an opening of
 $t$, which is the property that the baselines of \cref{sec:baselines} lack.
 
-\section{Quantum adversaries}\label{sec:qrom}
+\subsection{Quantum adversaries}\label{sec:qrom}
 
 The claims are stated in the classical ROM, in which the rewinding of
 \cref{cl:soundness} and the adaptive programming of the simulator are
@@ -250,3 +252,5 @@ extractor and the aborting prover used here is future work. Every reduction
 targets M-SIS, M-LWE, ML-DSA or hash collisions, none of which has a known
 efficient quantum attack at these parameters, so the system is plausibly
 post-quantum.
+
+\clearpage

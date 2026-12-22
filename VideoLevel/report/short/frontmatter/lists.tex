@@ -1,0 +1,18 @@
+% List of figures and list of tables, in the form of the template
+% (MoDau/DanhMucHinhVe.tex and MoDau/DanhMucBangBieu.tex).
+\phantomsection
+{
+    \let\oldnumberline\numberline%
+    \renewcommand{\numberline}{\figurename~\oldnumberline}%
+    \listoffigures%
+}
+\addcontentsline{toc}{section}{\numberline {} LIST OF FIGURES}
+\clearpage
+\phantomsection
+{
+    \let\oldnumberline\numberline%
+    \renewcommand{\numberline}{\tablename~\oldnumberline}%
+    \listoftables%
+}
+\addcontentsline{toc}{section}{\numberline {} LIST OF TABLES}
+\clearpage

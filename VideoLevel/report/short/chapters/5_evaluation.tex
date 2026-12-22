@@ -1,4 +1,4 @@
-\chapter{Implementation and Evaluation}\label{ch:eval}
+\chapterEN{5}{IMPLEMENTATION AND EVALUATION}\label{ch:eval}
 
 This chapter describes the implementation and then measures whether a proof
 fits and verifies from the video alone, what embedding costs in quality and
@@ -7,7 +7,7 @@ verifier rejects what it should. Every number is read from
 \src{benchmark/results/v3/} by \src{report/tools/make\_numbers.py} and
 \src{make\_figures.py}.
 
-\section{Implementation}\label{sec:impl}
+\subsection{Implementation}\label{sec:impl}
 
 The system consists of about \CodeLines{} lines of Python 3.12, with
 ffmpeg/ffprobe for decoding and libx264 for encoding. The ring arithmetic, the
@@ -66,7 +66,7 @@ specification with the code found eleven items, of which eight were fixed with
 a negative test each and three informational items remain open (\Companion{},
 Table 6.5).
 
-\section{Setup}\label{sec:eval-setup}
+\subsection{Setup}\label{sec:eval-setup}
 
 \Cref{tab:setup} gives the evaluation setup.
 
@@ -90,7 +90,7 @@ Verification & from the stego video only, with a session store, replay and one-b
 \end{tabularx}
 \end{table}
 
-\section{Capacity and end-to-end verification}\label{sec:eval-e2e}
+\subsection{Capacity and end-to-end verification}\label{sec:eval-e2e}
 
 Magnitude carriers give tens of kbit per 100 frames at QP~22, so the
 registered envelope needs about 200 to 300 CIF frames, whereas T1 sign
@@ -125,7 +125,7 @@ runs that included those checks.}
 \resizebox{\linewidth}{!}{\input{../generated/tables/e2e_summary}}
 \end{table}
 
-\section{Quality and cost}\label{sec:eval-quality}
+\subsection{Quality and cost}\label{sec:eval-quality}
 
 The mean PSNR of the modified frames is \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB,
 and SSIM is at least \EtoESsimMin{} in every run (\cref{fig:quality}). The
@@ -167,7 +167,7 @@ ML-DSA-65 signature (registry) & \SizeMldsaSixtyFive & & \\
 \end{tabular}
 \end{table}
 
-\section{Steganalysis evaluation}\label{sec:eval-steg}
+\subsection{Steganalysis evaluation}\label{sec:eval-steg}
 
 Classical targeted detectors compare each stego video with its exact cover
 (\cref{tab:steg-classical}). Neither the pairs-of-values attack nor the
@@ -202,7 +202,7 @@ detectors in each protocol, and ``folds'' is the range of that detector's
 $P_E$ over the held-out clips.}
 \label{tab:steg-overview}
 \small
-\input{../generated/tables/steg_overview}
+\resizebox{\linewidth}{!}{\input{../generated/tables/steg_overview}}
 \end{table}
 
 For magnitude carriers the best detector reaches a leave-one-clip-out $P_E$ of
@@ -225,7 +225,7 @@ coefficient and pixel features, carrier-comparison experiment of
 \label{fig:steganalysis}
 \end{figure}
 
-\section{Variants}\label{sec:variants}
+\subsection{Variants}\label{sec:variants}
 
 The core design covers Baseline CAVLC, all-intra streams and the opening
 proof, and four variants widen it (\cref{tab:variants}). None of them changes
@@ -267,7 +267,7 @@ the uniform cost (leave-one-clip-out $P_E$ \StcPeTexture{} against
 that keeps every $64\times64$ cell mean within tolerance is accepted, and its
 low-frequency watermark targets robustness rather than hiding.
 
-\section{Security tests}\label{sec:eval-security}
+\subsection{Security tests}\label{sec:eval-security}
 
 The attack suite (\cref{tab:attacks-run}) runs \AttackTotal{} cases against a
 registered stego video, namely \AttackControls{} honest controls that must be
@@ -285,7 +285,7 @@ reject both replay and tamper.
 (\src{benchmark/results/v3/attack\_suite.json}).}
 \label{tab:attacks-run}
 \small
-\input{../generated/tables/attacks}
+\resizebox{\linewidth}{!}{\input{../generated/tables/attacks}}
 \end{table}
 
 \begin{table}[ht]
@@ -297,7 +297,7 @@ video alone, replay rejected and tamper rejected.}
 \resizebox{\linewidth}{!}{\input{../generated/tables/system}}
 \end{table}
 
-\section{Comparison}\label{sec:eval-compare}
+\subsection{Comparison}\label{sec:eval-compare}
 
 \Cref{tab:comparison} sets the opening proof against other proof and signature
 systems, whose values come from different statements and hosts and are not
@@ -320,3 +320,36 @@ sampling, and its numbers were recorded on another host.}
 \small
 \resizebox{\linewidth}{!}{\input{../generated/tables/comparison}}
 \end{table}
+
+\subsection{Scope of the results}\label{sec:scope}
+
+These guarantees apply within a defined scope. The security claims of
+\cref{ch:security} are stated in the classical random-oracle model, in which
+the rewinding argument loses a square root, so that at $2^{64}$ hash queries
+the provable forgery bound is about $2^{-32}$, while the best known attacks
+cost more than $2^{128}$ quantum operations. The protocol and proofs follow
+published work but are the author's own and have not yet been reviewed
+externally, and three informational items of the specification review remain
+open, among them a single global commitment key and one unchecked citation. In in-band mode
+a valid proof shows knowledge of an opening rather than who embedded it, so
+registered mode is the one to use when provenance matters. The main mode binds
+every bit of the stream, so it verifies only when the file arrives unchanged,
+and the robust variant covers channels that re-encode at the cost of a
+semi-fragile binding. Statements about the content of the payload, such as the
+binary and range proofs of \Companion{} (Appendix B), are outside the scope of
+this report, although one system-mode run of \cref{tab:system} includes a
+range proof.
+
+The measurements were made on one host with a limited set of public sequences
+(\EvalClipsCif{} at CIF and \EvalClipsFourCif{} at 4CIF), encoded all-intra at
+fixed QP, so real videos with longer GOPs, other encoders or rate control may
+give different capacity and detectability. The steganalysis results describe
+parties that do not hold the synchronisation key and the feature-based
+detectors tested, which were trained on frames of a small set of clips.
+Packed T1 carriers were detected, so the covertness figures refer to magnitude,
+spread T1 or STC carriers. The running times reflect a pure-Python
+implementation that is not constant time, and the ffmpeg tools run with
+resource limits but without an operating-system sandbox, which is a deployment
+decision.
+
+\clearpage

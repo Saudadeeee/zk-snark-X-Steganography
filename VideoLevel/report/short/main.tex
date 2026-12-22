@@ -1,48 +1,54 @@
-\documentclass[11pt,a4paper,oneside]{report}
-% Short version of ../main.tex. It reuses the preamble, the cover, the
-% generated numbers and tables, and the figures of the long report.
-\input{../preamble}
-\graphicspath{{../figures/}}
+% Short version of ../main.tex in the HUST graduation thesis template
+% (thesis-config.cls, copied from ../GraduationThesisTemplate). It reuses the
+% generated numbers, tables and figures of the long report.
+\documentclass{thesis-config}
+\input{preamble-hust}
 
-\theoremstyle{plain}
-\newtheorem{claim}{Claim}[chapter]
-\crefname{claim}{Claim}{Claims}
-
-\newcommand{\ReportKind}{PROJECT REPORT}
-\newcommand{\ReportTitle}{In-Band Lattice-Based Zero-Knowledge Proofs\\for H.264 Video Steganography}
-\newcommand{\ReportSubtitle}{A lattice-based zero-knowledge proof hidden in the video and verified from the stego video alone}
-\newcommand{\StudentName}{Đặng Nhật Minh}
-\newcommand{\StudentID}{20224444}
-\newcommand{\SupervisorName}{Dr. Tạ Thị Kim Huệ}
-\newcommand{\ReportDate}{December 2026}
-
-% The long report, cited for full proofs and detailed tables.
-\newcommand{\Companion}{the companion technical report}
-
-\hypersetup{pdftitle={In-Band Lattice-Based Zero-Knowledge Proofs for H.264 Video Steganography},
-            pdfauthor={Dang Nhat Minh}}
+%----- PERSONAL INFORMATION -----
+% Fields in square brackets are placeholders for the student to fill in.
+\title{In-Band Lattice-Based Zero-Knowledge Proofs for H.264 Video Steganography}
+\author{Đặng Nhật Minh -- 20224444}
+\authoremail{[email]@sis.hust.edu.vn}
+\specialization{[Ngành]}
+\major{[Chuyên ngành]}
+\universitycity{HÀ NỘI}
+\university{ĐẠI HỌC BÁCH KHOA HÀ NỘI}
+\school{Điện - Điện tử}
+\department{[Bộ môn]}
+\advisor{TS. Tạ Thị Kim Huệ}
+\degree{Đồ án tốt nghiệp}
+\degreemonth{12}
+\degreeyear{2026}
 
 \input{../generated/numbers}
 
 \begin{document}
-
-\pagenumbering{roman}
-\input{../frontmatter/cover}
-\input{frontmatter/abstract}
-\tableofcontents
-\listoffigures
-\listoftables
-
-\cleardoublepage
-\pagenumbering{arabic}
-\input{chapters/1_introduction}
-\input{chapters/2_background}
-\input{chapters/3_design}
-\input{chapters/4_security}
-\input{chapters/5_evaluation}
-\input{chapters/6_conclusion}
-
-\bibliographystyle{unsrtnat}
-\bibliography{../../docs/proofs/references}
-
+    % FRONT MATTER
+    \hypersetup{pageanchor=false}
+    \maketitle
+    \maketitle
+    \input{frontmatter/NhiemVuDoAnTotNghiep}
+    \input{frontmatter/PhieuDanhGiaCanBoPhanBien}
+    \input{frontmatter/declaration}
+    \input{frontmatter/abstract}
+    \addtocontents{toc}{\protect\thispagestyle{empty}}
+    \tableofcontents
+    \thispagestyle{empty}
+    \thesisbreak
+    \thesispagenumbering{roman}
+    \hypersetup{pageanchor=true}
+    \input{frontmatter/abbreviations}
+    \input{frontmatter/lists}
+    \thesispagenumbering{arabic}
+    % BODY
+    \input{chapters/1_introduction}
+    \input{chapters/2_background}
+    \input{chapters/3_design}
+    \input{chapters/4_security}
+    \input{chapters/5_evaluation}
+    % END MATTER
+    \input{chapters/6_conclusion}
+    \phantomsection\addcontentsline{toc}{section}{\numberline{}REFERENCES}
+    \bibliographystyle{IEEEtran}
+    \bibliography{../../docs/proofs/references}
 \end{document}

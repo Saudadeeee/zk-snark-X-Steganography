@@ -1,4 +1,4 @@
-\chapter{System Model and Design}\label{ch:design}
+\chapterEN{3}{SYSTEM MODEL AND DESIGN}\label{ch:design}
 
 This chapter fixes the parties, what a valid stego video proves and what the
 adversary may try, and then describes how a proof is placed inside an H.264
@@ -8,7 +8,7 @@ configuration alone. The protocol is specified in
 \texttt{embed\_video\_proof} and \texttt{verify\_video\_proof} in
 \src{src/lattice\_zk/video\_pipeline.py}.
 
-\section{Roles and flow}\label{sec:roles}
+\subsection{Roles and flow}\label{sec:roles}
 
 Three parties take part (\cref{fig:roles}). The \emph{issuer} owns an
 ML-DSA-65 key and publishes a signed relation registry, which lists the
@@ -40,16 +40,17 @@ randomness.}
 \label{fig:roles}
 \end{figure}
 
-\section{What an accepted video establishes}\label{sec:proven}
+\subsection{What an accepted video establishes}\label{sec:proven}
 
 A proof is a Fiat--Shamir-with-aborts proof of knowledge of an opening of a
 BDLOP commitment $t=(t_1,t_2)$. The statement $x$ of \cref{eq:statement} enters
 the Fiat--Shamir hash, so the proof holds for that $x$ only,
 \begin{equation}\label{eq:relation}
+\begin{gathered}
 \mathcal{R}_x=\Bigl\{\,t \;;\; (\bar r, f)\ \Big|\
-f\in\Cdiff,\ \infnorm{\bar r}\le 2B,\ f\,t_1=B_1\bar r \Bigr\},
-\qquad
+f\in\Cdiff,\ \infnorm{\bar r}\le 2B,\ f\,t_1=B_1\bar r \Bigr\},\\
 h=\Hash_{\mathrm{FS}}\bigl(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w\bigr),
+\end{gathered}
 \end{equation}
 where $\Cdiff$ is the set of differences of two challenges and $(\bar r,f)$ is
 a \emph{relaxed opening}, which fixes the single message
@@ -83,7 +84,7 @@ Whether a person stands behind a credential beyond the issuer's vetting. \\
 \end{tabularx}
 \end{table}
 
-\section{Adversary}\label{sec:adversary}
+\subsection{Adversary}\label{sec:adversary}
 
 The adversary is a classical probabilistic algorithm that controls every
 channel, chooses covers and payloads, and knows the synchronisation key, since
@@ -117,7 +118,7 @@ Detect that a video carries a proof & Not a cryptographic property, measured & \
 \end{tabularx}
 \end{table}
 
-\section{Modes and channels}\label{sec:modes}
+\subsection{Modes and channels}\label{sec:modes}
 
 Two choices are independent, namely where the commitment lives and how
 freshness is enforced (\cref{tab:modes}). In \emph{in-band} mode the
@@ -155,7 +156,7 @@ Edited or cut video & no & none, both modes reject by design \\
 \end{tabularx}
 \end{table}
 
-\section{Why a proof and not a signature}\label{sec:baselines}
+\subsection{Why a proof and not a signature}\label{sec:baselines}
 
 Two simpler constructions give some of the facts of \cref{tab:proven}
 (\cref{tab:baselines}). In registered mode a holder signature over the same
@@ -191,7 +192,7 @@ later be disclosed without handing over its opening or linked across videos
 without being revealed, as in the example of \cref{sec:problem}, and these are
 the uses behind the zero-knowledge requirement of \cref{tab:requirements}.
 
-\section{Embedding and verification pipelines}\label{sec:pipelines}
+\subsection{Embedding and verification pipelines}\label{sec:pipelines}
 
 Both pipelines run the same carrier analysis on the same bitstream syntax
 (\cref{fig:pipelines}), so the verifier re-derives every value the prover
@@ -264,7 +265,7 @@ since the verifier recomputes it.}
 \label{fig:pipelines}
 \end{figure}
 
-\section{Statement and identifiers}\label{sec:statement}
+\subsection{Statement and identifiers}\label{sec:statement}
 
 The Fiat--Shamir statement is a fixed-width encoding in which every digest is
 32 bytes,
@@ -308,7 +309,7 @@ Because identifiers never hash module paths or class names, the code can be
 reorganised without changing any of them, and known-answer tests
 (\src{research/bdlop\_params/kat\_v3.json}) pin their bytes.
 
-\section{Envelope and two-pass embedding}\label{sec:two-pass}
+\subsection{Envelope and two-pass embedding}\label{sec:two-pass}
 
 The proof travels in an \emph{envelope}, which is split into \emph{chunks},
 one per carrying segment (\cref{fig:envelope}). The verifier re-splits the
@@ -320,7 +321,7 @@ any value from the envelope length to 65\,535.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[x=1mm,y=1mm,every node/.append style={font=\scriptsize}]
+\begin{tikzpicture}[x=0.96mm,y=1mm,every node/.append style={font=\scriptsize}]
   \node[anchor=south west,font=\small\bfseries] at (0,31) {ZKLB (in-band), \SizeEnvInBand~B};
   \foreach \x/\w/\t in {0/11/{"ZKLB"},11/6/{v},17/14/{$\mathit{pid}$},31/14/{$\mathit{sc}$},45/50/{commitment $t$ (\SizeCommitment~B)},95/55/{opening proof $\pi$ (\SizeOpeningProof~B)}}
     \node[field,minimum width=\w mm,anchor=south west] at (\x,24) {\t};
@@ -361,7 +362,7 @@ real envelope has the placeholder's length before patching.}
 \label{fig:twopass}
 \end{figure}
 
-\section{Carriers and blind synchronisation}\label{sec:carriers}
+\subsection{Carriers and blind synchronisation}\label{sec:carriers}
 
 A \emph{carrier} is one bit of a CAVLC-coded luma $4\times4$ block of an IDR
 slice that can be changed without changing anything else in the bitstream
@@ -410,18 +411,20 @@ $\mathrm{SHA\text{-}256}(\text{domain}\,\|\,\mathit{pid}\,\|\,\mathit{prof})$
 so that anyone holding the registry can verify. The implementation reads the
 key from \texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}.
 
-\section{Canonical video digest}\label{sec:digest}
+\subsection{Canonical video digest}\label{sec:digest}
 
 The proof must bind the video while the envelope bits are inside it, so the
 digest normalises exactly the carriers. With $L$ segments of $F$ frames, of
 which the first $C$ carry chunks (codec policy v2),
 \begin{align}
 d_i &= \begin{cases}
-  \mathrm{SHA\text{-}256}\bigl(\text{tagged NAL serialisation with every carrier set to a fixed value}\bigr) & i<C,\\
+  \mathrm{SHA\text{-}256}\bigl(N_i\bigr) & i<C,\\
   \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\mathrm{len}\,\|\,\text{segment bytes}\bigr) & i\ge C,
 \end{cases}\\
-D &= \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\text{rule}\,\|\,F\,\|\,L\,\|\,C\,\|\,(i\,\|\,\mathit{frames}_i\,\|\,\mathit{kind}_i\,\|\,d_i)_{i<L}\bigr).
+D &= \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\text{rule}\,\|\,F\,\|\,L\,\|\,C\,\|\,(i\,\|\,\mathit{frames}_i\,\|\,\mathit{kind}_i\,\|\,d_i)_{i<L}\bigr),
 \end{align}
+where $N_i$ is the tagged NAL serialisation of segment $i$ with every carrier
+set to a fixed value.
 Every other bit is bound, which includes headers, non-carrier NAL units, all
 RBSP bits of carrying IDR slices and the exact access-unit segmentation, which
 is checked byte by byte after \texttt{ffmpeg} splits the stream so that a
@@ -429,7 +432,7 @@ different splitter fails closed. A change to a non-carrier bit changes $D$,
 whereas a change to a carrier changes the envelope, and the verifier rejects
 both.
 
-\section{Registry, sessions and verification rules}\label{sec:rules}
+\subsection{Registry, sessions and verification rules}\label{sec:rules}
 
 The issuer signs the relation registry with ML-DSA-65, and the verifier checks
 the signature, the minimum epoch and that exactly one relation matches its
@@ -465,3 +468,5 @@ a rejection with a reason.
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\clearpage

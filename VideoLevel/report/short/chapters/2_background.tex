@@ -1,10 +1,10 @@
-\chapter{Background and Related Work}\label{ch:background}
+\chapterEN{2}{BACKGROUND AND RELATED WORK}\label{ch:background}
 
 This chapter gives the H.264 syntax that holds the carriers, the lattice
 problems and the commitment behind the proof, and the Fiat--Shamir-with-aborts
 technique, and then places the work among related systems.
 
-\section{H.264 intra coding and steganographic security}\label{sec:h264}
+\subsection{H.264 intra coding and steganographic security}\label{sec:h264}
 
 An H.264 stream \citep{ref:h264,ref:wiegand03} is a sequence of NAL units
 (\cref{fig:h264}). Parameter sets (SPS, PPS) describe the picture, and slices
@@ -77,7 +77,7 @@ payload that stays undetectable grows only with the square root of the amount
 of cover \citep{ref:ker06batch}, so a fixed-size envelope is harder to hide in
 a short clip.
 
-\section{Lattices, BDLOP commitments and ML-DSA}\label{sec:lattices}
+\subsection{Lattices, BDLOP commitments and ML-DSA}\label{sec:lattices}
 
 All arithmetic is in the ring
 \begin{equation}
@@ -101,9 +101,11 @@ The BDLOP scheme \citep{ref:bdlop} commits to a message $m\in\Rq$ with short
 randomness $r$. Its commitment key $(B_1,b_2)$ is expanded from a fixed public
 seed,
 \begin{equation}\label{eq:bdlop}
-B_1=[\,I_n\mid B_1'\,]\in\Rq^{n\times k},\quad
-b_2=[\,0^n\mid 1\mid b_2'\,]\in\Rq^{1\times k},\quad
+\begin{gathered}
+B_1=[\,I_n\mid B_1'\,]\in\Rq^{n\times k},\qquad
+b_2=[\,0^n\mid 1\mid b_2'\,]\in\Rq^{1\times k},\\
 \Com(m;r)=(t_1,t_2)=\bigl(B_1r,\ \langle b_2,r\rangle+m\bigr),
+\end{gathered}
 \end{equation}
 with $k=n+\lambda+1$ and $r\in S_1^k$, the vectors with coefficients in
 $\{-1,0,1\}$. The commitment is hiding because $t$ looks uniform under M-LWE,
@@ -116,7 +118,7 @@ ML-DSA-65, whose signatures are \SizeMldsaSixtyFive{} bytes. A signature
 authenticates data but is not zero-knowledge, and \cref{sec:baselines} shows
 when a proof is needed instead.
 
-\section{Zero knowledge and Fiat--Shamir with aborts}\label{sec:fs-bg}
+\subsection{Zero knowledge and Fiat--Shamir with aborts}\label{sec:fs-bg}
 
 A proof of knowledge convinces a verifier that the prover knows a witness,
 here an opening of $t$, and is expected to be complete (an honest prover is
@@ -161,21 +163,21 @@ is accepted with probability $\ParamAcceptance$.}
 \label{fig:aborts}
 \end{figure}
 
-\section{Related work}\label{sec:related}
+\subsection{Related work}\label{sec:related}
 
 Four lines of work meet in this project, namely compressed-domain video
 steganography, media provenance and watermarking, zero-knowledge proofs about
 media, and post-quantum proof systems. \Cref{tab:related} places them on the
 four properties that matter here.
 
-\newcommand{\Y}{\checkmark}
-\newcommand{\N}{$\times$}
-\newcommand{\Pa}{$\circ$}
+\newcommand{\tY}{\checkmark}
+\newcommand{\tN}{$\times$}
+\newcommand{\tP}{$\circ$}
 \begin{table}[ht]
 \centering
-\caption[Surveyed methods.]{Surveyed methods. \Y{} yes, \N{} no, \Pa{} partly
-or not claimed. PQ is \Y{} when every assumption is believed hard for quantum
-computers, whatever the proof model, and \Pa{} when one assumption is not. ``In
+\caption[Surveyed methods.]{Surveyed methods. \tY{} yes, \tN{} no, \tP{} partly
+or not claimed. PQ is \tY{} when every assumption is believed hard for quantum
+computers, whatever the proof model, and \tP{} when one assumption is not. ``In
 picture data'' means that the evidence travels inside the coded pictures. The
 notes come from different works and are not directly comparable.}
 \label{tab:related}
@@ -184,22 +186,22 @@ notes come from different works and are not directly comparable.}
 \toprule
 Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Survives\\re-encoding} & Note \\
 \midrule
-\textbf{This work} & \Y & \Y & \Y & \N & \SizeEnvRegistered~B envelope \\
-This work, robust variant (\cref{sec:variants}) & \Y & \Y & \Y & \Pa & same envelope, x264/x265 CRF $\le23$ \\
+\textbf{This work} & \tY & \tY & \tY & \tN & \SizeEnvRegistered~B envelope \\
+This work, robust variant (\cref{sec:variants}) & \tY & \tY & \tY & \tP & same envelope, x264/x265 CRF $\le23$ \\
 \addlinespace
-C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \N & signed manifest in metadata \\
-Video Seal \citep{ref:videoseal} & \N & \N & \Y & \Y & neural watermark, no cryptography \\
-H.264 hiding without drift \citep{ref:ma10drift} & \N & \N & \Y & \N & bits in intra coefficients \\
-STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \N & \N & \Y & \N & adaptive embedding, images \\
-ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \N & \SizeMldsaSixtyFive~B, beside the video \\
-ZK watermark detection \citep{ref:adelsbach} & \N & \Y & \Y & \Pa & interactive, about the watermark \\
+C2PA content credentials \citep{ref:c2pa} & \tN & \tN & \tN & \tN & signed manifest in metadata \\
+Video Seal \citep{ref:videoseal} & \tN & \tN & \tY & \tY & neural watermark, no cryptography \\
+H.264 hiding without drift \citep{ref:ma10drift} & \tN & \tN & \tY & \tN & bits in intra coefficients \\
+STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \tN & \tN & \tY & \tN & adaptive embedding, images \\
+ML-DSA signature file \citep{ref:fips204} & \tY & \tN & \tN & \tN & \SizeMldsaSixtyFive~B, beside the video \\
+ZK watermark detection \citep{ref:adelsbach} & \tN & \tY & \tY & \tP & interactive, about the watermark \\
 \addlinespace
-PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \Pa & \Y & \N & \Pa & proofs about permitted image edits \\
-Eva \citep{ref:eva} & \N & \Y & \N & \Pa & H.264 provenance, elliptic-curve folding \\
-Groth16 \citep{ref:groth16} & \N & \Y & \N & \N & \SizeGroth~B, trusted setup per circuit \\
+PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \tP & \tY & \tN & \tP & proofs about permitted image edits \\
+Eva \citep{ref:eva} & \tN & \tY & \tN & \tP & H.264 provenance, elliptic-curve folding \\
+Groth16 \citep{ref:groth16} & \tN & \tY & \tN & \tN & \SizeGroth~B, trusted setup per circuit \\
 \addlinespace
-LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \Y & \Y & -- & -- & general lattice proofs, tens of kB \\
-STARK \citep{ref:stark} & \Y & \Y & -- & -- & hash-based, tens of kB or more \\
+LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \tY & \tY & -- & -- & general lattice proofs, tens of kB \\
+STARK \citep{ref:stark} & \tY & \tY & -- & -- & hash-based, tens of kB or more \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -247,3 +249,5 @@ Among the surveyed methods, only this work is post-quantum, zero-knowledge and
 inside the picture data at the same time. Its main mode suits channels that
 deliver the file unchanged, and its robust variant (\cref{sec:variants})
 covers channels that re-encode.
+
+\clearpage
