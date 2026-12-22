@@ -30,9 +30,12 @@ signature, contents, abbreviations, lists, five numbered chapters
 references (IEEEtran). "Scope of the results" is the last section of
 Chapter 5. With 13 pt type the body is 32 pages.
 
-Placeholders in square brackets on the cover (email, Ngành, Chuyên ngành, Bộ
-môn), in the declaration (use of AI tools) and in the abstract (knowledge and
-skills gained) are for the student. The two form files give overfull-box
+The cover shows the student email and the programme (Ngành Hệ thống nhúng
+thông minh và IoT). It has no specialisation line and no department row,
+since a bachelor's graduation project has neither; `preamble-hust.tex`
+redefines `\maketitle` for this. Placeholders in square brackets remain in
+the declaration (use of AI tools) and in the abstract (knowledge and skills
+gained), and are for the student. The two form files give overfull-box
 warnings that come from the template itself.
 
 ## Build layout

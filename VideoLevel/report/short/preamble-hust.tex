@@ -44,6 +44,27 @@
 \crefname{subsubsection}{Section}{Sections}
 \crefname{equation}{Equation}{Equations}
 
+% ---------------------------------------------------------------- cover
+% The class's \maketitle without the "chuyên ngành" line and the "Bộ môn" row,
+% which a bachelor's graduation thesis does not have. The rest is unchanged.
+\makeatletter
+\renewcommand{\maketitle}{%
+    \@coverhead
+        \vspace{2em}
+        \textbf{\fontsize{11pt}{0pt}\selectfont \@author\\}
+        \vspace{1ex}
+        {\fontsize{14pt}{0pt}\selectfont \href{mailto:\@authoremail}{\@authoremail}}\\
+        \vspace{1em}
+        \textbf{\fontsize{14pt}{0pt}\selectfont \@specialization\\}
+        \vspace{5em}
+        \begin{tabular}{  l  l  r }
+            \textbf{Giảng viên hướng dẫn:}&\@advisor& \fontsize{10pt}{0pt}\selectfont \stackon{Chữ ký của GVHD}{\rule{4cm}{0.4pt}} \\ [3em]
+            \textbf{Trường:}&\multicolumn{2}{l}{\@school}\\
+        \end{tabular}
+    \@coverfoot
+}
+\makeatother
+
 % ---------------------------------------------------------------- claims
 \newtheorem{claim}{Claim}[section]
 \crefname{claim}{Claim}{Claims}
