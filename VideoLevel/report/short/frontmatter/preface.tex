@@ -1,0 +1,25 @@
+% LỜI NÓI ĐẦU of the template: the context and aim of the project in one or
+% two pages, with any acknowledgements at the end.
+\section*{\centering PREFACE}
+\thispagestyle{empty}
+
+Steganography hides a message inside an ordinary file, such as a video, so
+that a third party does not notice that a message exists. A receiver of such
+a file, for instance a newsroom that receives a video from a source, often
+needs to know more than the message itself. It needs to know that the message
+satisfies a statement, for example that it is a credential registered by a
+trusted issuer and made for this video and this request, and it should learn
+this without learning the message. Zero-knowledge proofs give this property,
+and constructions based on lattices keep it against an adversary with a
+quantum computer.
+
+This project combines the two. It carries a lattice-based zero-knowledge proof
+inside an H.264 video and verifies the proof from the stego video alone, with
+no side file and no access to the original cover. The aim is a working system
+whose security rests on stated assumptions and whose cost and detectability
+are measured on public test videos. Chapter~1 states the problem and the
+requirements in detail.
+
+\emph{[Acknowledgements, to be written by the student.]}
+
+\clearpage

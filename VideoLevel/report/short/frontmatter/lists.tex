@@ -1,18 +1,8 @@
-% List of figures and list of tables, in the form of the template
-% (MoDau/DanhMucHinhVe.tex and MoDau/DanhMucBangBieu.tex).
-\phantomsection
-{
-    \let\oldnumberline\numberline%
-    \renewcommand{\numberline}{\figurename~\oldnumberline}%
-    \listoffigures%
-}
-\addcontentsline{toc}{section}{\numberline {} LIST OF FIGURES}
+% List of figures and list of tables, as in the template. The entries carry
+% the prefix "Figure"/"Table" through \DeclareTOCStyleEntry in the preamble.
+\listoffigures
+\phantomsection\addcontentsline{toc}{section}{\numberline{}LIST OF FIGURES}
 \clearpage
-\phantomsection
-{
-    \let\oldnumberline\numberline%
-    \renewcommand{\numberline}{\tablename~\oldnumberline}%
-    \listoftables%
-}
-\addcontentsline{toc}{section}{\numberline {} LIST OF TABLES}
+\listoftables
+\phantomsection\addcontentsline{toc}{section}{\numberline{}LIST OF TABLES}
 \clearpage

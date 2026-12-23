@@ -1,35 +1,92 @@
-% Additions to thesis-config.cls (the HUST template, copied unchanged from
-% ../GraduationThesisTemplate). The class sets page, fonts, spacing, headings,
-% captions and the cover; this file adds what the report needs on top and
-% switches the class's Vietnamese labels to English, since the body is
-% English. To go back to Vietnamese labels, delete the block "English labels".
+% Preamble of the short report, following the HUST graduation project template
+% in ../TrueThesisTemplate/BuiVanAnh_Abstract.tex. The block "Template" copies
+% that file's settings (page, fonts, spacing, headings, captions, lists,
+% theorem numbering); the blocks after it add what this report needs. The body
+% is English, so the block "English labels" replaces the template's Vietnamese
+% names; delete that block to go back to them.
+
+% ---------------------------------------------------------------- Template
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{url}
+\usepackage[paperheight=29.7cm,paperwidth=21cm,right=2cm,left=3cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{mathptmx}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{titlesec}
+% The template sets secnumdepth to 4, which would number the run-in
+% \paragraph heads of Chapters 3 and 4 as "3.4.0.1"; 3 keeps them plain.
+\setcounter{secnumdepth}{3}
+\titlespacing*{\section}{0pt}{0pt}{30pt}
+\titlespacing*{\subsection}{0pt}{10pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{0pt}
+\titleformat*{\section}{\fontsize{16pt}{0pt}\selectfont \bfseries}
+\titleformat*{\subsection}{\fontsize{14pt}{0pt}\selectfont \bfseries}
+\titleformat*{\subsubsection}{\fontsize{13pt}{0pt}\selectfont \bfseries \itshape}
+\titleformat*{\paragraph}{\fontsize{13pt}{0pt}\selectfont \itshape}
+\usepackage{indentfirst}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\renewcommand{\baselinestretch}{1.2}
+
+\usepackage[labelfont=bf]{caption}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\captionsetup[figure]{labelsep=space}
+\captionsetup[table]{labelsep=space}
+\usepackage{ragged2e}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{tabularx}
+\usepackage{tocbasic}
+\usepackage{enumitem}
+\setlist{nosep}
+\newcommand\entrynumberwithprefix[2]{#1\enspace#2}
+\DeclareTOCStyleEntry[entrynumberformat=\entrynumberwithprefix{\figurename},dynnumwidth]{tocline}{figure}
+\DeclareTOCStyleEntry[entrynumberformat=\entrynumberwithprefix{\tablename},dynnumwidth]{tocline}{table}
+\usepackage{anyfontsize}
+
+% ---------------------------------------------------------------- English labels
+% The template's names are MỤC LỤC, DANH MỤC HÌNH VẼ, DANH MỤC BẢNG BIỂU,
+% TÀI LIỆU THAM KHẢO, Hình and Bảng; it sets the caption names in 12 pt.
+\renewcommand{\figurename}{\fontsize{12pt}{0pt}\selectfont Figure}
+\renewcommand{\tablename}{\fontsize{12pt}{0pt}\selectfont Table}
+\renewcommand{\contentsname}{\centering TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{\centering LIST OF FIGURES}
+\renewcommand{\listtablename}{\centering LIST OF TABLES}
+\renewcommand{\refname}{\centering REFERENCES}
 
 % ---------------------------------------------------------------- packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
 \usepackage{microtype}
 \usepackage{mathtools}
 \usepackage{bm}
 \usepackage{makecell}
 \usepackage{xcolor}
-\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds,decorations.pathreplacing}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric,backgrounds,decorations.pathreplacing}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[capitalise,noabbrev]{cleveref}
 \graphicspath{{../figures/}}
+% Hyperref anchors must carry the chapter, since the counters restart in
+% every chapter; the long words of file names and URLs need some stretch.
+\renewcommand{\theHequation}{\thesection.\arabic{equation}}
+\renewcommand{\theHfigure}{\thesection.\arabic{figure}}
+\renewcommand{\theHtable}{\thesection.\arabic{table}}
+\setlength{\emergencystretch}{2em}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
-% ---------------------------------------------------------------- English labels
-\renewcommand{\contentsname}{\centering TABLE OF CONTENTS}
-\renewcommand{\listfigurename}{\centering LIST OF FIGURES}
-\renewcommand{\listtablename}{\centering LIST OF TABLES}
-\renewcommand{\refname}{\centering REFERENCES}
-\renewcommand{\figurename}{Figure}
-\renewcommand{\tablename}{Table}
-\floatname{algorithm}{Algorithm}
-\makeatletter
-\def\tagform@#1{\maketag@@@{\textit{\fontsize{12pt}{0}\selectfont Eq. #1}}}
-\makeatother
-
-% \chapterEN{n}{TITLE}: the class's \chaptercustom with "CHAPTER" for "CHƯƠNG".
-% Label a chapter with \label[chapter]{...} so that \cref prints "Chapter".
+% ---------------------------------------------------------------- chapters
+% \chapterEN{n}{TITLE} writes the template's chapter heading
+% (\section*{\centering CHƯƠNG n. TITLE} with a contents entry) with
+% "CHAPTER", and resets the counters numbered by chapter. Label a chapter with
+% \label[chapter]{...} so that \cref prints "Chapter".
 \newcommand{\chapterEN}[2]{%
     \setcounter{section}{\numexpr#1-1\relax}%
     \refstepcounter{section}%
@@ -38,6 +95,10 @@
     \setcounter{figure}{0}%
     \setcounter{table}{0}%
     \setcounter{equation}{0}}
+% Unnumbered front and end headings, centred, with a contents entry.
+\newcommand{\frontsection}[1]{%
+    \phantomsection\section*{\centering #1}%
+    \addcontentsline{toc}{section}{\numberline{}#1}}
 \crefname{chapter}{Chapter}{Chapters}
 \crefname{section}{Chapter}{Chapters}
 \crefname{subsection}{Section}{Sections}
@@ -45,27 +106,54 @@
 \crefname{equation}{Equation}{Equations}
 
 % ---------------------------------------------------------------- cover
-% The class's \maketitle without the "chuyên ngành" line and the "Bộ môn" row,
-% which a bachelor's graduation thesis does not have. The rest is unchanged.
-\makeatletter
-\renewcommand{\maketitle}{%
-    \@coverhead
-        \vspace{2em}
-        \textbf{\fontsize{11pt}{0pt}\selectfont \@author\\}
-        \vspace{1ex}
-        {\fontsize{14pt}{0pt}\selectfont \href{mailto:\@authoremail}{\@authoremail}}\\
-        \vspace{1em}
-        \textbf{\fontsize{14pt}{0pt}\selectfont \@specialization\\}
-        \vspace{5em}
-        \begin{tabular}{  l  l  r }
-            \textbf{Giảng viên hướng dẫn:}&\@advisor& \fontsize{10pt}{0pt}\selectfont \stackon{Chữ ký của GVHD}{\rule{4cm}{0.4pt}} \\ [3em]
-            \textbf{Trường:}&\multicolumn{2}{l}{\@school}\\
-        \end{tabular}
-    \@coverfoot
-}
-\makeatother
+% The template's title page: a double frame, the university and school, the
+% logo, the title and a table of names. \coverpage{} gives the first cover,
+% \coverpage{\coverreviewer} the inner cover with a "Cán bộ phản biện" row.
+\newcommand{\coverframe}{%
+    \begin{tikzpicture}[overlay,remember picture]
+    \draw [line width=3pt]
+        ($ (current page.north west) + (3.0cm,-2.0cm) $)
+        rectangle
+        ($ (current page.south east) + (-2.0cm,2.5cm) $);
+    \draw [line width=0.5pt]
+        ($ (current page.north west) + (3.1cm,-2.1cm) $)
+        rectangle
+        ($ (current page.south east) + (-2.1cm,2.6cm) $);
+    \end{tikzpicture}}
+\newcommand{\coverreviewer}{\\[6pt] Cán bộ phản biện: & }
+\newcommand{\coverpage}[1]{%
+    \thispagestyle{empty}%
+    \coverframe
+    \begin{center}
+    \vspace*{-0.5cm}{\fontsize{13pt}{16pt}\selectfont ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
+    \textbf{\fontsize{16pt}{20pt}\selectfont TRƯỜNG ĐIỆN - ĐIỆN TỬ}\\[0.5cm]
+    \includegraphics[height=2.26cm,width=1.53cm]{Images/logoBk.png}\\[1.5cm]
+    {\fontsize{24pt}{28pt}\selectfont ĐỒ ÁN}\\[12pt]
+    \textbf{\fontsize{32pt}{38pt}\selectfont TỐT NGHIỆP ĐẠI HỌC}
+    \end{center}
+    \vspace{0.8cm}
+    \noindent\hspace*{12pt}\textbf{\fontsize{14pt}{17pt}\selectfont Đề tài:}
+    \begin{center}
+    {\bfseries\fontsize{20pt}{26pt}\selectfont IN-BAND LATTICE-BASED\\
+        ZERO-KNOWLEDGE PROOFS FOR\\ H.264 VIDEO STEGANOGRAPHY\par}
+
+    \vspace{1.5cm}
+    {\fontsize{14pt}{17pt}\selectfont
+    \begin{tabular}{l l}
+    Sinh viên thực hiện: & ĐẶNG NHẬT MINH \\[6pt]
+                         & MSSV: 20224444 \\[6pt]
+                         & Ngành Hệ thống nhúng thông minh và IoT \\[6pt]
+    Giảng viên hướng dẫn: & TS. TẠ THỊ KIM HUỆ
+    #1
+    \end{tabular}}
+
+    \vfill
+    {\fontsize{14pt}{17pt}\selectfont Hà Nội, 12-2026}
+    \end{center}
+    \clearpage}
 
 % ---------------------------------------------------------------- claims
+% Numbered by chapter, as the template numbers definitions and theorems.
 \newtheorem{claim}{Claim}[section]
 \crefname{claim}{Claim}{Claims}
 \newenvironment{argument}{\par\noindent\textit{Argument.}\ }{\hfill$\square$\par}

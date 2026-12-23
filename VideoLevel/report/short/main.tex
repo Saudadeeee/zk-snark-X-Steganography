@@ -1,42 +1,27 @@
-% Short version of ../main.tex in the HUST graduation thesis template
-% (thesis-config.cls, copied from ../GraduationThesisTemplate). It reuses the
-% generated numbers, tables and figures of the long report.
-\documentclass{thesis-config}
+% Short version of ../main.tex in the HUST graduation project template
+% (../TrueThesisTemplate/BuiVanAnh_Abstract.tex). It reuses the generated
+% numbers, tables and figures of the long report.
+\documentclass{article}
 \input{preamble-hust}
-
-%----- PERSONAL INFORMATION -----
-\title{In-Band Lattice-Based Zero-Knowledge Proofs for H.264 Video Steganography}
-\author{Đặng Nhật Minh -- 20224444}
-\authoremail{minhdn.224444@sis.hust.edu.vn}
-\specialization{Ngành Hệ thống nhúng thông minh và IoT}
-\universitycity{HÀ NỘI}
-\university{ĐẠI HỌC BÁCH KHOA HÀ NỘI}
-\school{Điện - Điện tử}
-\advisor{TS. Tạ Thị Kim Huệ}
-\degree{Đồ án tốt nghiệp}
-\degreemonth{12}
-\degreeyear{2026}
-
 \input{../generated/numbers}
 
 \begin{document}
-    % FRONT MATTER
+    % FRONT MATTER: no page numbers up to the contents, as in the template
     \hypersetup{pageanchor=false}
-    \maketitle
-    \maketitle
-    \input{frontmatter/NhiemVuDoAnTotNghiep}
-    \input{frontmatter/PhieuDanhGiaCanBoPhanBien}
+    \coverpage{}
+    \coverpage{\coverreviewer}
+    \input{frontmatter/preface}
     \input{frontmatter/declaration}
-    \input{frontmatter/abstract}
     \addtocontents{toc}{\protect\thispagestyle{empty}}
     \tableofcontents
     \thispagestyle{empty}
-    \thesisbreak
-    \thesispagenumbering{roman}
+    \clearpage
     \hypersetup{pageanchor=true}
+    \pagenumbering{roman}
     \input{frontmatter/abbreviations}
     \input{frontmatter/lists}
-    \thesispagenumbering{arabic}
+    \input{frontmatter/abstract}
+    \pagenumbering{arabic}
     % BODY
     \input{chapters/1_introduction}
     \input{chapters/2_background}

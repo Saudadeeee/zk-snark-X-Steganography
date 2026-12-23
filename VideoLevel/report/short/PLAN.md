@@ -14,29 +14,35 @@ and is cited as the companion technical report.
   repository. The table at the end of this file maps each long-report item to
   its fate.
 
-## HUST template (2026-12-22)
+## HUST template (2026-12-23)
 
-The report uses the school's template, `thesis-config.cls`, copied unchanged
-from `report/GraduationThesisTemplate/` together with its logo and the two form
-pages (`frontmatter/NhiemVuDoAnTotNghiep.tex`,
-`frontmatter/PhieuDanhGiaCanBoPhanBien.tex`). `preamble-hust.tex` adds the
-packages, colours, notation and TikZ styles of the long report and switches
-the class's Vietnamese labels to English, because the body is English; the
-cover and the forms stay in Vietnamese. Structure follows the template:
-cover twice, task form, evaluation forms, declaration, abstract with
-signature, contents, abbreviations, lists, five numbered chapters
-(`\chapterEN`, sections are `\subsection`), an unnumbered Conclusion
-(general conclusion, future work, data and code availability) and the
-references (IEEEtran). "Scope of the results" is the last section of
-Chapter 5. With 13 pt type the body is 32 pages.
+The report follows the school's graduation project template in
+`report/TrueThesisTemplate/BuiVanAnh_Abstract.tex`, which replaces the earlier
+`report/GraduationThesisTemplate/` class. The template is a plain `article`
+file, so `preamble-hust.tex` copies its settings (13 pt Times, A4 with margins
+left 3 / right 2 / top 2 / bottom 2.5 cm, line spacing 1.2, indent 1 cm, the
+heading sizes, captions numbered by chapter, list entries prefixed with
+Figure/Table) and adds the packages, colours, notation and TikZ styles of the
+long report. Two departures are deliberate: `secnumdepth` is 3, not 4, so the
+run-in `\paragraph` heads stay unnumbered, and the labels are English because
+the body is English (one block in the preamble switches them back).
 
-The cover shows the student email and the programme (Ngành Hệ thống nhúng
-thông minh và IoT). It has no specialisation line and no department row,
-since a bachelor's graduation project has neither; `preamble-hust.tex`
-redefines `\maketitle` for this. Placeholders in square brackets remain in
-the declaration (use of AI tools) and in the abstract (knowledge and skills
-gained), and are for the student. The two form files give overfull-box
-warnings that come from the template itself.
+Structure follows the template: the framed cover and the inner cover with a
+"Cán bộ phản biện" row (`\coverpage`), preface, declaration, contents, then in
+roman numbering the abbreviations, the lists and the abstract in Vietnamese and
+English, then five numbered chapters (`\chapterEN`, sections are
+`\subsection`), an unnumbered Conclusion (general conclusion, future work, data
+and code availability) and the references (IEEEtran). The task and evaluation
+forms of the earlier template are gone, since the new template has none. The
+logo is `Images/logoBk.png` from the template. The body runs from page 1 to the
+Conclusion on page 32, with the references on page 33.
+
+The cover gives "ĐẠI HỌC BÁCH KHOA HÀ NỘI / TRƯỜNG ĐIỆN - ĐIỆN TỬ" (the current
+names, where the template sample has the older ones), the student, the student
+ID, the programme (Ngành Hệ thống nhúng thông minh và IoT) and the supervisor.
+Placeholders in square brackets remain for the student: the class in the
+declaration, the statement on the use of AI tools in the declaration, and the
+acknowledgements in the preface.
 
 ## Build layout
 
