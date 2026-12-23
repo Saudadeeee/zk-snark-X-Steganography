@@ -2,8 +2,9 @@
 % in ../TrueThesisTemplate/BuiVanAnh_Abstract.tex. The block "Template" copies
 % that file's settings (page, fonts, spacing, headings, captions, lists,
 % theorem numbering); the blocks after it add what this report needs. The body
-% is English, so the block "English labels" replaces the template's Vietnamese
-% names; delete that block to go back to them.
+% and all labels are English, so the block "English labels" replaces the
+% template's Vietnamese names and the cover is in English (the school line is
+% 14 pt, not 16 pt, so that its English name fits on one line).
 
 % ---------------------------------------------------------------- Template
 \usepackage[fontsize=13pt]{scrextend}
@@ -108,7 +109,7 @@
 % ---------------------------------------------------------------- cover
 % The template's title page: a double frame, the university and school, the
 % logo, the title and a table of names. \coverpage{} gives the first cover,
-% \coverpage{\coverreviewer} the inner cover with a "Cán bộ phản biện" row.
+% \coverpage{\coverreviewer} the inner cover with a "Reviewer" row.
 \newcommand{\coverframe}{%
     \begin{tikzpicture}[overlay,remember picture]
     \draw [line width=3pt]
@@ -120,19 +121,19 @@
         rectangle
         ($ (current page.south east) + (-2.1cm,2.6cm) $);
     \end{tikzpicture}}
-\newcommand{\coverreviewer}{\\[6pt] Cán bộ phản biện: & }
+\newcommand{\coverreviewer}{\\[6pt] Reviewer: & }
 \newcommand{\coverpage}[1]{%
     \thispagestyle{empty}%
     \coverframe
     \begin{center}
-    \vspace*{-0.5cm}{\fontsize{13pt}{16pt}\selectfont ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
-    \textbf{\fontsize{16pt}{20pt}\selectfont TRƯỜNG ĐIỆN - ĐIỆN TỬ}\\[0.5cm]
+    \vspace*{-0.5cm}{\fontsize{13pt}{16pt}\selectfont HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}\\
+    \textbf{\fontsize{14pt}{18pt}\selectfont SCHOOL OF ELECTRICAL AND ELECTRONIC ENGINEERING}\\[0.5cm]
     \includegraphics[height=2.26cm,width=1.53cm]{Images/logoBk.png}\\[1.5cm]
-    {\fontsize{24pt}{28pt}\selectfont ĐỒ ÁN}\\[12pt]
-    \textbf{\fontsize{32pt}{38pt}\selectfont TỐT NGHIỆP ĐẠI HỌC}
+    {\fontsize{24pt}{28pt}\selectfont BACHELOR'S}\\[12pt]
+    \textbf{\fontsize{32pt}{38pt}\selectfont GRADUATION PROJECT}
     \end{center}
     \vspace{0.8cm}
-    \noindent\hspace*{12pt}\textbf{\fontsize{14pt}{17pt}\selectfont Đề tài:}
+    \noindent\hspace*{12pt}\textbf{\fontsize{14pt}{17pt}\selectfont Topic:}
     \begin{center}
     {\bfseries\fontsize{20pt}{26pt}\selectfont IN-BAND LATTICE-BASED\\
         ZERO-KNOWLEDGE PROOFS FOR\\ H.264 VIDEO STEGANOGRAPHY\par}
@@ -140,15 +141,15 @@
     \vspace{1.5cm}
     {\fontsize{14pt}{17pt}\selectfont
     \begin{tabular}{l l}
-    Sinh viên thực hiện: & ĐẶNG NHẬT MINH \\[6pt]
-                         & MSSV: 20224444 \\[6pt]
-                         & Ngành Hệ thống nhúng thông minh và IoT \\[6pt]
-    Giảng viên hướng dẫn: & TS. TẠ THỊ KIM HUỆ
+    Student:    & ĐẶNG NHẬT MINH \\[6pt]
+    Student ID: & 20224444 \\[6pt]
+    Programme:  & Smart Embedded Systems and IoT \\[6pt]
+    Supervisor: & Dr. TẠ THỊ KIM HUỆ
     #1
     \end{tabular}}
 
     \vfill
-    {\fontsize{14pt}{17pt}\selectfont Hà Nội, 12-2026}
+    {\fontsize{14pt}{17pt}\selectfont Hanoi, December 2026}
     \end{center}
     \clearpage}
 

@@ -24,11 +24,12 @@ left 3 / right 2 / top 2 / bottom 2.5 cm, line spacing 1.2, indent 1 cm, the
 heading sizes, captions numbered by chapter, list entries prefixed with
 Figure/Table) and adds the packages, colours, notation and TikZ styles of the
 long report. Two departures are deliberate: `secnumdepth` is 3, not 4, so the
-run-in `\paragraph` heads stay unnumbered, and the labels are English because
-the body is English (one block in the preamble switches them back).
+run-in `\paragraph` heads stay unnumbered, and every label is English,
+including the cover and the declaration, because the whole report is in
+English.
 
 Structure follows the template: the framed cover and the inner cover with a
-"Cán bộ phản biện" row (`\coverpage`), preface, declaration, contents, then in
+"Reviewer" row (`\coverpage`), preface, declaration, contents, then in
 roman numbering the abbreviations, the lists and the abstract in Vietnamese and
 English, then five numbered chapters (`\chapterEN`, sections are
 `\subsection`), an unnumbered Conclusion (general conclusion, future work, data
@@ -37,9 +38,11 @@ forms of the earlier template are gone, since the new template has none. The
 logo is `Images/logoBk.png` from the template. The body runs from page 1 to the
 Conclusion on page 32, with the references on page 33.
 
-The cover gives "ĐẠI HỌC BÁCH KHOA HÀ NỘI / TRƯỜNG ĐIỆN - ĐIỆN TỬ" (the current
-names, where the template sample has the older ones), the student, the student
-ID, the programme (Ngành Hệ thống nhúng thông minh và IoT) and the supervisor.
+The cover gives "HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY / SCHOOL OF
+ELECTRICAL AND ELECTRONIC ENGINEERING", "BACHELOR'S GRADUATION PROJECT", the
+student, the student ID, the programme (Smart Embedded Systems and IoT) and
+the supervisor. The abstract has a Vietnamese and an English part, as the
+template requires, under English headings.
 Placeholders in square brackets remain for the student: the class in the
 declaration, the statement on the use of AI tools in the declaration, and the
 acknowledgements in the preface.
