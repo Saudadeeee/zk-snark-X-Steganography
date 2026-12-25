@@ -1,0 +1,385 @@
+\chapterVI{3}{MÔ HÌNH HỆ THỐNG VÀ THIẾT KẾ}\label{ch:design}
+
+Chương này xác định các bên tham gia, điều mà một video đã giấu tin hợp lệ chứng
+minh được và những gì kẻ tấn công có thể thử, sau đó mô tả cách đặt một chứng minh
+vào trong luồng H.264 để bên kiểm chứng kiểm tra được chỉ với video đó và cấu hình
+đã ghim của chính mình. Giao thức được đặc tả trong
+\src{docs/LATTICE\_ZK\_BDLOP\_SPEC.md}, và hai điểm vào là
+\texttt{embed\_video\_proof} và \texttt{verify\_video\_proof} trong
+\src{src/lattice\_zk/video\_pipeline.py}.
+
+\subsection{Các vai trò và luồng hoạt động}\label{sec:roles}
+
+Có ba bên tham gia (\cref{fig:roles}). \emph{Bên phát hành} (issuer) sở hữu khóa
+ML-DSA-65 và công bố một sổ đăng ký quan hệ có chữ ký, liệt kê các quan hệ mà bên
+kiểm chứng chấp nhận (tập tham số, chính sách codec, hồ sơ hệ số mang tin và, trong
+chế độ đăng ký, cam kết của chứng chỉ). \emph{Người giữ} (holder) nhúng chứng minh
+vào video gốc. \emph{Bên kiểm chứng} (verifier) phát một thử thách phiên dùng một
+lần và sau đó kiểm tra video đã giấu tin, vốn có thể bị sao chép, cắt, mã hóa lại
+hoặc chỉnh sửa trên kênh không tin cậy giữa hai bên.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/roles}
+\caption[Các bên và thông điệp.]{Các bên và thông điệp. Bước 1 và 2 diễn ra một lần
+cho mỗi quan hệ, bước 3 đến 5 một lần cho mỗi video. Chỉ bước 4 mang chứng minh, bên
+trong video, và bước 6 tiết lộ payload mà không tiết lộ giá trị ngẫu nhiên của cam
+kết.}
+\label{fig:roles}
+\end{figure}
+
+\subsection{Điều được xác lập khi một video được chấp nhận}\label{sec:proven}
+
+Chứng minh ở đây là một chứng minh tri thức kiểu Fiat--Shamir with aborts về một
+cách mở của cam kết BDLOP $t=(t_1,t_2)$. Mệnh đề $x$ của \cref{eq:statement} nằm
+trong hàm băm Fiat--Shamir nên chứng minh chỉ có giá trị với đúng $x$ đó,
+\begin{equation}\label{eq:relation}
+\begin{gathered}
+\mathcal{R}_x=\Bigl\{\,t \;;\; (\bar r, f)\ \Big|\
+f\in\Cdiff,\ \infnorm{\bar r}\le 2B,\ f\,t_1=B_1\bar r \Bigr\},\\
+h=\Hash_{\mathrm{FS}}\bigl(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w\bigr),
+\end{gathered}
+\end{equation}
+trong đó $\Cdiff$ là tập hiệu của hai thử thách và $(\bar r,f)$ là một \emph{cách mở
+nới lỏng} (relaxed opening), xác định duy nhất thông điệp
+$\bar m=t_2-f^{-1}\langle b_2,\bar r\rangle$ (\cref{sec:claim-soundness}). Vì $x$
+chứa digest chuẩn hóa của video, vị trí các hệ số mang tin và thử thách phiên, một
+video được chấp nhận xác lập các điều ở cột trái của \cref{tab:proven}.
+
+\begin{table}[htbp]
+\centering
+\caption{Điều mà một video đã giấu tin được chấp nhận xác lập.}
+\label{tab:proven}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth}L@{}}
+\toprule
+Được xác lập (với (A1) đến (A7), \cref{sec:assumptions}) & Nằm ngoài mệnh đề \\
+\midrule
+Người tính ra chứng minh đã biết một cách mở của $t$. &
+Payload có đúng sự thật hay không, hoặc có nghĩa gì. \\
+Chứng minh được tạo cho video này, tức là cho digest chuẩn hóa $D$ và các vị trí
+mang tin $P$ của nó. &
+Video có do máy quay ghi lại hay không, bộ mã hóa có trung thực hay không. \\
+Chứng minh được tạo sau khi bên kiểm chứng phát $\mathit{sc}$, và $\mathit{sc}$ chỉ dùng một lần. &
+Các điểm ảnh sau giải mã, vì $D$ bao phủ cú pháp luồng bit. \\
+Quan hệ, tham số và chính sách đúng là những gì bên phát hành đã ký. &
+Người giữ là ai trong chế độ in-band, nơi bất kỳ ai có $\mathit{sc}$ còn hiệu lực đều nhúng được. \\
+Trong chế độ đăng ký, người giữ biết cách mở của một chứng chỉ mà bên phát hành đã
+ký. &
+Có con người nào đứng sau chứng chỉ hay không, ngoài việc xác minh của bên phát hành. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kẻ tấn công}\label{sec:adversary}
+
+Kẻ tấn công là một thuật toán xác suất cổ điển, kiểm soát mọi kênh truyền, được chọn
+video gốc và payload, và biết khóa đồng bộ, vì không tính chất nào phụ thuộc vào việc
+giữ bí mật khóa này. Kẻ tấn công có thể yêu cầu người giữ trung thực nhúng chứng minh
+cho các mệnh đề do mình chọn, chạy bên kiểm chứng, yêu cầu liên kết và tiết lộ, và
+khiến bên phát hành ký các sổ đăng ký chứa mô tả do mình chọn. \Cref{tab:attacks}
+liệt kê các tấn công có thể thử và phép kiểm tra chặn từng tấn công, còn
+\cref{sec:assumptions} nêu các giả định tin cậy.
+
+\begin{table}[htbp]
+\centering
+\caption[Các tấn công và cơ chế chặn tương ứng.]{Các tấn công và cơ chế chặn tương
+ứng, kèm phần của \cref{ch:security} bao quát mỗi tấn công.}
+\label{tab:attacks}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth}L>{\raggedright\arraybackslash}p{0.18\linewidth}@{}}
+\toprule
+Tấn công & Phép kiểm tra chặn tấn công & Bao quát bởi \\
+\midrule
+Giả mạo chứng minh khi không có cách mở & Trích xuất cho ra một cách mở nới lỏng hoặc một nghiệm M-SIS & \Cref{cl:soundness} \\
+Chuyển chứng minh sang video khác, hoặc sửa video & $D$ và $\Hash(P)$ nằm trong $x$, và bên kiểm chứng tính lại cả hai & \Cref{cl:integrity} \\
+Lật bit mang tin hoặc chia lại chunk của envelope & Các chunk trích ra phải bằng cách chia chuẩn của $E$, và mỗi chunk có CRC-32 & \Cref{cl:integrity} \\
+Phát lại một video đã được chấp nhận, hoặc chuẩn bị chứng minh trước phiên & $\mathit{sc}$ 256 bit dùng một lần nằm trong $x$, được tiêu thụ nguyên tử & \Cref{cl:replay} \\
+Tráo hoặc quay lui sổ đăng ký & Chữ ký ML-DSA-65 và epoch tối thiểu & \Cref{tab:other-props} \\
+Mạo danh người giữ đã đăng ký & Chứng chỉ $t_c$ có chữ ký và tính một chiều của cam kết trung thực & \Cref{tab:other-props} \\
+Biết được payload & Cam kết che giấu theo M-LWE, và kích thước envelope cố định & \Cref{tab:other-props} \\
+Video sai định dạng hoặc quá lớn & Phân tích cú pháp chặt chẽ, giới hạn tài nguyên khi chạy ffmpeg, kết quả \texttt{valid=False} & \Cref{sec:impl} \\
+Phát hiện một video có mang chứng minh & Không phải tính chất mật mã, được đo bằng thực nghiệm & \Cref{sec:eval-steg} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chế độ và kênh truyền}\label{sec:modes}
+
+Có hai lựa chọn độc lập, là nơi đặt cam kết và cách bảo đảm tính mới
+(\cref{tab:modes}). Trong chế độ \emph{in-band}, cam kết đi cùng envelope. Trong chế
+độ \emph{đăng ký} (registered), cam kết là một chứng chỉ nằm trong sổ đăng ký có chữ
+ký, nhờ đó có thêm tính xác thực người giữ. Kho phiên cho khả năng chống phát lại
+toàn cục, còn các beacon theo epoch có chữ ký cho tính mới và khả năng chống phát lại
+trên từng bên kiểm chứng mà không cần một lượt trao đổi. Kiểm chứng không trạng thái
+dành cho thử nghiệm, không chống phát lại và phải được yêu cầu rõ bằng
+\texttt{allow\_replay=True}, nếu không API sẽ báo \texttt{ValueError}.
+
+\begin{table}[htbp]
+\centering
+\caption[Các chế độ hoạt động và kênh truyền phù hợp.]{Các chế độ hoạt động (trên) và
+kênh truyền phù hợp (dưới). ``Giữ nguyên byte'' nghĩa là tệp nhận được giống tệp của
+người giữ đến từng bit.}
+\label{tab:modes}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}LL@{}}
+\toprule
+& In-band (\texttt{ZKLB}) & Đăng ký (\texttt{ZKLR}) \\
+\midrule
+Cam kết $t$ & mới, nằm trong envelope & chứng chỉ $t_c$, nằm trong sổ đăng ký có chữ ký \\
+Thông điệp được cam kết & payload, tối đa \ParamMaxPayloadBytes{}~B & chứng chỉ của người giữ \\
+Kích thước envelope & \SizeEnvInBand{}~B & \SizeEnvRegistered{}~B \\
+Bổ sung & tiết lộ $p$ về sau & tính xác thực người giữ \\
+\midrule
+Kênh truyền & Giữ nguyên byte & Chế độ và cách bảo đảm tính mới kiểm chứng được \\
+\midrule
+Tệp gửi cho một bên kiểm chứng & có & chế độ chính, kho phiên \\
+Cùng một tệp cho nhiều bên kiểm chứng, không trao đổi trước & có & chế độ chính, beacon theo epoch \\
+Nền tảng có mã hóa lại & không & biến thể bền vững, tới CRF~23 (\cref{sec:variants}) \\
+Video bị chỉnh sửa hoặc cắt & không & không có, cả hai chế độ đều từ chối theo thiết kế \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Vì sao dùng chứng minh thay cho chữ ký}\label{sec:baselines}
+
+Có hai cách làm đơn giản hơn cho một phần các điều trong \cref{tab:proven}
+(\cref{tab:baselines}). Trong chế độ đăng ký, một chữ ký của người giữ trên cùng mệnh
+đề $x$, với khóa ML-DSA của người giữ nằm trong sổ đăng ký, cũng cho thấy một người
+giữ đã đăng ký tạo ra video cho đúng yêu cầu này và đúng các byte này. Trong chế độ
+in-band, một cam kết bằng hàm băm $\Hash(p\,\|\,s)$ nằm trong $x$ cố định payload để
+tiết lộ về sau.
+
+\begin{table}[htbp]
+\centering
+\caption[Các phương án cơ sở cho cùng một mệnh đề.]{Các phương án cơ sở cho cùng mệnh
+đề $x$. ``Tiết lộ'' nghĩa là về sau cho một bên thứ ba thấy thông điệp đã cam kết.}
+\label{tab:baselines}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}LLL@{}}
+\toprule
+& Chữ ký ML-DSA-65 của người giữ trên $x$ & Cam kết bằng hàm băm $\Hash(p\,\|\,s)$ trong $x$ & Cam kết BDLOP và chứng minh mở \\
+\midrule
+Số byte trong video & \SizeMldsaSixtyFive & 32 & \SizeEnvRegistered{} / \SizeEnvInBand \\
+Người nhúng biết giá trị đã cam kết & không có giá trị cam kết & không, giá trị băm có thể bị chép sang $x$ khác & có, nhờ tính đúng đắn \\
+Được giấu với bên kiểm chứng & -- & $p$ & $p$ và $r$ \\
+Tiết lộ & -- & đưa ra $p$ và $s$, người nhận dùng lại được & chứng minh bằng nhau, $r$ vẫn ở người giữ \\
+Liên kết hai video mà không lộ $p$ & không & không & có \\
+Giả thiết & M-LWE, SelfTargetMSIS & hàm băm & M-SIS, M-LWE, ROM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Khi bên kiểm chứng chỉ cần các điều trong \cref{tab:proven}, các phương án cơ sở nhỏ
+hơn và đơn giản hơn. Chứng minh BDLOP cần thiết khi thông điệp đã cam kết phải được
+tiết lộ về sau mà không giao ra cách mở, hoặc phải được liên kết giữa các video mà
+không bị lộ, như trong ví dụ của \cref{sec:problem}. Đây là các công dụng đứng sau
+yêu cầu không tiết lộ tri thức trong \cref{tab:requirements}.
+
+\subsection{Quy trình nhúng và kiểm chứng}\label{sec:pipelines}
+
+Hai quy trình chạy cùng một phép phân tích hệ số mang tin trên cùng cú pháp luồng bit
+(\cref{fig:pipelines}), vì vậy bên kiểm chứng tự suy ra lại mọi giá trị mà bên chứng
+minh đã dùng, gồm vị trí các hệ số mang tin, giá trị băm của chúng và digest chuẩn hóa
+của video.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/embed}
+
+\smallskip
+{\small (a) Nhúng. Envelope giữ chỗ cố định bố trí hệ số mang tin trước khi chứng minh
+tồn tại (\cref{sec:two-pass}).}
+
+\bigskip
+\input{generated/tikz/verify}
+
+\smallskip
+{\small (b) Kiểm chứng. Không trường nào của mệnh đề được đọc thẳng từ video, vì bên
+kiểm chứng tự tính lại.}
+\caption{Quy trình nhúng và quy trình kiểm chứng.}
+\label{fig:pipelines}
+\end{figure}
+
+\subsection{Mệnh đề và các định danh}\label{sec:statement}
+
+Mệnh đề Fiat--Shamir là một chuỗi mã hóa có độ rộng cố định, trong đó mỗi digest dài
+32 byte,
+\begin{equation}\label{eq:statement}
+x = \mathtt{ver}\,\|\,\mathit{rid}\,\|\,\mathit{pid}\,\|\,\mathit{root}\,\|\,\mathit{epoch}\,\|\,
+    \mathit{sc}\,\|\,\mathit{cid}\,\|\,\mathit{prof}\,\|\,n_c\,\|\,h_{\mathrm{pos}}\,\|\,v_c ,
+\end{equation}
+và vì thử thách băm $x$ cùng với cam kết (\cref{eq:relation}), một chứng minh chỉ hợp
+lệ với một mệnh đề và một cam kết. \Cref{tab:statement} liệt kê các trường và nguồn mà
+bên kiểm chứng lấy từng trường.
+
+\begin{table}[htbp]
+\centering
+\caption[Các trường của mệnh đề.]{Các trường của mệnh đề. Giá trị được ghim lấy từ cấu
+hình của bên kiểm chứng và sổ đăng ký có chữ ký, còn giá trị tính lại lấy từ luồng bit
+nhận được.}
+\label{tab:statement}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}lL@{}}
+\toprule
+Trường & Nguồn & Ý nghĩa \\
+\midrule
+$\mathit{rid}$ định danh quan hệ & ghim & giá trị băm của mô tả quan hệ trong sổ đăng ký (tập tham số, khóa, chứng chỉ, chính sách) \\
+$\mathit{pid}$ định danh tham số & ghim & SHA3-256 của các giá trị tham số và seed của khóa \\
+$\mathit{root}$, $\mathit{epoch}$ & ghim & gốc và epoch của sổ đăng ký có chữ ký \\
+$\mathit{sc}$ thử thách phiên & ghim & 32 byte ngẫu nhiên do bên kiểm chứng phát, dùng một lần \\
+$\mathit{cid}$ định danh chính sách codec & ghim & quy tắc digest chuẩn hóa (v1/v2, CABAC) \\
+$\mathit{prof}$ định danh hồ sơ mang tin & ghim & hợp đồng hệ số mang tin, độ dài đoạn, cách chia chunk, chính sách GOP \\
+$n_c$, $h_{\mathrm{pos}}$ & tính lại & số hệ số mang tin và SHA-256 của các vị trí theo thứ tự \\
+$v_c$ cam kết video & tính lại & $\mathrm{SHA\text{-}256}(\text{domain}\,\|\,D)$, với $D$ là digest chuẩn hóa (\cref{sec:digest}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi định danh được tính bằng
+$\mathit{id}=\Hash(\text{domain}\,\|\,\text{mã hóa của các giá trị được ghim})$, trong
+đó $\Hash$ là SHA-256 hoặc SHA3-256, domain là một chuỗi cố định, còn cách mã hóa là
+JSON chuẩn tắc (khóa được sắp xếp, không có khoảng trắng) hoặc một struct có độ rộng cố
+định. Vì các định danh không bao giờ băm đường dẫn mô-đun hay tên lớp, mã nguồn có thể
+được tổ chức lại mà không làm thay đổi định danh nào, và các phép thử với đáp án biết
+trước (\src{research/bdlop\_params/kat\_v3.json}) ghim lại từng byte của chúng.
+
+\subsection{Envelope và nhúng hai lượt}\label{sec:two-pass}
+
+Chứng minh được chuyển đi trong một \emph{envelope}, và envelope được chia thành các
+\emph{chunk}, mỗi đoạn mang tin một chunk (\cref{fig:envelope}). Bên kiểm chứng chia lại
+envelope đã trích theo kích thước chunk được ghim, rồi yêu cầu các chunk trích ra phải
+giống cách mã hóa đó đến từng byte, nhờ vậy các bit mang tin là cách mã hóa duy nhất của
+envelope. Quy tắc này loại bỏ một khả năng biến đổi (malleability) trong trường hợp chỉ
+có một chunk, khi trường kích thước chunk 16 bit có thể nhận bất kỳ giá trị nào từ độ dài
+envelope đến 65\,535.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/envelope}
+\caption[Định dạng envelope và khung của chunk.]{Định dạng envelope và khung của chunk.
+Cam kết của chế độ đăng ký nằm trong sổ đăng ký có chữ ký, không nằm trong video. Mỗi
+chunk được bọc trong một khung 14 byte (\texttt{"ZKVP"}, phiên bản, loại, độ dài, CRC-32)
+và được ghi vào các hệ số mang tin đã xếp thứ tự của một đoạn.}
+\label{fig:envelope}
+\end{figure}
+
+Mệnh đề chứa $h_{\mathrm{pos}}$ và $D$, vốn phụ thuộc vào nơi đặt envelope, trong khi
+envelope chứa chứng minh, vốn phụ thuộc vào mệnh đề. Độ dài envelope được biết trước, và
+điều này phá vỡ sự phụ thuộc vòng tròn (\cref{fig:twopass}).
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/twopass}
+\caption[Nhúng hai lượt.]{Nhúng hai lượt, phá vỡ sự phụ thuộc vòng tròn giữa chứng minh
+và bố trí hệ số mang tin. Mã nguồn kiểm tra envelope thật có cùng độ dài với envelope
+giữ chỗ trước khi sửa luồng bit.}
+\label{fig:twopass}
+\end{figure}
+
+\subsection{Hệ số mang tin và đồng bộ mù}\label{sec:carriers}
+
+Một \emph{hệ số mang tin} (carrier) là một bit của một khối luma $4\times4$ mã hóa CAVLC
+thuộc IDR slice, có thể thay đổi mà không làm thay đổi phần nào khác trong cú pháp luồng
+bit (\cref{fig:carriers}). Hệ số mang tin loại \emph{biên độ} (magnitude) là bit ít quan
+trọng nhất của hệ số AC đầu tiên có $|\ell|\ge4$ và có thể sửa riêng lẻ. Vì phép lật giữ
+nguyên $|\ell|\ge4$, phần tử \texttt{coeff\_token}, số hệ số $\pm1$ ở cuối và mọi dãy số
+không đều không đổi. Hệ số mang tin loại \emph{dấu T1} là cờ dấu của một hệ số $\pm1$ ở
+cuối, được mã hóa bằng một bit thô, nên phép lật không bao giờ làm đổi độ dài từ mã. Cả
+hai loại đều dùng nhiều nhất một hệ số trong mỗi khối.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/carriers}
+\caption[Hệ số mang tin trong một khối luma $4\times4$.]{Hệ số mang tin trong một khối
+luma $4\times4$, các hệ số theo thứ tự zig-zag. Màu xanh đánh dấu hệ số mang tin loại
+biên độ và màu cam đánh dấu loại dấu T1. Hệ số DC không bao giờ được dùng.}
+\label{fig:carriers}
+\end{figure}
+
+Các hệ số mang tin của mỗi đoạn được xếp theo một thứ tự có khóa
+(\src{src/core/chaos.py}), được dùng cho mọi kết quả CAVLC của \cref{ch:eval}. Các vị trí
+được lấy theo nhóm 396 macroblock, bằng một ảnh CIF, trong đó bốn hàng cuối của mỗi nhóm
+đứng trước, vì thay đổi ở đó lan truyền ít nhất qua dự đoán intra. Bên trong một nhóm, vị
+trí thứ $i$ được sắp theo $u_i$, với
+\begin{equation}\label{eq:order}
+\begin{aligned}
+u_i&=\rho\,u_{i-1}(1-u_{i-1}),\qquad \rho=3{,}9999,\\
+u_0&=0{,}1+0{,}8\cdot2^{-32}\,\mathrm{SHA\text{-}256}(\text{``chaos:''}\,\|\,\text{key})[4{:}8],
+\end{aligned}
+\end{equation}
+và các nhóm được đan xen luân phiên. Các bit được dùng không bao giờ làm thay đổi việc vị
+trí nào đủ điều kiện, nên tập hệ số mang tin của video đã giấu tin bằng tập của video gốc,
+và bên kiểm chứng tính lại được cùng thứ tự chỉ từ video đã giấu tin.
+
+Khóa thứ tự chỉ quyết định ai tìm được envelope, còn tính đúng đắn và tính không tiết lộ
+tri thức không phụ thuộc vào nó. Thứ tự của \cref{eq:order} nhận một trong $2^{32}$ giá
+trị, nên nó giữ envelope khỏi người đọc thông thường, trong khi một kẻ tấn công thử được
+$2^{32}$ thứ tự sẽ tìm ra envelope. Hợp đồng hình học tùy chọn
+(\src{src/core/carrier\_order.py}) sắp xếp theo
+$\mathrm{SHA\text{-}256}(\text{key}\,\|\,\text{vị trí})$ trên kích thước ảnh đọc từ luồng,
+sử dụng toàn bộ khóa 256 bit, và là lựa chọn khi sự có mặt của chứng minh phải được giữ bí
+mật. Người giữ và mọi bên kiểm chứng của một video dùng chung khóa này. Khóa có thể được
+thỏa thuận với từng bên kiểm chứng cùng với phiên, được bên phát hành phân phối cùng sổ
+đăng ký, hoặc được suy ra công khai bằng
+$\mathrm{SHA\text{-}256}(\text{domain}\,\|\,\mathit{pid}\,\|\,\mathit{prof})$ để bất kỳ ai
+có sổ đăng ký đều kiểm chứng được. Bản hiện thực đọc khóa từ
+\texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}.
+
+\subsection{Digest chuẩn hóa của video}\label{sec:digest}
+
+Chứng minh phải gắn với video trong khi các bit của envelope nằm ngay trong video, nên
+digest chỉ chuẩn hóa đúng các hệ số mang tin. Với $L$ đoạn gồm $F$ khung hình, trong đó $C$
+đoạn đầu mang chunk (chính sách codec v2),
+\begin{align}
+d_i &= \begin{cases}
+  \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,N_i\bigr) & i<C,\\
+  \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\mathrm{len}\,\|\,\text{các byte của đoạn}\bigr) & i\ge C,
+\end{cases}\\
+D &= \mathrm{SHA\text{-}256}\bigl(\text{domain}\,\|\,\text{rule}\,\|\,F\,\|\,L\,\|\,C\,\|\,(i\,\|\,\mathit{frames}_i\,\|\,\mathit{kind}_i\,\|\,d_i)_{i<L}\bigr),
+\end{align}
+trong đó $N_i$ là chuỗi tuần tự hóa có gắn nhãn các NAL của đoạn $i$, với mọi hệ số mang
+tin mà envelope sử dụng được đặt về một giá trị cố định, cụ thể là $|\ell|$ làm tròn xuống
+số chẵn với loại biên độ và $+1$ với loại dấu T1. Mọi bit khác đều được gắn, kể cả các hệ
+số mang tin không dùng tới, các header, các NAL unit không mang tin, mọi bit RBSP của các
+IDR slice mang tin và ranh giới chính xác của các access unit. Ranh giới này được kiểm tra
+từng byte sau khi \texttt{ffmpeg} tách luồng, để một bộ tách khác sẽ dẫn tới từ chối. Thay
+đổi bất kỳ bit nào trong số này làm đổi $D$, còn thay đổi một hệ số mang tin đang dùng làm
+đổi envelope, và bên kiểm chứng từ chối cả hai trường hợp.
+
+\subsection{Sổ đăng ký, phiên và quy tắc kiểm chứng}\label{sec:rules}
+
+Bên phát hành ký sổ đăng ký quan hệ bằng ML-DSA-65. Bên kiểm chứng kiểm tra chữ ký, epoch
+tối thiểu và việc có đúng một quan hệ khớp với các giá trị đã ghim. Trong chế độ đăng ký,
+chữ ký còn bao phủ cam kết chứng chỉ của người giữ và, tùy chọn, một định danh người giữ,
+nhờ đó một chứng minh hợp lệ xác thực được người giữ. Thử thách phiên được tiêu thụ bằng
+một lệnh cập nhật SQL có điều kiện, chỉ thành công khi bản ghi chưa bị tiêu thụ, vì vậy hai
+lần kiểm chứng đồng thời của cùng một video không thể cùng thành công. Với các bên kiểm
+chứng không có dịch vụ phiên trực tuyến, bên phát hành có thể công bố các beacon theo epoch
+có chữ ký để suy ra thử thách, và một sổ ghi riêng của từng bên kiểm chứng từ chối lần dùng
+thứ hai.
+
+Bên kiểm chứng tách hai loại lỗi (\cref{tab:rules}). Cấu hình sai là lỗi của người vận hành
+và gây ra ngoại lệ, để không bao giờ bị nhầm với một video giả mạo, còn mọi vấn đề của
+chính video chỉ dẫn tới kết quả từ chối kèm lý do.
+
+\begin{table}[htbp]
+\centering
+\caption{Các phép kiểm tra theo thứ tự và kết quả khi không đạt.}
+\label{tab:rules}
+\small
+\begin{tabularx}{\linewidth}{@{}rLl@{}}
+\toprule
+\# & Phép kiểm tra & Khi không đạt \\
+\midrule
+1 & Độ mạnh tham số ($|\Cset|\ge2^{256}$), đúng một trong hai lựa chọn kho phiên hoặc phiên cho trước, chứng chỉ ở dạng chuẩn, các giá trị ghim khớp với định danh quan hệ và chính sách codec, các giới hạn \texttt{ZKSTEGO\_VIDEO\_*} đọc được & \texttt{ValueError} \\
+2 & Video nằm trong giới hạn kích thước, thời gian và bộ nhớ, chỉ nhận H.264 thô & \texttt{valid=False} \\
+3 & Mọi đoạn thỏa chính sách GOP, phân tích hệ số mang tin thành công & \texttt{valid=False} \\
+4 & Các chunk trích ra bằng cách chia chuẩn của envelope & \texttt{valid=False} \\
+5 & Magic, phiên bản và định danh tham số của envelope khớp, và chứng minh hợp lệ với $x$ dựng lại & \texttt{valid=False} \\
+6 & Thử thách phiên đã biết và chưa tiêu thụ, sau đó được tiêu thụ nguyên tử & \texttt{valid=False} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage

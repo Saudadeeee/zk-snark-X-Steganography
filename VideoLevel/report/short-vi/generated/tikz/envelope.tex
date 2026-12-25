@@ -1,0 +1,14 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.append style={font=\figsmall},
+    head/.style={anchor=south west,font=\figfont,inner xsep=0pt}]
+  \node[head] at (0,38.5) {\textbf{ZKLB}, chế độ in-band, \SizeEnvInBand~B};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKLB"}/white,12/8/{p.b.}/white,20/15/{$\mathit{pid}$}/white,35/15/{$\mathit{sc}$}/white,50/51/{cam kết $t$, \SizeCommitment~B}/accentlight,101/58/{chứng minh mở $\pi$, \SizeOpeningProof~B}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,31) {\t};
+  \node[head] at (0,23.5) {\textbf{ZKLR}, chế độ đăng ký, \SizeEnvRegistered~B ($t$ nằm trong sổ đăng ký đã ký)};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKLR"}/white,12/8/{p.b.}/white,20/15/{$\mathit{pid}$}/white,35/15/{$\mathit{sc}$}/white,50/58/{chứng minh mở $\pi$, \SizeOpeningProof~B}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,16) {\t};
+  \node[head] at (0,8.5) {chunk \textbf{ZKBC}, mỗi đoạn mang tin một chunk};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKBC"}/white,12/8/{p.b.}/white,20/10/{số tt.}/white,30/10/{số ch.}/white,40/10/{tổng}/white,50/10/{cỡ}/white,60/12/{CRC cả}/white,72/14/{CRC phần}/white,86/73/{một phần của envelope}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,1) {\t};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt}] (0,0) -- node[below=3pt]{phần đầu 23 byte} (86,0);
+\end{tikzpicture}

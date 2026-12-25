@@ -1,0 +1,213 @@
+\chapterVI{4}{PHÂN TÍCH AN TOÀN}\label{ch:security}
+
+Chương này đưa ra các tham số cụ thể và chi phí của những tấn công tốt nhất đã biết lên
+chúng, nêu các giả định, rồi lập luận cho ba tính chất mà hệ thống dựa vào, gồm tính đúng
+đắn (knowledge soundness) gắn với mệnh đề, tính toàn vẹn của video và khả năng chống phát
+lại. Các tính chất còn lại được tóm tắt trong một bảng. Chứng minh đầy đủ nằm trong
+\Companion{} (Phụ lục A) và trong \src{docs/proofs/}.
+
+\subsection{Tham số}\label{sec:params}
+
+Chứng minh mở của \cref{fig:fsa} lấy mặt nạ phân bố đều trên $Y=[-\gamma+1,\gamma]^{kN}$ và
+chỉ giữ một phản hồi khi nó nằm trong $Z=[-B,B]^{kN}$ với $B=\gamma-\kappa-1$, nhờ đó một
+$z$ được chấp nhận có phân bố đều trên $Z$ bất kể $r$ và $c$. Thử thách có $\kappa$ hệ số
+bằng $\pm1$, $\Cset=\{c\in\mathcal R:\infnorm{c}=1,\ \norm{c}_1=\kappa\}$, nên
+$|\Cset|=\binom{N}{\kappa}2^{\kappa}=2^{\ParamChallengeBits}$. Một lần thử được chấp nhận với
+xác suất $p_{\mathrm{acc}}=\bigl((2B+1)/2\gamma\bigr)^{kN}=\ParamAcceptance$, vì vậy bên
+chứng minh cần trung bình \ParamExpectedAttempts{} lần thử và thất bại sau
+$\Amax=\ParamAttemptCap$ lần thử với xác suất $2^{\ParamAbortFailBits}$.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/fsa}
+\caption[Fiat--Shamir with aborts cho việc biết một cách mở.]{Fiat--Shamir with aborts cho
+việc biết một cách mở của $t$ (\src{src/lattice\_zk/opening\_proof.py}). Mệnh đề $x$ nằm
+trong hàm băm, nên chứng minh gắn với nó.}
+\label{fig:fsa}
+\end{figure}
+
+\Cref{tab:params} cho tập tham số mặc định. Tính ràng buộc quy về M-SIS trên $B_1'$ với cận
+chuẩn $\beta=8\kappa B\approx2^{\ParamBetaBits}$, còn tính che giấu quy về M-LWE với bí mật
+và nhiễu thuộc $S_1$. \Cref{tab:estimates} cho chi phí của các tấn công tốt nhất đã biết theo
+hai bộ ước lượng độc lập, và cả hai bài toán đều vượt 128 bit trước tấn công lượng tử. Các
+con số này là chi phí để giải các bài toán, còn cận chứng minh được đối với việc giả mạo là
+cận của \cref{cl:soundness}.
+
+\begin{table}[htbp]
+\centering
+\caption[Tập tham số mặc định \texttt{\ParamSet}.]{Tập tham số mặc định \texttt{\ParamSet}
+(\src{src/lattice\_zk/params.py}).}
+\label{tab:params}
+\input{generated/tables/params}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Chi phí của các tấn công tốt nhất đã biết.]{Chi phí của các tấn công tốt nhất đã
+biết, tính bằng $\log_2$ số phép tính (\src{research/bdlop\_params/}). Mức ràng buộc được
+công bố là ước lượng của pq-crystals, và mức che giấu được công bố là con số thấp nhất, làm
+tròn xuống.}
+\label{tab:estimates}
+\resizebox{\linewidth}{!}{\input{generated/tables/estimates}}
+\end{table}
+
+\subsection{Các giả định}\label{sec:assumptions}
+
+Các khẳng định dưới đây đúng với các giả định sau, trong đó $Q_H$ là số truy vấn bộ tiên tri
+ngẫu nhiên, $Q_P$ là số chứng minh trung thực và $Q_I$ là số phiên đã phát.
+\begin{enumerate}[label=(A\arabic*),leftmargin=*,nosep]
+\item\label{a:msis} M-SIS$_{n,k,\beta}$ trên $B_1'$ là khó với $\beta=8\kappa B$
+  (\cref{tab:estimates}).
+\item\label{a:mlwe} M-LWE với bí mật và nhiễu thuộc $S_1$ là khó.
+\item\label{a:rom} $\Hash_{\mathrm{FS}}$ và $G$ hoạt động như các bộ tiên tri ngẫu nhiên trong
+  mô hình bộ tiên tri ngẫu nhiên (ROM) cổ điển.
+\item\label{a:mldsa} ML-DSA-65 không thể bị giả mạo tồn tại dưới tấn công chọn thông điệp
+  \citep{ref:fips204}.
+\item\label{a:hash} SHA-256 và SHA3-256 kháng va chạm.
+\item\label{a:honest} Bên phát hành và bên kiểm chứng trung thực, kho phiên có tính tuyến tính
+  hóa (linearizable) và bền vững.
+\item\label{a:static} Việc chiếm quyền người giữ là tĩnh, tiết lộ là hình thức chiếm quyền
+  thích nghi duy nhất, và các cam kết đã tiết lộ bị loại khỏi điều kiện thắng.
+\end{enumerate}
+Giả định \ref{a:rom} khiến mọi khẳng định trở thành phát biểu về mô hình lý tưởng hóa, và
+\cref{sec:qrom} bàn về kẻ tấn công lượng tử. Kênh kề, lỗi của bộ mã hóa và tính đúng của việc
+truyền tải, vốn khi hỏng chỉ dẫn tới từ chối, nằm ngoài mô hình.
+
+\subsection{Tính đúng đắn gắn với mệnh đề}\label{sec:claim-soundness}
+
+Lập luận dùng hai tính chất của tập thử thách. Mọi hiệu $f\in\Cdiff$ của hai thử thách khác
+nhau đều khả nghịch trong $\Rq$, nhờ đó thông điệp $\bar m=t_2-f^{-1}\langle b_2,\bar r\rangle$
+của một cách mở nới lỏng (\cref{eq:relation}) là duy nhất. Lyubashevsky và Seiler
+\citep{ref:ls18} chỉ ra rằng khi $q\equiv5\pmod 8$, đa thức $X^N+1$ tách thành hai nhân tử bất
+khả quy theo môđun $q$, và mọi $y$ khác không có $\infnorm{y}<\sqrt{q/2}$ khi đó khả nghịch.
+Môđun $q=2^{30}-35$ thỏa mãn $q\equiv5\pmod 8$, và vì $\infnorm{f}\le2<\sqrt{q/2}\approx
+23\,170$, điều kiện của kết quả này đúng với mọi $f\in\Cdiff$.
+
+Các chứng minh trung thực có thể được mô phỏng. Một bộ mô phỏng chỉ biết $(x,t)$ và lập trình
+được $\Hash_{\mathrm{FS}}$ tạo ra các chứng minh có phân bố đồng thời với các bộ tiên tri cách
+$Q_P$ chứng minh thật không quá
+\begin{equation}\label{eq:epszk}
+\epszk(Q_P,Q_H)=2Q_P(Q_H+Q_P)\,2^{-256}+(\Amax+1)\,Q_P\bigl(Q_H+(\Amax+1)Q_P\bigr)\,2^{-\eta},
+\end{equation}
+trong đó $\eta=nN\log_2(2B+1)=\ParamEta$ bit là min-entropy của $w$.
+
+\begin{claim}[Tính đúng đắn gắn với mệnh đề]\label{cl:soundness}
+Với \ref{a:msis} và \ref{a:rom}, nếu một kẻ tấn công khiến bên kiểm chứng chấp nhận một video có
+bộ ba $(x^*,t^*,\pi^*)$ không do bên chứng minh trung thực tạo ra với xác suất $\varepsilon$, thì
+một thuật toán trích xuất chạy kẻ tấn công hai lần cho ra $x^*$ và một cách mở nới lỏng của $t^*$
+với xác suất $\varepsilon_{\mathsf{ext}}$, trong đó
+\begin{equation}\label{eq:se}
+\varepsilon\le\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}
++\sqrt{Q_H\bigl(\varepsilon_{\mathsf{ext}}+Q_H2^{-256}+2^{-257}\bigr)}.
+\end{equation}
+\end{claim}
+
+\begin{argument}
+Trước hết, các chứng minh trung thực được thay bằng chứng minh mô phỏng với chi phí $\epszk$.
+Việc một lần thử được chấp nhận không phụ thuộc vào witness hay $c$, nên bộ mô phỏng lấy số lần
+thử từ một phân bố hình học bị chặn và lập trình một điểm của bộ tiên tri cho mỗi lần thử. Các
+phân tích trước đây về Fiat--Shamir with aborts đã xử lý chưa đúng các truy vấn của những lần thử
+bị loại \citep{ref:barbosa,ref:devevey}, và ở đây các truy vấn này được tính đến vì mỗi truy vấn
+đều chứa $w=B_1y$ có min-entropy ít nhất là $\eta$. Nếu chứng minh giả được chấp nhận dùng lại một
+điểm đã lập trình thì $B_1(z^*-z_i)=0$ với một hiệu ngắn khác không, tức là giải được M-SIS. Trong
+trường hợp ngược lại, bổ đề rẽ nhánh (forking lemma) của Bellare và Neven \citep{ref:bn06} cho hai
+chứng minh được chấp nhận có cùng $(x^*,t^*,w^*)$ và khác thử thách, do đó
+$B_1(z-z')=(c-c')\,t_1^*$, là một cách mở nới lỏng với $f=c-c'\in\Cdiff$. Vì truy vấn được rẽ nhánh
+chứa $x^*$, cách mở này gắn với đúng mệnh đề mà bên kiểm chứng đã tính lại. Cuối cùng, hai cách mở
+nới lỏng của cùng một cam kết với hai thông điệp khác nhau cho $x=f'\bar r-f\bar r'$ thỏa mãn
+$B_1x=0$, vectơ này khác không do $f$ khả nghịch và có chuẩn không quá $\beta$, nên tính ràng buộc
+quy về M-SIS như trong công trình của Baum và cộng sự \citep{ref:bdlop}.
+\end{argument}
+
+Căn bậc hai trong \cref{eq:se} là chi phí thường gặp của kỹ thuật tua lại. Với $Q_H=2^{64}$, xác
+suất trích xuất $2^{-128}$ chặn $\varepsilon$ ở khoảng $2^{-32}$. Đây là cận giả mạo chứng minh được
+trong mô hình lý tưởng hóa, còn các chi phí tấn công ở \cref{tab:estimates} mô tả những tấn công tốt
+nhất đã biết.
+
+\subsection{Tính toàn vẹn của video và khả năng chống phát lại}\label{sec:claim-integrity}
+
+\begin{claim}[Tính toàn vẹn của video]\label{cl:integrity}
+Với \ref{a:msis}, \ref{a:mlwe}, \ref{a:rom} và \ref{a:hash}, giả sử một lần nhúng trung thực tạo ra
+$V_h$ cho phiên $\mathit{sc}$ và cam kết $t$. Nếu một kẻ tấn công đưa ra video $V^*$ được chấp nhận
+cho $\mathit{sc}$ với cùng cam kết, thì $\mathsf{Canon}(V^*)=\mathsf{Canon}(V_h)$, $P^*=P_h$ và
+$E^*=E_h$, trừ một xác suất không quá
+\begin{equation}\label{eq:integrity}
+\begin{split}
+&4\,\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+\epszk(Q_P,Q_H)+\Adv^{\MSIS}+Q_H2^{-256}\\
+&\quad+\sqrt{Q_H\bigl(\Adv^{\mathsf{row}}_{Q_P}+Q_H2^{-256}+2^{-257}\bigr)},
+\end{split}
+\end{equation}
+trong đó $\Adv^{\mathsf{row}}_{Q}=\Adv^{\MSIS}+Q\bigl(\Adv^{\MLWE}+3^{kN}q^{-(n+1)N}\bigr)$ chặn
+xác suất tìm được một cách mở nới lỏng của một trong $Q$ cam kết trung thực.
+\end{claim}
+
+\begin{argument}
+Nếu $x^*\ne x_h$ thì bộ ba là mới, và thuật toán trích xuất của \cref{cl:soundness} mở được một cam
+kết trung thực, điều bị cận $\Adv^{\mathsf{row}}$ loại trừ. Nếu $x^*=x_h$ thì giá trị băm của các vị
+trí và $D$ trùng nhau. Chuỗi tuần tự hóa của digest giải mã được duy nhất, và mức của một hệ số mang
+tin bằng $\mathrm{sgn}(\ell)(2\lfloor|\ell|/2\rfloor+b)$, nên $(D,P,E)$ xác định cách phân đoạn, mọi
+byte nằm ngoài các khối mang tin và mọi hệ số của các khối mang tin. Bước này cần các bit mang tin là
+cách mã hóa duy nhất của $E$, điều được bảo đảm bởi quy tắc chia chunk chuẩn ở \cref{sec:two-pass}.
+\end{argument}
+
+Tính toàn vẹn ở đây nói về phần cú pháp luồng bit còn lại sau bộ phân đoạn đã ghim. Nó không bao gồm
+dữ liệu của container, các từ mã CAVLC khác cho cùng hệ số, hay các điểm ảnh sau giải mã, và trong chế
+độ in-band nó gắn nội dung với một cam kết chứ không với một con người.
+
+\begin{claim}[Khả năng chống phát lại]\label{cl:replay}
+Với \ref{a:rom}, \ref{a:hash} và \ref{a:honest}, khi có kho phiên, xác suất để hai lần kiểm chứng cùng
+chấp nhận một $\mathit{sc}$, hoặc để một lần kiểm chứng chấp nhận một $\mathit{sc}$ không được phát cho
+các giá trị ghim này hoặc đã hết hạn, không quá
+$\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+Q_I^2\,2^{-257}$. Xác suất để một chứng minh được chấp nhận đã được
+tính từ một truy vấn bộ tiên tri thực hiện trước khi phát $\mathit{sc}$ không quá $Q_HQ_I\,2^{-256}$.
+\end{claim}
+
+\begin{argument}
+Bản ghi chỉ tồn tại với các thử thách đã phát, và việc tiêu thụ là một lệnh \texttt{UPDATE} có điều kiện
+bên trong một giao dịch ghi, được một kho tuyến tính hóa áp dụng đúng một lần. Vì $\mathit{sc}$ là một
+phần của $x$, một truy vấn trước đó sẽ phải đoán đúng một giá trị 256 bit phân bố đều. Bên kiểm chứng
+không trạng thái từ bỏ phần thứ nhất, vì một chứng minh không tương tác có thể được chuyển tiếp.
+\end{argument}
+
+\subsection{Các tính chất khác}\label{sec:other-props}
+
+\Cref{tab:other-props} tóm tắt các tính chất còn lại, mỗi tính chất được chứng minh trong \Companion{}
+(Phụ lục A) bằng cùng các kỹ thuật.
+
+\begin{table}[htbp]
+\centering
+\caption[Các tính chất an toàn khác.]{Các tính chất an toàn khác, cận và giả định tương ứng. Chứng minh
+đầy đủ nằm trong \Companion{}.}
+\label{tab:other-props}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}L>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+Tính chất & Cận của lợi thế kẻ tấn công & Giả định \\
+\midrule
+Không tiết lộ tri thức & $\epszk(Q_P,Q_H)$ của \cref{eq:epszk}, cũng đúng cho chứng minh bằng nhau với $p_{\mathrm{acc}}^2$ & \ref{a:rom} \\
+Tính ràng buộc & $\Adv^{\MSIS}$, cho cả cách mở trung thực và nới lỏng & \ref{a:msis} \\
+Che giấu payload & $2\,\epszk(Q_P+1,Q_H)+2\,\Adv^{\MLWE}$, payload tối đa \ParamMaxPayloadBytes{}~B & \ref{a:mlwe}, \ref{a:rom} \\
+Tính xác thực (chế độ đăng ký) & $\Adv^{\mathsf{euf\text{-}cma}}_{\mathsf{ML\text{-}DSA}}+\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}$ cộng với cận của \cref{eq:se} khi $\varepsilon_{\mathsf{ext}}=\Adv^{\mathsf{row}}_{Q_C}$ & \ref{a:msis} đến \ref{a:hash} \\
+Tính liên kết & cận của \cref{eq:se} khi $\varepsilon_{\mathsf{ext}}\le\Adv^{\MSIS}$, và payload chung được che giấu tới mức $2\,\epszk(Q_P+1,Q_H)$ ${}+4\,\Adv^{\MLWE}$ & \ref{a:msis} đến \ref{a:rom} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tính che giấu bao phủ payload chứ không bao phủ việc có payload hay không, vốn là một tính chất giấu tin
+được đo ở \cref{sec:eval-steg}. Tính xác thực nói về chứng chỉ, nên liên kết với một con người chỉ mạnh
+bằng việc xác minh của bên phát hành. Một lần tiết lộ gồm $p$ và một chứng minh bằng nhau giữa $t$ và
+$\Com(\mathsf{enc}(p);0)$, nên người nhận biết $p$ mà không có cách mở của $t$, đây là tính chất mà các
+phương án cơ sở của \cref{sec:baselines} không có.
+
+\subsection{Kẻ tấn công lượng tử}\label{sec:qrom}
+
+Các khẳng định được phát biểu trong ROM cổ điển, nơi việc tua lại của \cref{cl:soundness} và việc lập
+trình thích nghi của bộ mô phỏng là các kỹ thuật chuẩn. Đã có các phân tích Fiat--Shamir trong mô hình
+QROM cho những $\Sigma$-giao thức phù hợp \citep{ref:dfms19,ref:lz19}, và việc kiểm tra các điều kiện của
+chúng đối với thuật toán trích xuất nới lỏng và bên chứng minh có abort được dùng ở đây là hướng phát
+triển tiếp theo. Mọi phép quy dẫn đều hướng tới M-SIS, M-LWE, ML-DSA hoặc va chạm hàm băm, và hiện chưa
+biết tấn công lượng tử hiệu quả nào lên các bài toán này ở mức tham số đang dùng, nên hệ thống được cho
+là hậu lượng tử ở mức có cơ sở (plausibly post-quantum).
+
+\clearpage

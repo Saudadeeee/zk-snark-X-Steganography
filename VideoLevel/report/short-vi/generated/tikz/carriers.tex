@@ -1,0 +1,27 @@
+% Written by report/tools/make_vi.py. Do not edit.
+% Real block: city, CIF, QP 22, first picture, macroblock 90, block 12.
+\begin{tikzpicture}[x=1mm,y=1mm,
+    idx/.style={font=\fontsize{4.5}{5}\selectfont,text=black!55,anchor=north west,inner sep=0pt},
+    co/.style={draw=dataline,line width=0.5pt,minimum size=7mm,inner sep=0pt,outer sep=0pt,font=\figfont},
+    mg/.style={co,draw=carmag,line width=1.3pt,fill=carmag!15},
+    tone/.style={co,draw=cart1,line width=1.3pt,fill=cart1!18}]
+  \foreach \v/\r/\c in {7/0/0,6/0/1,-1/0/2,0/0/3,-4/1/0,0/1/1,0/1/2,1/1/3,6/2/0,-2/2/1,0/2/2,0/2/3,-3/3/0,-1/3/1,0/3/2,0/3/3}
+    \node[co] (m\r\c) at (7*\c,-7*\r) {$\v$};
+  \foreach \r/\c [count=\i from 0] in {0/0,0/1,1/0,2/0,1/1,0/2,0/3,1/2,2/1,3/0,3/1,2/2,1/3,2/3,3/2,3/3}
+    \coordinate (s\i) at (7*\c,-7*\r);
+  \node[mg] at (7,0) {$6$}; \node[tone] at (21,-7) {$1$}; \node[tone] at (7,-21) {$-1$};
+  \node[lbl,anchor=north] at (10.5,-25.5) {khối $4\times4$,\\số nhỏ là thứ tự\\quét};
+  \draw[arr] (27,-10.5) -- (39,-10.5);
+  \foreach \v [count=\i from 0] in {7,6,-4,6,0,-1,0,0,-2,-3,-1,0,1,0,0,0}
+    \node[co] (z\i) at (45.5+7*\i,-10.5) {$\v$};
+  \node[mg] at (z1) {$6$}; \node[tone] at (z10) {$-1$}; \node[tone] at (z12) {$1$};
+  \foreach \i in {0,...,15} {
+    \node[idx] at ([xshift=-3.3mm,yshift=3.4mm]s\i) {\i};
+    \node[idx] at ([xshift=-3.3mm,yshift=3.4mm]z\i) {\i};}
+  \node[lbl,anchor=south] at (z0.north) {DC};
+  \node[lbl,anchor=south] at ($(z1.north)!0.5!(z15.north)$) {các hệ số AC theo thứ tự quét};
+  \node[lbl,anchor=north] (l1) at ([yshift=-5mm]z1.south) {loại biên độ, bit = LSB\\của $|6|$, đảo thành $7$};
+  \node[lbl,anchor=north] (l2) at ([yshift=-5mm]z11.south) {loại dấu T1, bit = dấu, đảo\\thành $\mp1$, mỗi khối dùng một};
+  \draw[carmag,line width=0.7pt] (z1.south) -- ([yshift=-5mm]z1.south);
+  \draw[cart1,line width=0.7pt] (z10.south) -- ++(0,-2.5) -| (z12.south) (z11.south |- 0,-16.5) -- ++(0,-2.5);
+\end{tikzpicture}

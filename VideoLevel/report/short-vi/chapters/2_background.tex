@@ -1,0 +1,230 @@
+\chapterVI{2}{CƠ SỞ LÝ THUYẾT VÀ NGHIÊN CỨU LIÊN QUAN}\label{ch:background}
+
+Chương này trình bày phần cú pháp H.264 chứa các hệ số mang tin, các bài toán
+trên lưới và cam kết làm nền cho chứng minh, kỹ thuật Fiat--Shamir with aborts,
+rồi đặt đồ án trong bối cảnh các hệ thống liên quan.
+
+\subsection{Mã hóa intra trong H.264 và độ an toàn của giấu tin}\label{sec:h264}
+
+Một luồng H.264 \citep{ref:h264,ref:wiegand03} là một dãy các NAL unit
+(\cref{fig:h264}). Các tập tham số (SPS, PPS) mô tả ảnh, còn các slice chứa ảnh
+đã mã hóa. Vì một IDR slice được mã hóa mà không tham chiếu tới ảnh khác, việc
+thay đổi nó không làm hỏng quá trình giải mã của đoạn lân cận. Mỗi macroblock
+gồm $16\times16$ mẫu luma được dự đoán từ các khối lân cận, phần dư được biến
+đổi và lượng tử hóa theo khối $4\times4$, trong đó tham số lượng tử QP quyết
+định bước lượng tử.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/h264}
+\caption[Từ luồng video đến bit mang tin.]{Từ luồng video đến bit mang tin.
+CAVLC mã hóa một khối $4\times4$ bằng số hệ số khác không và số hệ số $\pm1$ ở
+cuối (\texttt{coeff\_token}), dấu của các hệ số $\pm1$ đó, các mức còn lại và
+các dãy số không. Hai loại hệ số mang tin của \cref{sec:carriers} nằm ở các
+phần tử được tô màu, dấu T1 màu cam và biên độ màu xanh.}
+\label{fig:h264}
+\end{figure}
+
+H.264 có hai bộ mã entropy. CAVLC (Baseline profile) dùng các từ mã có độ dài
+thay đổi, với bảng mã phụ thuộc vào số hệ số khác không của các khối lân cận, nên
+một hệ số có thể được sửa tại chỗ khi từ mã mới hợp lệ trong cùng ngữ cảnh.
+CABAC (Main và High profile) là bộ mã số học thích nghi, trong đó việc đổi một
+mức đòi hỏi phải giải mã và mã hóa lại cả slice.
+
+Một hệ giấu tin được gọi là an toàn mức $\varepsilon$ \citep{ref:cachin98} khi
+entropy tương đối giữa phân bố của vật mang gốc $P_C$ và phân bố của vật mang đã
+giấu tin $P_S$ bị chặn,
+\begin{equation}\label{eq:cachin}
+D(P_C\,\|\,P_S)\le\varepsilon ,
+\end{equation}
+khi đó không bộ phát hiện nào tốt hơn đoán ngẫu nhiên nhiều. Vì phân bố thật của
+vật mang không được biết, trong thực tế người ta đo độ méo (PSNR, SSIM) và sai số
+phát hiện $P_E$ của bộ phát hiện tốt nhất huấn luyện được, với $P_E=0{,}5$ nghĩa
+là đoán ngẫu nhiên \citep{ref:ensemble,ref:srnet}. $P_E$ là một đại lượng thực
+nghiệm thay cho \cref{eq:cachin}, và chỉ mạnh ngang với các bộ phát hiện đã thử.
+Lượng tin giấu được mà không bị phát hiện chỉ tăng theo căn bậc hai của lượng vật
+mang \citep{ref:ker06batch}, vì vậy một envelope có kích thước cố định khó giấu
+hơn trong một đoạn video ngắn.
+
+\subsection{Lưới, cam kết BDLOP và ML-DSA}\label{sec:lattices}
+
+Mọi phép tính nằm trong vành
+\begin{equation}
+\Rq=\Z_q[X]/(X^N+1),\qquad N=\ParamDegree,\quad q=\ParamModulus\approx2^{\ParamModulusBits},
+\end{equation}
+có phần tử là các đa thức bậc nhỏ hơn $N$, và $\infnorm{\cdot}$ là hệ số có giá
+trị tuyệt đối lớn nhất (lấy đại diện đối xứng theo môđun $q$). Hai bài toán trên
+lưới môđun được giả thiết là khó \citep{ref:ls15}:
+\begin{align}
+\textbf{M-SIS}_{n,k,\beta}:&\quad\text{cho } A\in\Rq^{n\times k} \text{ ngẫu nhiên đều},
+  \text{ tìm } x\neq0,\ \infnorm{x}\le\beta,\ Ax=0;\\
+\textbf{M-LWE}_{m,\lambda}:&\quad\text{phân biệt } (A,\,As+e)
+  \text{ với phân bố đều, } A\in\Rq^{m\times\lambda},\ s,e \text{ ngắn}.
+\end{align}
+Rút gọn cơ sở lưới (BKZ) là cách tấn công tốt nhất đã biết. Trong mô hình
+core-SVP, kích thước khối $b$ tốn khoảng $2^{0{,}292b}$ phép tính cổ điển và
+$2^{0{,}265b}$ phép tính lượng tử \citep{ref:aps15}. Hiện chưa biết thuật toán lượng
+tử hiệu quả nào cho hai bài toán này, và đó là lý do chúng làm nền cho các tiêu
+chuẩn hậu lượng tử của NIST.
+
+Lược đồ BDLOP \citep{ref:bdlop} cam kết một thông điệp $m\in\Rq$ bằng giá trị
+ngẫu nhiên ngắn $r$. Khóa cam kết $(B_1,b_2)$ được sinh ra từ một seed công khai
+cố định,
+\begin{equation}\label{eq:bdlop}
+\begin{gathered}
+B_1=[\,I_n\mid B_1'\,]\in\Rq^{n\times k},\qquad
+b_2=[\,0^n\mid 1\mid b_2'\,]\in\Rq^{1\times k},\\
+\Com(m;r)=(t_1,t_2)=\bigl(B_1r,\ \langle b_2,r\rangle+m\bigr),
+\end{gathered}
+\end{equation}
+với $k=n+\lambda+1$ và $r\in S_1^k$ là các vectơ có hệ số thuộc $\{-1,0,1\}$. Cam
+kết có tính che giấu (hiding) vì $t$ trông như ngẫu nhiên đều theo giả thiết
+M-LWE, và có tính ràng buộc (binding) vì hai cách mở khác nhau cho ra một vectơ
+ngắn $x$ thỏa mãn $B_1x=0$, tức là một nghiệm của M-SIS.
+
+ML-DSA \citep{ref:fips204}, trước đây là Dilithium \citep{ref:dilithium}, là tiêu
+chuẩn chữ ký số trên lưới của NIST. Bên phát hành ký sổ đăng ký quan hệ bằng
+ML-DSA-65, có chữ ký dài \SizeMldsaSixtyFive{} byte. Chữ ký xác thực dữ liệu nhưng
+không có tính không tiết lộ tri thức, và \cref{sec:baselines} cho biết khi nào cần
+đến chứng minh thay cho chữ ký.
+
+\subsection{Không tiết lộ tri thức và Fiat--Shamir with aborts}\label{sec:fs-bg}
+
+Một chứng minh tri thức thuyết phục bên kiểm chứng rằng bên chứng minh biết một
+bằng chứng bí mật (witness), ở đây là một cách mở của $t$. Chứng minh cần có ba
+tính chất. Tính đầy đủ nghĩa là bên chứng minh trung thực được chấp nhận. Tính
+đúng đắn (knowledge soundness) nghĩa là một thuật toán trích xuất được phép tua
+lại một bên chứng minh đã được chấp nhận sẽ thu được witness. Tính không tiết lộ
+tri thức nghĩa là một bộ mô phỏng không có witness vẫn tạo được các bản ghi trông
+giống hệt. Phép biến đổi Fiat--Shamir \citep{ref:fs86} biến một giao thức ba bước
+(cam kết $w$, thử thách $c$, phản hồi $z$) thành không tương tác bằng cách lấy thử
+thách từ giá trị băm của mệnh đề $x$ và thông điệp đầu tiên,
+\begin{equation}\label{eq:fs}
+c=\Hash(x,w),
+\end{equation}
+nhờ đó chứng minh được gắn với $x$. Đây chính là cơ chế gắn video với chứng minh.
+
+Trên lưới, phản hồi $z=y+cr$ có thể làm lộ bí mật $r$ qua phân bố của nó. Kỹ thuật
+\emph{aborts} của Lyubashevsky \citep{ref:lyu09,ref:lyu12} loại bỏ rò rỉ này. Bên
+chứng minh lấy mặt nạ $y$ từ một hộp rộng và chỉ xuất $z$ khi nó rơi vào một hộp
+nhỏ hơn mà mọi độ dịch $cr$ đều phủ kín (\cref{fig:aborts}). Khi đó, một $z$ được
+chấp nhận có phân bố đều trên hộp nhỏ bất kể $r$ là gì, và trong trường hợp ngược
+lại bên chứng minh làm lại từ đầu.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/aborts}
+\caption[Lấy mẫu loại bỏ trên một hệ số.]{Lấy mẫu loại bỏ (rejection sampling)
+trên một hệ số. Cửa sổ được giữ lại không phụ thuộc vào độ dịch $cr$, nên một $z$
+được chấp nhận không tiết lộ gì về $r$. Trên toàn bộ $kN=\ParamKN$ hệ số, một lần
+thử được chấp nhận với xác suất $\ParamAcceptance$.}
+\label{fig:aborts}
+\end{figure}
+
+\subsection{Nghiên cứu liên quan}\label{sec:related}
+
+Bốn hướng nghiên cứu gặp nhau trong đồ án này, gồm giấu tin trong miền nén của
+video, xác thực nguồn gốc và thủy vân số, chứng minh không tiết lộ tri thức về dữ
+liệu đa phương tiện, và các hệ chứng minh hậu lượng tử. \Cref{tab:related} so sánh
+chúng theo năm tính chất, trong đó bốn tính chất đầu là các yêu cầu của
+\cref{tab:requirements} và tính chất cuối là chi phí của thiết kế.
+
+\newcommand{\tY}{\checkmark}
+\newcommand{\tN}{$\times$}
+\newcommand{\tP}{$\circ$}
+\begin{table}[!htbp]
+\centering
+\caption[Các phương pháp được khảo sát.]{Các phương pháp được khảo sát, theo công
+bố của chính các công trình được trích dẫn. \tY{} có, \tN{} không hoặc không được
+chỉ ra, \tP{} một phần, -- không áp dụng. PQ nghĩa là mọi giả thiết đều được cho
+là khó đối với máy tính lượng tử, bất kể mô hình chứng minh. ``Trong dữ liệu ảnh''
+nghĩa là bằng chứng nằm trong các ảnh đã mã hóa, còn ``Gắn với nội dung'' nghĩa là
+bên kiểm chứng kiểm tra bằng chứng thuộc về đúng nội dung này (\tP{} khi chỉ dùng
+dấu vân tay có dung sai hoặc chỉ kiểm tra thủy vân).}
+\label{tab:related}
+\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}cccccL@{}}
+\toprule
+Phương pháp & PQ & ZK & \makecell{Trong dữ\\liệu ảnh} & \makecell{Gắn với\\nội dung} & \makecell{Chịu được\\mã hóa lại} & Ghi chú \\
+\midrule
+\textbf{Đồ án này} & \tY & \tY & \tY & \tY & \tN & envelope \SizeEnvRegistered~B \\
+Đồ án này, biến thể bền vững (\cref{sec:variants}) & \tY & \tY & \tY & \tP & \tP & chịu được CRF $\le23$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Bên trong dữ liệu ảnh}} \\
+Giấu tin H.264 không trôi sai số \citep{ref:ma10drift} & -- & -- & \tY & \tN & \tN & bit trong hệ số intra \\
+STC với chi phí UNIWARD \citep{ref:stc,ref:uniward} & -- & -- & \tY & \tN & \tN & thích nghi, cho ảnh \\
+Video Seal \citep{ref:videoseal} & -- & -- & \tY & \tN & \tY & mạng nơ-ron, định danh ngắn \\
+Phát hiện thủy vân bằng ZK \citep{ref:adelsbach} & \tN & \tY & \tP & \tP & \tP & chứng minh tương tác, nằm ngoài \\
+ZK-WAGON \citep{ref:zkwagon} & \tN & \tY & \tY & \tP & \tN & 100~kB, LSB của ảnh \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Đi kèm bên ngoài tệp}} \\
+Content credentials của C2PA \citep{ref:c2pa} & \tN & \tN & \tN & \tY & \tN & siêu dữ liệu có chữ ký \\
+Tệp chữ ký ML-DSA \citep{ref:fips204} & \tY & \tN & \tN & \tY & \tN & \SizeMldsaSixtyFive~B \\
+PhotoProof, ZK-IMG, VIMz \citep{ref:photoproof,ref:zkimg,ref:vimz} & \tN & \tY & \tN & \tY & \tN & chỉnh sửa ảnh \\
+VerITAS \citep{ref:veritas} & \tP & \tY & \tN & \tY & \tN & chỉnh sửa ảnh, hàm băm lưới \\
+VerITAS hậu lượng tử \citep{ref:pqveritas} & \tY & \tY & \tN & \tY & \tN & chỉnh sửa ảnh, FRI \\
+Eva \citep{ref:eva} & \tN & \tY & \tN & \tY & \tN & chỉnh sửa H.264 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Hệ chứng minh tổng quát}} \\
+Groth16 \citep{ref:groth16} & \tN & \tY & -- & -- & -- & \SizeGroth~B, thiết lập tin cậy \\
+LNP22 \citep{ref:lnp22} & \tY & \tY & -- & -- & -- & quan hệ lưới tổng quát \\
+LaBRADOR, Greyhound \citep{ref:labrador,ref:greyhound} & \tY & \tP & -- & -- & -- & 50~kB, ZK nhờ phần mở rộng \\
+STARK \citep{ref:stark} & \tY & \tY & -- & -- & -- & dựa trên hàm băm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Giấu tin trong miền nén của video.} Các kỹ thuật giấu tin trong H.264
+thay đổi hệ số đã lượng tử hóa, vectơ chuyển động hoặc chế độ dự đoán. Ma và cộng
+sự thay đổi các cặp hệ số của khối intra $4\times4$ và dựa vào hướng dự đoán intra
+để thay đổi không trôi sang khối lân cận \citep{ref:ma10drift}. Thứ tự hệ số mang
+tin của đồ án dựa trên cùng ý tưởng này ở dạng thô hơn, bằng cách lấp đầy các hàng
+macroblock cuối của mỗi ảnh CIF trước. Hệ số mang tin thích nghi của đồ án dựa trên
+mã syndrome-trellis \citep{ref:stc}, vốn cực tiểu hóa một độ méo cộng tính với chi
+phí thấp ở vùng có nhiều kết cấu, như trong UNIWARD \citep{ref:uniward}. Các phương pháp này giấu bit mà không chứng minh gì về nội dung của chúng.
+
+\paragraph{Xác thực nguồn gốc và thủy vân số.} Gắn bằng chứng với giá trị băm của
+nội dung là ý tưởng của C2PA, trong đó một bản khai được ký và lưu trong siêu dữ
+liệu. Mệnh đề của đồ án dựa trên cùng ý tưởng này với một digest của cú pháp luồng
+bit. Bản khai C2PA bị mất sau phần lớn các lần mã hóa lại và dựa vào chữ ký cổ
+điển. Các thủy vân dùng mạng nơ-ron như Video Seal chịu được nén nhưng chỉ mang một
+định danh ngắn và không có bảo đảm mật mã. Adelsbach và Sadeghi chứng minh một cách
+tương tác và không tiết lộ tri thức rằng một thủy vân có mặt, tức là một mệnh đề về
+thủy vân chứ không về nội dung giấu.
+
+\paragraph{Chứng minh không tiết lộ tri thức và dữ liệu đa phương tiện.} Có hai nhóm
+công trình gần với đồ án nhất. Nhóm thứ nhất giấu bằng chứng không tiết lộ tri thức
+vào trong ảnh. ZK-WAGON \citep{ref:zkwagon} đặt một chứng minh Halo2 khoảng 100~kB,
+khẳng định rằng một mô hình cho trước đã sinh ra ảnh, vào các bit ít quan trọng nhất
+của chính ảnh đó, và bên kiểm chứng trích chứng minh ra từ đấy. Đồ án dựa trên cùng
+ý tưởng đặt chứng minh bên trong nội dung mà nó nói tới. Điểm khác là Halo2 dựa trên
+đường cong elliptic, vật mang là ảnh không nén, và liên kết với ảnh là một giá trị
+băm cảm quan kết hợp với khóa bí mật của chủ mô hình. Trước đó, Toso và Chung
+\citep{ref:toso} giấu phần công khai của một chứng minh không tiết lộ tri thức tương
+tác vào một ảnh. Nhóm thứ hai chứng minh rằng một ảnh hoặc video được công bố bắt
+nguồn từ một bản gốc có chữ ký qua các phép chỉnh sửa được phép. PhotoProof, ZK-IMG,
+VerITAS và VIMz làm điều này cho ảnh, Eva cho video H.264, và VerITAS đã có một phiên
+bản hậu lượng tử \citep{ref:pqveritas}. Các hệ thống này chứng minh những mệnh đề
+phong phú hơn đồ án và trả lời một câu hỏi bổ sung cho nó, đó là chuỗi chỉnh sửa có
+trung thực hay không, nhưng chứng minh nằm ngoài tệp.
+
+\paragraph{Hệ chứng minh hậu lượng tử.} LNP22 chứng minh các quan hệ trên lưới mà
+không tiết lộ tri thức. LaBRADOR và Greyhound cho các lập luận ngắn gọn trên lưới cỡ
+50~kB, và tính không tiết lộ tri thức được bổ sung bằng một phần mở rộng. LaZer
+\citep{ref:lazer} hiện thực họ giao thức này, còn STARK chỉ dựa vào hàm băm. Các hệ
+này bao quát các quan hệ tổng quát, trong khi ở đây dung lượng của hệ số mang tin là
+tài nguyên khan hiếm (\cref{fig:capacity}). Vì vậy đồ án chỉ chứng minh một quan hệ
+cố định, là biết một cách mở của cam kết BDLOP gắn với một mệnh đề
+\citep{ref:bdlop,ref:lyu09}, nhờ đó chứng minh chỉ dài \SizeOpeningProof{} byte.
+
+\paragraph{Vị trí của đồ án.} Trong \cref{tab:related}, các phương pháp làm việc bên
+trong dữ liệu ảnh hoặc không chứng minh gì, hoặc dựa trên những giả thiết mà máy tính
+lượng tử phá được, còn các phương pháp hậu lượng tử thì đi kèm bên ngoài tệp hoặc
+không gắn với tệp nào. Trong số các phương pháp được khảo sát, chỉ đồ án này đồng thời
+hậu lượng tử, không tiết lộ tri thức và nằm trong dữ liệu ảnh, và đó là đóng góp thứ
+nhất ở \cref{sec:contributions}. Đặt bằng chứng vào trong ảnh làm đổi chính nội dung mà
+nó gắn với, và đóng góp thứ hai giải quyết vòng luẩn quẩn này. Đóng góp thứ ba là cơ sở
+cho hai cột PQ và ZK. Cột cuối nêu cái giá phải trả là kênh truyền phải giữ nguyên tệp, và chỉ biến thể bền vững (\cref{sec:variants}) chịu được mã hóa lại mức nhẹ.
+
+\clearpage

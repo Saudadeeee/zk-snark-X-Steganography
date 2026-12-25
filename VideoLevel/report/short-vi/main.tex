@@ -1,0 +1,35 @@
+% Vietnamese version of ../short/main.tex, for reading side by side with it.
+% Same structure, labels, numbers, figures and tables. A wording change goes
+% into both versions. The drawings, charts and tables under generated/ are
+% translated copies written by ../tools/make_vi.py; do not edit them.
+\documentclass{article}
+\input{preamble-vi}
+\input{generated/numbers}
+\input{generated/illustration}
+
+\begin{document}
+    \hypersetup{pageanchor=false}
+    \coverpage{}
+    \coverpage{\coverreviewer}
+    \input{frontmatter/preface}
+    \input{frontmatter/declaration}
+    \addtocontents{toc}{\protect\thispagestyle{empty}}
+    {\setlength{\parskip}{2pt}\renewcommand{\baselinestretch}{1.12}\selectfont\tableofcontents}
+    \thispagestyle{empty}
+    \clearpage
+    \hypersetup{pageanchor=true}
+    \pagenumbering{roman}
+    \input{frontmatter/abbreviations}
+    \input{frontmatter/lists}
+    \input{frontmatter/abstract}
+    \pagenumbering{arabic}
+    \input{chapters/1_introduction}
+    \input{chapters/2_background}
+    \input{chapters/3_design}
+    \input{chapters/4_security}
+    \input{chapters/5_evaluation}
+    \input{chapters/6_conclusion}
+    \phantomsection\addcontentsline{toc}{section}{\numberline{}TÀI LIỆU THAM KHẢO}
+    \bibliographystyle{IEEEtran}
+    \bibliography{../../docs/proofs/references}
+\end{document}

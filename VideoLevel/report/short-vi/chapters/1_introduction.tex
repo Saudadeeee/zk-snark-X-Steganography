@@ -1,0 +1,116 @@
+\chapterVI{1}{MỞ ĐẦU}\label{ch:intro}
+
+Kỹ thuật giấu tin (steganography) đưa một thông điệp vào một vật mang sao cho
+không ai để ý tới thông điệp đó. Trong một số ứng dụng, bên nhận cần nhiều hơn
+bản thân thông điệp, vì họ phải biết rằng nội dung được giấu thỏa mãn một mệnh
+đề mà không cần biết chính nội dung ấy. Mệnh đề đó có thể là nội dung này là
+một chứng chỉ do một bên phát hành tin cậy đăng ký, nó thuộc về đúng video này,
+và nó được tạo cho đúng yêu cầu này chứ không phải được phát lại. Một chứng
+minh không tiết lộ tri thức (zero-knowledge proof) về dữ liệu được giấu cho
+phép khẳng định điều đó. Đồ án này đặt một chứng minh như vậy vào \emph{bên
+trong} video H.264, và chứng minh được kiểm chứng chỉ từ video đã giấu tin
+(video stego) như ở \cref{fig:intro}.
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/intro}
+\caption[Bài toán trong một hình.]{Bài toán trong một hình. Chứng minh đi cùng
+bên trong video, nên bên kiểm chứng không cần tệp đính kèm, không cần video gốc
+và không cần bí mật nào của người giữ. Dải chú giải bên dưới nêu quy ước màu,
+dùng chung cho mọi sơ đồ luồng trong báo cáo.}
+\label{fig:intro}
+\end{figure}
+
+\subsection{Bài toán và các yêu cầu}\label{sec:problem}
+
+Bốn yêu cầu định hình thiết kế (\cref{tab:requirements}). Các công cụ hiện có
+đáp ứng một phần trong số đó (\cref{sec:related}). Siêu dữ liệu có chữ ký như
+C2PA bị mất sau phần lớn các lần mã hóa lại và dựa vào chữ ký cổ điển, thủy vân
+số mang các bit mà không chứng minh điều gì về chúng, còn các zk-SNARK dựa trên
+phép ghép cặp như Groth16 cho chứng minh rất nhỏ nhưng dựa trên những giả thiết
+mà máy tính lượng tử phá được.
+
+Để minh họa, xét một tổ chức bảo vệ tự do báo chí (bên phát hành) cấp cho một
+nguồn tin một chứng chỉ, tức là một cam kết BDLOP tới các thuộc tính xác nhận
+tư cách của nguồn tin, được liệt kê trong sổ đăng ký có chữ ký của tổ chức. Một
+tòa soạn (bên kiểm chứng) gửi cho nguồn tin một thử thách phiên. Nguồn tin nhúng
+một chứng minh ở chế độ đăng ký vào video đã quay rồi gửi tệp đi nguyên vẹn. Khi
+đó tòa soạn biết được rằng video đến từ một chứng chỉ đã đăng ký, được tạo cho
+yêu cầu của mình và chưa bị chỉnh sửa, trong khi các thuộc tính vẫn được giữ
+kín. Cột cuối của \cref{tab:requirements} cho biết bước nào của kịch bản minh
+họa này cần đến từng yêu cầu. Kịch bản này chưa được đánh giá với người dùng
+thật.
+
+\begin{table}[htbp]
+\centering
+\caption[Các yêu cầu, cơ chế tương ứng và ví dụ cần đến chúng.]{Các yêu cầu, cơ
+chế đáp ứng từng yêu cầu, và bước trong kịch bản minh họa cần đến yêu cầu đó.}
+\label{tab:requirements}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}LL@{}}
+\toprule
+Yêu cầu & Cơ chế & Trong ví dụ \\
+\midrule
+Giả thiết hậu lượng tử & cam kết BDLOP và chứng minh Fiat--Shamir with aborts trên lưới môđun (M-SIS, M-LWE), chữ ký ML-DSA-65 cho sổ đăng ký (\cref{sec:lattices,sec:params}) & chứng chỉ có giá trị trong nhiều năm \\
+Không tiết lộ tri thức & bên chứng minh có bước hủy và làm lại, phản hồi được chấp nhận không phụ thuộc vào bí mật, payload được che giấu dựa trên M-LWE (\cref{sec:other-props}) & tòa soạn biết chứng chỉ đã được đăng ký, không biết các thuộc tính \\
+Tự chứa & chứng minh được nhúng trong các hệ số đã lượng tử hóa, bên kiểm chứng tự dựng lại các hệ số mang tin, mệnh đề và digest từ video stego (\cref{sec:pipelines}) & tòa soạn chỉ cần tệp nhận được \\
+Gắn kết và mới & mệnh đề băm digest chuẩn hóa của video, vị trí các hệ số mang tin, thử thách phiên dùng một lần và sổ đăng ký có chữ ký (\cref{sec:statement}) & chứng minh chỉ đúng cho các byte này và yêu cầu này \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Giả định và mối đe dọa}\label{sec:intro-threat}
+
+Đồ án giả định rằng hai bên sau đây trung thực: bên phát hành, là bên thẩm định
+người giữ và ký sổ đăng ký, và bên kiểm chứng, là bên lưu bền vững kho phiên
+dùng một lần. Mối đe dọa là một đối thủ cổ điển kiểm soát kênh truyền giữa người
+giữ và bên kiểm chứng và biết khóa đồng bộ. Đối thủ này tìm cách giả mạo chứng
+minh khi không biết cách mở cam kết, chuyển một chứng minh hợp lệ sang video
+khác, chỉnh sửa một video stego hoặc phát lại nó. \Cref{sec:assumptions} phát
+biểu hình thức các giả định này cùng với các giả thiết mật mã.
+
+\subsection{Đóng góp}\label{sec:contributions}
+
+Hai đóng góp đầu trả lời những khoảng trống mà khảo sát trong
+\cref{tab:related} để ngỏ, và hai đóng góp sau làm cơ sở cho chúng.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Một chứng minh không tiết lộ tri thức dựa trên lưới được mang bên
+  trong ảnh H.264.} Cam kết BDLOP và chứng minh biết cách mở, đều do đồ án tự
+  hiện thực \citep{ref:bdlop,ref:lyu09}, được mang trong các hệ số đã lượng tử
+  hóa và được kiểm chứng chỉ từ video stego, với envelope
+  \SizeEnvRegistered{}~B ở chế độ đăng ký và \SizeEnvInBand{}~B ở chế độ
+  in-band (\cref{ch:design}).
+\item \textbf{Gắn kết với nội dung và ngữ cảnh.} Digest chuẩn hóa của video, giá
+  trị băm của các vị trí, thử thách phiên dùng một lần và sổ đăng ký quan hệ
+  được ký bằng ML-DSA-65 cùng đi vào hàm băm Fiat--Shamir. Quá trình nhúng hai
+  lượt cố định bố cục hệ số mang tin trước khi chứng minh tồn tại, nhờ đó chứng
+  minh bao phủ cả những byte chứa nó (\cref{sec:statement,sec:two-pass}).
+\item \textbf{Tham số và lập luận an toàn.} Bộ tham số \texttt{\ParamSet} đạt
+  \MsisClassical/\MsisQuantum{} bit cho M-SIS và \MlweClassical/\MlweQuantum{}
+  bit cho M-LWE (core-SVP cổ điển/lượng tử), được hai bộ ước lượng độc lập xác
+  nhận. Các lập luận an toàn trong mô hình random oracle cổ điển bao gồm tính
+  đúng đắn gắn với mệnh đề, tính toàn vẹn, khả năng chống phát lại, tính che
+  giấu, tính xác thực và tính liên kết (\cref{ch:security}).
+\item \textbf{Hiện thực và đánh giá.} Khoảng \CodeLines{} dòng Python, gồm cả
+  luồng CABAC, luồng có GOP dài hơn một, hệ số mang tin thích nghi và một biến
+  thể bền vững, với \TestsPassed{} ca kiểm thử đạt. \EtoEVerified{} trên
+  \EtoECases{} lần chạy đầu cuối được kiểm chứng thành công,
+  \AttackHostilePassed{} trên \AttackHostile{} tấn công bị từ chối, và dung
+  lượng, chất lượng, khả năng bị phát hiện được đo trên các chuỗi video công
+  khai (\cref{ch:eval}).
+\end{enumerate}
+
+\subsection{Bố cục báo cáo}
+
+\Cref{ch:background} trình bày cơ sở lý thuyết và đặt đồ án trong bối cảnh các
+hệ thống liên quan. \Cref{ch:design} định nghĩa mô hình hệ thống và thiết kế,
+\cref{ch:security} trình bày tham số và các lập luận an toàn, \cref{ch:eval}
+trình bày phần hiện thực, đánh giá và phạm vi của kết quả, và phần Kết luận khép
+lại báo cáo. Đóng góp của đồ án nằm ở việc gắn một chứng minh không tiết lộ tri
+thức dựa trên lưới với chính video mang nó. Các mệnh đề tổng quát về payload,
+chẳng hạn chứng minh nhị phân và chứng minh khoảng, nằm ngoài phạm vi báo cáo
+này. Chứng minh đầy đủ, cách dẫn ra tham số và các bảng chi tiết nằm trong
+\Companion{}, có địa chỉ được nêu ở phần Kết luận.
+
+\clearpage

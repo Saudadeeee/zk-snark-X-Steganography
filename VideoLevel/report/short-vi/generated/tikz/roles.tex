@@ -1,0 +1,16 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tikzpicture}[x=1mm,y=1mm,party/.style={minimum width=44mm,text width=41mm}]
+  \node[fstep,party] (iss) at (58,0) {\textbf{Bên phát hành}\\khóa ML-DSA-65 $(pk_I,sk_I)$};
+  \node[fsecret,party] (hol) at (0,-30) {\textbf{Người giữ}\\payload $p$ hoặc chứng chỉ};
+  \node[fcheck,party] (ver) at (116,-30) {\textbf{Bên kiểm chứng}\\ghim $pk_I$, kho phiên};
+  \node[fimg] (ch) at (58,-60) {\frameimg{stego.png}};
+  \node[lbl,anchor=north] at (ch.south) {kênh không tin cậy: sao chép, cắt, sửa, mã hóa lại};
+  \draw[arr] ([yshift=3mm]iss.west) -| node[lbl,above,pos=0.25]{\step{1} sổ đăng ký đã ký} ([xshift=-6mm]hol.north);
+  \draw[arr,dashed] ([xshift=6mm]hol.north) |- node[lbl,below,pos=0.77]{\step{2} chứng chỉ $t_c$} ([yshift=-3mm]iss.west);
+  \draw[arr] (iss.east) -| node[lbl,above,pos=0.25]{\step{1} sổ đăng ký đã ký} (ver.north);
+  \draw[arr] ([yshift=3mm]ver.west) -- node[lbl,above]{\step{3} thử thách phiên $\mathit{sc}$} ([yshift=3mm]hol.east);
+  \draw[arr,dashed] ([yshift=-3mm]hol.east) -- node[lbl,below]{\step{6} công bố $p$ khi cần} ([yshift=-3mm]ver.west);
+  \draw[arr] (hol.south) |- node[lbl,above,pos=0.75]{\step{4} nhúng, gửi} (ch.west);
+  \draw[arr] (ch.east) -| node[lbl,above,pos=0.25]{\step{5} kiểm chứng, dùng $\mathit{sc}$} (ver.south);
+  \rolelegend{-15}{-77}
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tabular}{@{}lccrrrl@{}}
+\toprule
+Lược đồ & PQ & ZK & Byte trong video & Tạo (ms) & Kiểm (ms) & Thiết lập \\
+\midrule
+Chứng minh mở BDLOP (đồ án này) & có & có & 8\,741 / 16\,421 & 144 & 17{,}8 & minh bạch (khóa từ seed) \\
+Groth16, BN254 (chạy lại, snarkjs) & không & có & 129 & 767 & 392 & tin cậy, theo từng mạch \\
+Chữ ký ML-DSA-65 & có & không & 3\,309 & 7{,}8 & 0{,}16 & không cần \\
+SNARK trên lưới ISW21 (số đã ghi) & một phần$^{a}$ & thống kê $2^{-40}$ & 23\,907 & 328 & 0{,}6 & tin cậy, chỉ định bên kiểm \\
+\bottomrule
+\end{tabular}

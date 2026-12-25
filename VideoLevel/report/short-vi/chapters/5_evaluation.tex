@@ -1,0 +1,470 @@
+\chapterVI{5}{CÀI ĐẶT VÀ ĐÁNH GIÁ}\label{ch:eval}
+
+Chương này mô tả phần cài đặt, sau đó đo xem một chứng minh có vừa trong video và có được
+kiểm chứng chỉ từ video hay không, việc nhúng tốn bao nhiêu chất lượng và thời gian, người
+phân tích có phân biệt được video đã giấu tin với video gốc hay không, và bên kiểm chứng có
+từ chối những gì cần từ chối hay không. Mọi con số được đọc từ
+\src{benchmark/results/v3/}, riêng thí nghiệm cân bằng đọc từ \src{benchmark/results/grid\_v3/},
+bằng \src{report/tools/make\_numbers.py} và \src{make\_figures.py}.
+
+\subsection{Cài đặt}\label{sec:impl}
+
+Hệ thống gồm khoảng \CodeLines{} dòng Python 3.12, dùng ffmpeg/ffprobe để giải mã và libx264
+để mã hóa video. Số học trên vành, các chứng minh và cả hai bộ mã hóa entropy được cài đặt
+ngay trong kho mã nguồn, còn ML-DSA-65 lấy từ gói \texttt{pqcrypto}. Các gói xếp thành các
+lớp, trong đó mỗi lớp chỉ gọi những lớp nằm dưới nó (\cref{fig:layers}).
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/layers}
+\caption[Phân lớp các gói.]{Phân lớp các gói trong \src{src/}. Pipeline dùng
+\texttt{registry} cho các giá trị được ghim và cho phiên.}
+\label{fig:layers}
+\end{figure}
+
+Vì bên kiểm chứng đọc video từ người lạ, mọi đường vào đều bị giới hạn và khi có lỗi thì từ
+chối (\Companion{}, Chương 8). Mỗi lần chạy ffmpeg chỉ nhận H.264 thô, có giới hạn thời gian,
+giới hạn bộ nhớ và giới hạn đầu ra. Các bộ phân tích cú pháp làm việc nghiêm ngặt với những
+giới hạn được ghim, và \KatFiles{} tệp đáp án biết trước (known-answer) cố định mọi định danh
+cùng cách tuần tự hóa. Cấu hình sai gây ra \texttt{ValueError}, còn mọi vấn đề thuộc về video
+cho kết quả \texttt{valid=False}.
+
+Bộ kiểm thử đơn vị là một danh sách tường minh trong \src{scripts/repro.py}, trong đó có
+\ScriptSuites{} bộ viết dạng script. Lần chạy tham chiếu có \TestsPassed{} ca đạt,
+\TestsSkipped{} ca bỏ qua và \TestsFailed{} ca lỗi trên tổng số \TestsTotal{} ca, phần lớn ca
+bỏ qua là các cửa sổ cú pháp cần dữ liệu cục bộ. Ngoài các ca đúng, kiểm thử còn xét những gì
+phải thất bại, gồm lật một bit, slice CABAC không ở dạng chuẩn, đột biến ngẫu nhiên trên một
+slice IDR thật và phát lại qua kho phiên. Việc đối chiếu từng dòng giữa đặc tả và mã nguồn tìm
+ra mười một mục, trong đó tám mục đã được sửa kèm một kiểm thử âm cho mỗi mục và ba mục mang
+tính thông tin còn để mở (\Companion{}, Bảng 6.5).
+
+\subsection{Thiết lập}\label{sec:eval-setup}
+
+\Cref{tab:setup} trình bày thiết lập đánh giá.
+
+\begin{table}[htbp]
+\centering
+\caption{Thiết lập đánh giá.}
+\label{tab:setup}
+\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Mục & Giá trị \\
+\midrule
+Video gốc & Các chuỗi thử nghiệm Xiph, H.264 Baseline (CAVLC), all-intra, x264 \\
+\quad CIF ($352\times288$) & \EvalClipsCif \\
+\quad 4CIF ($704\times576$) & \EvalClipsFourCif \\
+QP & 18, 22, 28 (là 22 nếu không nói khác), QP thấp hơn nghĩa là hình đẹp hơn và tệp lớn hơn \\
+Thí nghiệm cân bằng & city, crew, harbour, soccer, mỗi video ở QCIF ($176\times144$), CIF và 4CIF với QP 18, 22 và 28, 100 khung hình mỗi video \\
+Tập tham số & \texttt{\ParamSet}, envelope \SizeEnvRegistered{}~B (đăng ký) và \SizeEnvInBand{}~B (in-band) \\
+Máy chạy & \EvalCpu, Windows 11, Python \EvalPython, phần mật mã chạy đơn luồng \\
+Kiểm chứng & chỉ từ video đã giấu tin, có kho phiên, kiểm tra phát lại và kiểm tra sửa một bit \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dung lượng và kiểm chứng đầu cuối}\label{sec:eval-e2e}
+
+Hệ số mang tin loại biên độ cho vài chục kbit trên 100 khung hình ở QP~22, nên envelope đăng
+ký cần khoảng 200 đến 300 khung hình CIF, trong khi loại dấu T1 cho nhiều hơn khoảng mười lần
+và vừa trong 100 khung hình (\cref{fig:capacity}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_capacity}
+\caption[Dung lượng hệ số mang tin của từng video.]{Dung lượng hệ số mang tin của từng video ở
+QP~22, mỗi hàng là một video. Cách đọc: một điểm nằm bên phải đường đứt nghĩa là video 300
+khung hình chứa được envelope đăng ký, còn một điểm nằm trong vùng tô nghĩa là 300 khung hình
+chưa đủ. Loại dấu T1 (màu cam) vượt cả hai đường trên mọi video, trong khi loại biên độ (màu
+xanh) phụ thuộc vào video.}
+\label{fig:capacity}
+\end{figure}
+
+\EtoEVerified{} trên \EtoECases{} lần chạy đầu cuối được kiểm chứng chỉ từ video
+(\cref{tab:e2e}), và mọi lần chạy có kèm kiểm tra an toàn đều từ chối cả phiên phát lại lẫn
+video bị sửa một bit. Một cấu hình nữa (city CIF, loại biên độ) không được chạy vì envelope
+vượt quá dung lượng đo được của video.
+
+\begin{table}[htbp]
+\centering
+\caption[Các lần chạy đầu cuối theo loại hệ số và chế độ.]{Các lần chạy đầu cuối, nhóm theo
+loại hệ số mang tin và chế độ. PSNR là PSNR độ sáng của các khung hình bị sửa so với video
+gốc, và ``Thấp nhất'' là khung hình đơn lẻ thấp nhất. ``Phát lại+sửa'' đếm các lần chạy có
+kèm hai kiểm tra đó.}
+\label{tab:e2e}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/e2e_summary}}
+\end{table}
+
+\subsection{Thí nghiệm cân bằng theo độ phân giải, chất lượng và video}\label{sec:eval-grid}
+
+Các lần chạy của \cref{tab:e2e} tập trung vào CIF ở QP~22, nên không tách được ảnh hưởng của
+độ phân giải, chất lượng và nội dung video. Vì vậy thí nghiệm cân bằng gồm \GridClips{} video,
+ba độ phân giải và ba mức QP đã được chạy, trong đó mỗi ô trong \GridCells{} ô có cùng ba phép
+đo trên 100 khung hình, tổng cộng \GridCases{} phép đo (\cref{tab:grid}). Phép đo đầu cuối dùng
+loại dấu T1 trong mọi ô, vì loại biên độ không đủ chỗ ở một số ô.
+
+\begin{table}[htbp]
+\centering
+\caption[Thí nghiệm cân bằng.]{Thí nghiệm cân bằng: mọi hàng dùng cùng các video và cùng ba phép đo cho mỗi
+video (dung lượng loại biên độ, dung lượng loại dấu T1, một lần chạy đầu cuối). ``vừa'' đếm
+số video mà 100 khung hình chứa được envelope đăng ký, ``Tấn công'' đếm số lần chạy từ chối
+cả phát lại lẫn sửa một bit, ``Thấp nhất'' là PSNR của khung hình đơn lẻ thấp nhất, và $P_E$
+là sai số khi để riêng một video của bộ phát hiện tốt nhất trong sáu bộ phát hiện có học
+(0,5 tương đương đoán mò).}
+\label{tab:grid}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/grid}}
+\end{table}
+
+\GridVerified{} trên \GridRuns{} lần chạy đầu cuối được kiểm chứng và \GridAttacksRejected{}
+lần từ chối cả hai tấn công. Loại dấu T1 chứa được envelope đăng ký trong \GridTOneFits{} trên
+\GridCells{} ô, còn loại biên độ trong \GridMagnitudeFits{} ô (\cref{fig:grid-capacity}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_grid_capacity}
+\caption[Dung lượng theo độ phân giải và QP.]{Dung lượng của cùng bốn video ở ba độ phân giải và
+ba mức QP, mỗi video 100 khung hình. Cách đọc: một điểm nằm trong vùng tô không chứa được
+envelope đăng ký. Dung lượng loại dấu T1 (màu cam) thay đổi nhiều nhất \GridTOneSpreadMax{} lần
+qua ba mức QP, còn dung lượng loại biên độ (màu xanh) giảm từ \GridMagnitudeSpreadMin{} đến
+\GridMagnitudeSpreadMax{} lần khi đi từ QP~18 đến QP~28.}
+\label{fig:grid-capacity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_grid_quality}
+\caption[Chất lượng theo độ phân giải và QP.]{PSNR độ sáng của các khung hình bị sửa trên cùng
+các video, một envelope đăng ký với loại dấu T1 trong 100 khung hình. Cách đọc: càng cao càng
+tốt. Các điểm giảm dần từ trái sang phải trong mỗi ô (lượng tử hóa thô hơn), QCIF nằm thấp
+nhất, và 4CIF nằm dưới CIF trong \GridFourCifBelowCif{} trên \GridFourCifPairs{} cặp, điều được
+giải thích trong phần lời.}
+\label{fig:grid-quality}
+\end{figure}
+
+Như vậy tính đúng của hệ thống không phụ thuộc vào độ phân giải hay QP, còn chất lượng thì có
+(\cref{fig:grid-quality}). Ở QCIF và QP~28, các khung hình bị sửa chỉ đạt \GridPsnrQcifLow{}~dB
+với khung hình thấp nhất là \GridWorstQcifLow{}~dB, vì envelope có kích thước cố định nên một
+hình nhỏ và lượng tử hóa thô phải nhường một tỉ lệ khối lớn hơn. Ở CIF và 4CIF với QP~22 hoặc
+tốt hơn, giá trị trung bình ít nhất là \GridPsnrScopeMin{}~dB và khung hình đơn lẻ thấp nhất đạt
+\GridWorstScopeMin{}~dB. Các phát biểu về chất lượng trong báo cáo này áp dụng cho khoảng đó.
+
+Phần thua của 4CIF so với CIF đến từ thứ tự T1 mặc định, vốn tính các hàng có độ trôi do dự đoán
+nội khung thấp nhất cho hình cỡ CIF. Khi chạy lại các trường hợp QP~22 với hợp đồng hình học của
+\cref{sec:carriers}, vốn đọc kích thước hình từ luồng bit, 4CIF tăng \GridOrderGainFourCifMin{}
+đến \GridOrderGainFourCifMax{}~dB và QCIF tăng \GridOrderGainQcifMin{} đến
+\GridOrderGainQcifMax{}~dB, còn CIF thay đổi \GridOrderGainCifMin{} đến \GridOrderGainCifMax{}~dB.
+Sai số phát hiện $P_E$ thấp nhất của các bộ phát hiện dựa trên đặc trưng đi từ
+\GridOrderPeFourCifDefault{} đến \GridOrderPeFourCifGeometry{} ở 4CIF, từ \GridOrderPeCifDefault{}
+đến \GridOrderPeCifGeometry{} ở CIF và từ \GridOrderPeQcifDefault{} đến
+\GridOrderPeQcifGeometry{} ở QCIF, nên phần lợi về chất lượng không kèm theo lợi ích rõ ràng về
+khả năng bị phát hiện trên bốn video này. Mọi kết quả khác trong báo cáo dùng thứ tự mặc định.
+
+\subsection{Chất lượng và chi phí}\label{sec:eval-quality}
+
+\begin{figure}[htbp]
+\centering
+\input{generated/tikz/illustration}
+\caption[Một hình trước và sau khi nhúng.]{Hình đầu tiên của \emph{city} (CIF, QP~22) trước và
+sau khi nhúng một chứng minh đăng ký với loại dấu T1, cùng độ chênh lệch độ sáng tuyệt đối nhân
+với \IllGain. Hình (a) và (b) trông giống nhau, với PSNR độ sáng \IllPsnr~dB và thay đổi lớn
+nhất là \IllMaxChange{} trên 255 mức. Hình (c) cho thấy vị trí của chứng minh, vì thứ tự mặc
+định lấp các hàng macroblock cuối trước.}
+\label{fig:illustration}
+\end{figure}
+
+PSNR trung bình của các khung hình bị sửa là \EtoEPsnrMin{} đến \EtoEPsnrMax{}~dB, và SSIM ít
+nhất là \EtoESsimMin{} trong mọi lần chạy của \cref{tab:e2e}. Khung hình đơn lẻ thấp nhất đạt
+\EtoEWorstMin{}~dB trong lần chạy in-band trên container ở QP~22, nơi envelope lớn hơn cần dùng
+mọi khung hình.
+
+Bản thân chứng minh chạy nhanh (\cref{tab:crypto}). Một lần nhúng hoàn chỉnh mất
+\EtoEEmbedMinutesMin{} đến \EtoEEmbedMinutesMax{} phút và một lần kiểm chứng mất
+\EtoEVerifyMinutesMin{} đến \EtoEVerifyMinutesMax{} phút, trong đó phần lớn thời gian thuộc về
+việc phân tích hệ số mang tin và bộ phân tích luồng bit viết bằng Python thuần, không phải
+phần mật mã.
+
+\begin{table}[htbp]
+\centering
+\caption[Kích thước và thời gian chạy trung vị.]{Kích thước và thời gian chạy trung vị
+(\BenchRuns{} lần chạy, Python thuần, đơn luồng).}
+\label{tab:crypto}
+\small
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Đối tượng & Kích thước (B) & Phép toán & Thời gian (ms) \\
+\midrule
+Cam kết & \SizeCommitment & Cam kết & \TimeCommitMs \\
+Chứng minh mở & \SizeOpeningProof & Chứng minh & \TimeProveMs \\
+ & & Kiểm chứng & \TimeVerifyMs \\
+Chứng minh bằng nhau (liên kết, tiết lộ) & \SizeEqualityProof & Chứng minh & \TimeEqProveMs \\
+ & & Kiểm chứng & \TimeEqVerifyMs \\
+Envelope, đăng ký / in-band & \SizeEnvRegistered{} / \SizeEnvInBand & & \\
+Chữ ký ML-DSA-65 (sổ đăng ký) & \SizeMldsaSixtyFive & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Yêu cầu hệ thống và khả năng triển khai trên thiết bị biên}\label{sec:eval-edge}
+
+Bản mẫu cần Python~3.12, FFmpeg~6 trở lên có libx264 và các gói Python đã ghim
+phiên bản. Hệ thống không cần card đồ họa hay trình biên dịch, và bên kiểm chứng
+không cần kết nối mạng khi thử thách lấy từ một beacon theo epoch có chữ ký. Đầu
+vào là luồng H.264 Baseline all-intra. Để biết hệ thống cần phần cứng đến
+mức nào, mỗi lệnh được chạy trong một tiến trình riêng, giới hạn ở một hoặc bốn
+nhân của máy đo, rồi ghi lại thời gian và bộ nhớ đỉnh (\cref{fig:resources}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_resources}
+\caption[Bộ nhớ và thời gian chạy của toàn hệ thống.]{Bộ nhớ đỉnh của toàn hệ
+thống (trái) và thời gian cho mỗi video (phải), đo trên City ở QP~22, chế độ đăng
+ký, loại dấu T1 rải đoạn. Số liệu của máy đo là số đo thật. Số liệu của Raspberry
+Pi~5 là ước lượng, với giả định rằng một nhân của bo mạch chậm hơn một nhân của
+máy đo từ \PiSlowMin{} đến \PiSlowMax{} lần, và mức tăng tốc từ một lên bốn nhân
+nằm giữa mức của máy đo và mức trong kết quả benchmark đã công bố của bo
+mạch~\cite{ref:pi5bench}.}
+\label{fig:resources}
+\end{figure}
+
+Bộ nhớ phụ thuộc vào độ phân giải và số khung hình trong mỗi đoạn, không phụ
+thuộc vào độ dài video, vì mỗi đoạn được phân tích trọn vẹn, còn những đoạn không
+chứa phần nào của envelope thì chỉ được băm. Khi nhúng vào video CIF, bộ nhớ đỉnh
+là \ResCifHundredEmbedGib{}~GiB với 100~khung hình và
+\ResCifThreeHundredEmbedGib{}~GiB với 300~khung hình. Độ dài đoạn là tham số mà
+hai bên phải dùng chung, và đây là cách chính để giảm bộ nhớ trên thiết bị nhỏ.
+Khi dùng đoạn 30~khung hình thay cho mặc định 100, bộ nhớ đỉnh giảm từ
+\ResCifHundredEmbedGib{} xuống \ResCifShortEmbedGib{}~GiB ở CIF và từ
+\ResFourCifHundredEmbedGib{} xuống \ResFourCifShortEmbedGib{}~GiB ở 4CIF. Thời
+gian kiểm chứng một video CIF cũng giảm từ \ResCifHundredVerify{} xuống
+\ResCifShortVerify{}~s, với điều kiện các đoạn đầu chứa đủ envelope.
+
+Raspberry Pi~5 có bốn nhân Cortex-A76 chạy ở 2{,}4~GHz~\cite{ref:pi5cpu} và được
+bán với bộ nhớ từ 1 đến 16~GB~\cite{ref:pi5spec}. \Cref{tab:edge} đối chiếu các
+yêu cầu đã đo với bo mạch này. Các thao tác với khóa, chứng chỉ, phiên và bản
+thân chứng minh đều phù hợp với bo mạch, và một video ngắn có thể được nhúng hoặc
+kiểm chứng ngoại tuyến trong vài phút. Xử lý trực tiếp nằm ngoài khả năng của bản
+cài đặt hiện tại. Nếu mỗi đoạn 100~khung hình mang một chứng minh, riêng việc
+kiểm chứng trên máy đo đã mất khoảng \ResVerifyTimesReal{} lần thời lượng video.
+Dùng một chứng minh cho cả tệp dài giúp chia nhỏ chi phí này, nhưng 200~khung
+hình thêm vào vẫn làm việc nhúng trên máy đo lâu hơn khoảng
+\ResEmbedMarginalSeconds{}~s, tức \ResEmbedMarginalReal{} lần thời lượng của
+chúng.
+
+\begin{table}[htbp]
+\centering
+\caption[Tính khả thi của từng tác vụ trên Raspberry Pi~5.]{Tính khả thi của từng
+tác vụ trên Raspberry Pi~5, với các video có envelope nằm gọn trong một đoạn
+30~khung hình. Bộ nhớ được đo trên máy đo với bốn nhân, thời gian được ước lượng
+như ở \cref{fig:resources}.}
+\label{tab:edge}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrrl@{}}
+\toprule
+Tác vụ & Thời gian (s) & Bộ nhớ & Đánh giá \\
+\midrule
+Tạo khóa, chứng chỉ, sổ đăng ký, phiên & dưới \PiRoleSecondsHigh & \ResRoleMibMax{}~MiB & khả thi \\
+Tạo chứng minh & \PiCryptoProveSecondsLow--\PiCryptoProveSecondsHigh & nhỏ & khả thi \\
+Kiểm tra chứng minh & \PiCryptoVerifySecondsLow--\PiCryptoVerifySecondsHigh & nhỏ & khả thi \\
+Kiểm chứng video CIF & \PiCifThirtyVerifyLow--\PiCifThirtyVerifyHigh & \ResCifShortVerifyGib{}~GiB & ngoại tuyến, bản 2~GB \\
+Nhúng vào video CIF & \PiCifThirtyEmbedLow--\PiCifThirtyEmbedHigh & \ResCifShortEmbedGib{}~GiB & ngoại tuyến, bản 2~GB \\
+Kiểm chứng video 4CIF & \PiFourCifThirtyVerifyLow--\PiFourCifThirtyVerifyHigh & \ResFourCifShortVerifyGib{}~GiB & ngoại tuyến, bản 4~GB \\
+Nhúng vào video 4CIF & \PiFourCifThirtyEmbedLow--\PiFourCifThirtyEmbedHigh & \ResFourCifShortEmbedGib{}~GiB & ngoại tuyến, bản 4~GB \\
+Kiểm chứng luồng CIF trực tiếp & \multicolumn{2}{l}{\PiVerifyTimesRealLow--\PiVerifyTimesRealHigh{} lần thời lượng} & không khả thi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần mềm cũng được kiểm tra về mặt chức năng trên đúng kiến trúc bộ xử lý của bo mạch,
+trong một máy giả lập có bốn nhân Cortex-A76, 4 GiB bộ nhớ và Ubuntu 24.04 cho ARM. Mọi gói
+đã ghim cài được mà không cần trình biên dịch, video nhúng trên máy đo được máy ARM chấp
+nhận, và video nhúng trên máy ARM được máy đo chấp nhận. Bản sao bị lật một bit và video
+phát lại đều bị từ chối. Phép kiểm tra này không cho biết tốc độ, vì bộ xử lý giả lập có
+thời gian chạy khác.
+
+Giới hạn về tốc độ nằm ở bản cài đặt chứ không ở giao thức. Khi kiểm chứng 30~khung hình
+CIF, \StageVerifyParse{}\% thời gian dành cho bộ phân tích cú pháp luồng bit viết
+bằng Python và \StageVerifyCrypto{}\% dành cho phần mật mã trên lưới, trong khi
+FFmpeg giải mã trọn vẹn cùng số khung hình đó trên một nhân trong
+\StageNativeMs{}~ms. Vì vậy, một bộ phân tích cú pháp viết bằng mã máy sẽ là bước
+đầu tiên để đưa hệ thống xuống thiết bị biên.
+
+\subsection{Đánh giá khả năng bị phát hiện}\label{sec:eval-steg}
+
+Các bộ phát hiện cổ điển có mục tiêu so sánh từng video đã giấu tin với đúng video gốc của nó
+(\cref{tab:steg-classical}). Cả tấn công cặp giá trị lẫn kiểm định histogram biên độ đều không
+phát hiện loại biên độ, vì hệ số mang tin giữ nguyên lớp biên độ và các thay đổi được rải trên
+nhiều khối. Kiểm định dấu phát hiện loại dấu T1 dồn vào một đoạn trong 2 trên 4 trường hợp, còn
+khi rải chúng ra nhiều đoạn thì không phát hiện được trường hợp nào.
+
+\begin{table}[htbp]
+\centering
+\caption[Phân tích cổ điển so với đúng video gốc.]{Phân tích phát hiện giấu tin cổ điển so với
+đúng video gốc, trường hợp xấu nhất cho mỗi loại hệ số. Cột $p<0{,}05$ đếm số trường hợp mà
+kiểm định dấu hoặc kiểm định histogram phát hiện được.}
+\label{tab:steg-classical}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/steg_classical}}
+\end{table}
+
+Các bộ phát hiện có học được huấn luyện trên các cặp khung hình gốc và đã giấu tin, và báo cáo
+nêu sai số phát hiện $P_E$ của chúng, trong đó 0,5 tương đương đoán mò. Ngoài thí nghiệm cân bằng,
+\StegExperiments{} thí nghiệm đo chúng trên những tập video khác nhau (\cref{tab:steg-overview}),
+và mỗi ô là kết quả tốt nhất của sáu bộ phát hiện (đặc trưng hệ số, điểm ảnh hoặc kết hợp, với
+hồi quy logistic hoặc tập hợp FLD). Để riêng một video là quy trình sát thực tế, còn cách chia
+theo cặp cho bộ phát hiện thấy cùng một video khi huấn luyện và khi kiểm tra, nên đánh giá quá
+cao sức mạnh của nó.
+
+\begin{table}[htbp]
+\centering
+\caption[Các thí nghiệm phát hiện có học ngoài lưới.]{Mọi thí nghiệm phát hiện có học ngoài thí nghiệm
+cân bằng (CIF, QP~22, envelope đăng ký). $P_E$ là của bộ phát hiện tốt nhất trong sáu bộ ở mỗi
+quy trình, và ``từng phần'' là khoảng $P_E$ của bộ phát hiện đó trên các video được để riêng.}
+\label{tab:steg-overview}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/steg_overview}}
+\end{table}
+
+Với loại biên độ, bộ phát hiện tốt nhất đạt $P_E$ khi để riêng một video từ \StegMagLocoMin{} đến
+\StegMagLocoMax{} qua các thí nghiệm và \StegMagFoldMin{} trên video để riêng khó nhất. Vì mỗi thí
+nghiệm chỉ có ba hoặc bốn video, chênh lệch vài phần trăm giữa các hàng nằm trong độ phân tán
+giữa các lần để riêng. Loại dấu T1 dồn đoạn dễ bị phát hiện hơn ($P_E=\FldTOneCombined$,
+\cref{fig:steganalysis}), nên loại biên độ, loại dấu T1 rải đoạn hoặc STC là lựa chọn khi cần
+kín đáo. Các con số này mô tả một bên không có khóa đồng bộ và những bộ phát hiện đã liệt kê, vì
+người giữ khóa, hoặc người dò hết $2^{32}$ thứ tự mặc định, đọc được envelope trực tiếp.
+
+Thí nghiệm cân bằng cho thấy điều này phụ thuộc vào hình như thế nào (\cref{tab:grid}). Với loại dấu T1
+dồn đoạn, bộ phát hiện tốt nhất đạt $P_E=\GridPeCifMid$ ở CIF, $\GridPeFourCifMid$ ở 4CIF và
+$\GridPeQcifMid$ ở QCIF, đều ở QP~22, và $\GridPeQcifLow$ ở QCIF với QP~28, nên một video gốc nhỏ
+hoặc lượng tử hóa thô che giấu sự có mặt của chứng minh kém. Giá trị ở CIF cao hơn mức
+$\FldTOneCombined$ của thí nghiệm so sánh loại hệ số, vốn dùng các video khác và ít cặp khung hình
+hơn. Nguyên nhân của chênh lệch này chưa được tách riêng, và giá trị thấp hơn là giá trị nên dùng
+khi dự tính.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{fig_steganalysis_v3}
+\caption[Phát hiện có học, sai số theo loại hệ số.]{Phát hiện có học, sai số phát hiện theo loại
+hệ số mang tin. Cách đọc: thanh càng gần đường 0,5 thì bộ phát hiện học được càng ít, nên thanh
+dài hơn có lợi hơn cho bên gửi. Tập hợp FLD trên đặc trưng kết hợp hệ số và điểm ảnh, thí nghiệm
+so sánh loại hệ số của \cref{tab:steg-overview}.}
+\label{fig:steganalysis}
+\end{figure}
+
+\subsection{Các biến thể}\label{sec:variants}
+
+Thiết kế lõi bao gồm luồng Baseline CAVLC, all-intra và chứng minh mở, và bốn biến thể mở rộng nó
+(\cref{tab:variants}). Không biến thể nào thay đổi chứng minh mở hay tham số của nó, vì mỗi lựa
+chọn mới đi vào hồ sơ hệ số mang tin hoặc chính sách codec và do đó đi vào định danh quan hệ,
+nhờ vậy một chứng minh tạo dưới hồ sơ này không bao giờ được chấp nhận dưới hồ sơ khác.
+
+Luồng CABAC cần cách xử lý khác vì không thể sửa tại chỗ kết quả của một bộ mã hóa số học. Bản cài
+đặt giải mã mỗi slice IDR thành các phần tử cú pháp rồi mã hóa lại bằng cùng một phép duyệt cú
+pháp. Vì hai bộ mã hóa có thể kết thúc mã số học khác nhau cho cùng cú pháp, thiết kế cố định một
+dạng chuẩn $\mathrm{encode}(\mathrm{decode}(s))$. Bên nhúng mã hóa lại mọi slice mang tin về dạng
+chuẩn, bên kiểm chứng từ chối slice mang tin không ở dạng chuẩn, và digest băm chính mã chuẩn đó,
+nhờ vậy cú pháp quyết định từng byte của slice.
+
+\begin{table}[htbp]
+\centering
+\caption[Các biến thể của thiết kế lõi và kết quả đo.]{Các biến thể của thiết kế lõi và kết quả
+đo (chi tiết trong \Companion{}, Chương 7).}
+\label{tab:variants}
+\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+Biến thể & Điểm thay đổi & Kết quả \\
+\midrule
+CABAC (Main/High) & hệ số mang tin nằm trong slice IDR CABAC, slice được mã hóa lại ở dạng chuẩn & một video High profile 300 khung hình chứa cả hai loại envelope đầy đủ trong một đoạn (\src{docs/CABAC\_SUPPORT.md}) \\
+GOP $>1$ & hệ số mang tin chỉ nằm trong hình IDR, slice P được băm nguyên byte & envelope đăng ký cần \GopFramesEight{} khung hình ở GOP~8 thay cho \GopFramesOne{} (container), và một lần chạy GOP~8 với envelope đầy đủ được kiểm chứng (\cref{tab:system}) \\
+Hệ số thích nghi & envelope được ghi thành syndrome STC trên mọi hệ số mang tin & \StcChangesPerBitMin{} đến \StcChangesPerBitMax{} thay đổi trên mỗi bit envelope thay cho \DirectChangesPerBit, $P_E$ khi để riêng một video là \StcPeUniform{} thay cho \StcPeDirect \\
+Biến thể bền vững & envelope nằm trong điểm ảnh sau giải mã, video được gắn qua dấu vân tay nội dung & \RobustAccepted{} bản mã hóa lại được chấp nhận, \RobustRejected{} bản chỉnh sửa bị từ chối, PSNR \RobustPsnrMin{} đến \RobustPsnrMax{}~dB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mô hình chi phí theo kết cấu ảnh của hệ số thích nghi không cho lợi ích đo được so với chi phí đều
+($P_E$ khi để riêng một video là \StcPeTexture{} so với \StcPeUniform). Biến thể bền vững làm cho
+tính toàn vẹn trở thành bán mỏng manh, vì một chỉnh sửa giữ mọi giá trị trung bình của ô
+$64\times64$ trong dung sai sẽ được chấp nhận, và thủy vân tần số thấp của nó nhắm tới độ bền chứ
+không nhắm tới việc che giấu.
+
+\subsection{Kiểm thử an toàn}\label{sec:eval-security}
+
+Bộ tấn công (\cref{tab:attacks-run}) chạy \AttackTotal{} trường hợp trên một video đăng ký đã giấu
+tin, gồm \AttackControls{} mẫu đối chứng trung thực phải được chấp nhận và \AttackHostile{} tấn
+công phải bị từ chối, và cả \AttackPassed{} đều cho kết quả như mong đợi. Cấu hình sai, chẳng hạn
+sổ đăng ký ký bằng khóa sai, tham số thử nghiệm hoặc chứng chỉ thiếu cách mở, gây ra
+\texttt{ValueError}, còn mọi vấn đề thuộc về nội dung video cho \texttt{valid=False}.
+\Cref{tab:system} chạy từng chế độ của hệ thống từ đầu đến cuối, và \SysVerified{} trên
+\SysScenarios{} kịch bản được kiểm chứng chỉ từ video, đồng thời từ chối cả phát lại lẫn sửa đổi.
+
+\begin{table}[htbp]
+\centering
+\caption[Bộ tấn công.]{Bộ tấn công (\src{benchmark/results/v3/attack\_suite.json}).}
+\label{tab:attacks-run}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/attacks}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Các chế độ của hệ thống.]{Các chế độ của hệ thống. ``Mọi kiểm tra'' nghĩa là được kiểm
+chứng chỉ từ video, từ chối phát lại và từ chối sửa đổi.}
+\label{tab:system}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/system}}
+\end{table}
+
+\subsection{So sánh}\label{sec:eval-compare}
+
+\Cref{tab:comparison} đặt chứng minh mở cạnh các hệ chứng minh và chữ ký khác, có số liệu đến từ
+những mệnh đề và máy chạy khác nhau nên không so sánh trực tiếp được. Chứng minh Groth16 nhỏ hơn
+nhiều, nhưng không hậu lượng tử, cần thiết lập tin cậy cho mỗi mạch và được chạy trên một mệnh đề
+khác (một mạch \GrothConstraints{} ràng buộc của một dự án trước), nên chỉ bậc độ lớn là so sánh
+được. Chữ ký ML-DSA nhỏ hơn và nhanh hơn nhưng không chứng minh việc biết một bí mật và không che
+giấu gì, và \cref{sec:baselines} nêu những ứng dụng cần các tính chất này. Như vậy bảng định lượng
+kích thước của một chứng minh không tiết lộ tri thức minh bạch và hậu lượng tử, chiếm
+\SizeEnvRegistered{} byte trong video.
+
+\begin{table}[htbp]
+\centering
+\caption[So sánh với các hệ chứng minh và chữ ký khác.]{So sánh với các hệ chứng minh và chữ ký
+khác. $^{a}$Giả thiết lưới của ISW21 là hậu lượng tử, nhưng giả thiết tri thức của nó bị phá
+bởi lấy mẫu lượng tử không để lại dấu vết (oblivious sampling), và số liệu của nó được ghi trên
+một máy khác.}
+\label{tab:comparison}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/comparison}}
+\end{table}
+
+\subsection{Phạm vi của kết quả}\label{sec:scope}
+
+Các kết quả trên áp dụng trong một phạm vi xác định. Các khẳng định an toàn của \cref{ch:security}
+được phát biểu trong mô hình bộ tiên tri ngẫu nhiên cổ điển, trong đó lập luận tua lại làm mất
+một căn bậc hai, nên với $2^{64}$ truy vấn băm, cận giả mạo chứng minh được là khoảng $2^{-32}$,
+trong khi các tấn công tốt nhất đã biết tốn hơn $2^{128}$ phép toán lượng tử. Giao thức và chứng
+minh đi theo các công trình đã công bố nhưng do chính tác giả thực hiện và chưa được phản biện từ
+bên ngoài, và ba mục mang tính thông tin của lần rà soát đặc tả còn để mở, trong đó có việc dùng
+một khóa cam kết toàn cục duy nhất và một trích dẫn chưa kiểm tra. Ở chế độ in-band, một chứng
+minh hợp lệ cho thấy việc biết một cách mở chứ không cho biết ai đã nhúng nó, nên chế độ đăng ký
+là chế độ cần dùng khi nguồn gốc quan trọng. Chế độ chính ràng buộc từng bit của luồng, nên chỉ
+kiểm chứng được khi tệp đến nơi không thay đổi, còn biến thể bền vững phục vụ các kênh có mã hóa
+lại với cái giá là ràng buộc bán mỏng manh. Thời gian trên Raspberry Pi~5 ở \cref{sec:eval-edge} là
+ước lượng và còn cần được xác nhận trên bo mạch thật. Các phát biểu về nội dung của payload, chẳng hạn chứng
+minh nhị phân và chứng minh khoảng của \Companion{} (Phụ lục B), nằm ngoài phạm vi báo cáo này, dù
+một lần chạy trong \cref{tab:system} có kèm chứng minh khoảng.
+
+Các phép đo được thực hiện trên một máy với một tập hữu hạn các chuỗi công khai (\EvalClipsCif{} ở
+CIF và \EvalClipsFourCif{} ở 4CIF), mã hóa all-intra với QP cố định, nên video thực tế có GOP dài
+hơn, bộ mã hóa khác hoặc điều khiển tốc độ bit có thể cho dung lượng và khả năng bị phát hiện
+khác. Kết quả phân tích phát hiện giấu tin mô tả những bên không giữ khóa đồng bộ và không dò
+$2^{32}$ thứ tự mặc định (\cref{sec:carriers}), cùng những bộ phát hiện dựa trên đặc trưng đã thử,
+vốn được huấn luyện trên khung hình của một tập video nhỏ. Loại dấu T1 dồn đoạn đã bị phát hiện,
+nên các con số về độ kín đáo chỉ nói về loại biên độ, loại dấu T1 rải đoạn hoặc STC. Thời gian
+chạy phản ánh một bản cài đặt Python thuần không chạy trong thời gian hằng, và các công cụ ffmpeg
+chạy với giới hạn tài nguyên nhưng không có sandbox của hệ điều hành, là một quyết định thuộc về
+khâu triển khai.
+
+\clearpage

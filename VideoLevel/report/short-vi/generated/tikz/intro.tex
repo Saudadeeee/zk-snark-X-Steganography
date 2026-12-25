@@ -1,0 +1,28 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (cov) at (0,0) {\frameimg{cover.png}};
+  \node[fsecret] (emb) at (33,0) {\textbf{Người giữ}\\cam kết, chứng\\minh, nhúng $\pi$};
+  \node[fimg] (ste) at (66,0) {\frameimg{stego.png}};
+  \node[fcheck] (ver) at (99,0) {\textbf{Bên kiểm chứng}\\tách $\pi$,\\kiểm tra};
+  \node[fdata] (out) at (132,0) {\textbf{Chấp nhận}\\hoặc\\\textbf{từ chối}};
+  \node[lbl,anchor=north] at (cov.south) {video gốc};
+  \node[lbl,anchor=north] at (ste.south) {video đã giấu tin, chứa $\pi$};
+  \node[fsecret,input] (pay) at (33,18) {payload bí mật $p$};
+  \node[fdata,input] (reg) at (99,18) {sổ đăng ký có chữ\\ký bên phát hành};
+  \draw[arr] (cov) -- (emb); \draw[arr] (emb) -- (ste);
+  \draw[arr] (ste) -- (ver); \draw[arr] (ver) -- (out);
+  \draw[arr] (pay) -- (emb); \draw[arr] (reg) -- (ver);
+  \draw[arr] (ver.south) -- ++(0,-7) -| node[lbl,below,pos=0.25]{thử thách phiên dùng một lần} (emb.south);
+  \node[fcheck,minimum width=77.1mm,text width=73mm,align=left,minimum height=24mm,anchor=north west] at (-13.8,-22) {%
+    \textbf{Bên kiểm chứng biết}\\
+    video này có một payload đã được cam kết,\\
+    chứng minh gắn với đúng các byte này, phiên này\\
+    và sổ đăng ký đã ký này, và ở chế độ đăng ký thì\\
+    bên phát hành đã đăng ký cam kết đó.};
+  \node[fsecret,minimum width=77.1mm,text width=73mm,align=left,minimum height=24mm,anchor=north east] at (145.8,-22) {%
+    \textbf{Bên kiểm chứng không biết}\\
+    payload $p$,\\
+    giá trị ngẫu nhiên $r$ của cam kết,\\
+    video gốc.\\\strut};
+  \rolelegend{-7}{-51}
+\end{tikzpicture}

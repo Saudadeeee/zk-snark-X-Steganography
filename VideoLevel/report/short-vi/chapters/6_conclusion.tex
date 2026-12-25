@@ -1,0 +1,45 @@
+\phantomsection\section*{\centering KẾT LUẬN}\label{ch:conclusion}
+\addcontentsline{toc}{section}{\numberline{}KẾT LUẬN}
+
+\phantomsection\subsection*{Kết luận chung}
+\addcontentsline{toc}{section}{\numberline{}Kết luận chung}
+
+Đồ án này giấu một chứng minh không tiết lộ tri thức dựa trên lưới vào video H.264 và kiểm chứng
+nó chỉ từ video đã giấu tin. Người giữ cam kết một payload bằng cam kết BDLOP, chứng minh mình biết
+một cách mở bằng chứng minh Fiat--Shamir with aborts và nhúng cả hai vào các hệ số đã lượng tử hóa.
+Mệnh đề của chứng minh băm digest chuẩn hóa của video, vị trí các hệ số mang tin, một thử thách
+phiên dùng một lần và một sổ đăng ký được ký bằng ML-DSA-65, nên một video được chấp nhận gắn với
+chính các byte của nó, với một yêu cầu và với một bên phát hành.
+
+Với tập tham số \texttt{\ParamSet}, có hai bài toán M-SIS và M-LWE tốn
+\MsisClassical/\MsisQuantum{} và \MlweClassical/\MlweQuantum{} bit để tấn công (core-SVP cổ
+điển/lượng tử), envelope dài \SizeEnvRegistered{}~B ở chế độ đăng ký và \SizeEnvInBand{}~B ở chế độ
+in-band. Tạo chứng minh mất \TimeProveMs{}~ms và kiểm chứng mất \TimeVerifyMs{}~ms bằng Python
+thuần. \EtoEVerified{} trên \EtoECases{} lần chạy đầu cuối được kiểm chứng,
+\AttackHostilePassed{} trên \AttackHostile{} tấn công bị từ chối trong khi cả hai mẫu đối chứng
+trung thực được chấp nhận, và \SysVerified{} trên \SysScenarios{} chế độ hệ thống được kiểm chứng.
+Với loại biên độ, bộ phát hiện tốt nhất đã thử đạt $P_E$ khi để riêng một video từ
+\StegMagLocoMin{} đến \StegMagLocoMax{} trước một bên không có khóa đồng bộ.
+
+\phantomsection\subsection*{Hướng phát triển}
+\addcontentsline{toc}{section}{\numberline{}Hướng phát triển}
+
+Ba bước tiếp theo có thể mở rộng các kết quả này, gồm một phản biện từ bên ngoài đối với giao thức
+và chứng minh, một phân tích chặt hơn hoặc trong mô hình bộ tiên tri ngẫu nhiên lượng tử cho cận
+của tính đúng đắn, và một bản cài đặt bằng mã máy chạy trong thời gian hằng. Bước cuối sẽ rút
+ngắn thời gian xử lý những video dài hơn, và mục tiêu đầu tiên của nó là bộ phân tích cú pháp luồng
+bit, vốn chiếm khoảng \StageVerifyParse{}\% thời gian kiểm chứng và quyết định giới hạn trên thiết bị
+biên (\cref{sec:eval-edge}).
+
+\phantomsection\subsection*{Dữ liệu và mã nguồn}\label{sec:availability}
+\addcontentsline{toc}{section}{\numberline{}Dữ liệu và mã nguồn}
+
+Mã nguồn, các tệp kết quả và mã nguồn của báo cáo này có tại
+\url{https://github.com/Saudadeeee/zk-snark-X-Steganography}, trong thư mục \src{VideoLevel/}. Các
+video gốc là chuỗi thử nghiệm Xiph công khai, được \src{scripts/prepare\_data.sh} tải về và đối
+chiếu với \src{scripts/data\_manifest.json}. \src{scripts/repro.py} chạy lại kiểm thử đơn vị và
+phần đánh giá, còn \src{ARTIFACT.md} ánh xạ từng bảng và hình tới chương trình đo và tệp kết quả của
+nó. Báo cáo kỹ thuật đi kèm, gồm chứng minh đầy đủ, các chứng minh nhị phân và khoảng, cách dẫn ra tham số và
+cách dùng dòng lệnh, được dựng từ \src{VideoLevel/report/main.tex}.
+
+\clearpage

@@ -1,0 +1,15 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tabular}{@{}lrrrrll@{}}
+\toprule
+Kịch bản & Envelope (B) & Hệ số & PSNR (dB) & Nhúng / kiểm (s) & Mọi kiểm tra & Kiểm tra thêm \\
+\midrule
+In-band, biên độ & 16\,421 & 132\,256 & 39{,}4 & 193 / 83 & đạt & liên kết + công bố \\
+In-band + chứng minh khoảng 32 byte & 63\,094 & 508\,952 & 39{,}6 & 898 / 387 & đạt & liên kết + công bố \\
+Đăng ký, chunk thích nghi & 8\,741 & 70\,488 & 39{,}4 & 159 / 72 & đạt & -- \\
+Đăng ký, chính sách codec v1 & 8\,741 & 70\,520 & 40{,}6 & 126 / 55 & đạt & -- \\
+Đăng ký, GOP 8 & 8\,741 & 72\,000 & 39{,}6 & 120 / 52 & đạt & sửa P-slice \\
+Đăng ký, biên độ & 8\,741 & 70\,520 & 40{,}6 & 126 / 55 & đạt & đệm RBSP \\
+Đăng ký, STC & 8\,741 & 101\,439 & 43{,}3 & 122 / 55 & đạt & -- \\
+Đăng ký, dấu T1 & 8\,741 & 70\,224 & 41{,}9 & 109 / 92 & đạt & -- \\
+\bottomrule
+\end{tabular}

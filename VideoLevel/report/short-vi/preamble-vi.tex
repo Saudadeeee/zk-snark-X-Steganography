@@ -1,0 +1,97 @@
+% Preamble of the Vietnamese version. It loads the preamble of the English
+% version, so that both share page, fonts, notation and drawing style, and
+% replaces only the names that a reader sees. The names follow the HUST
+% template (../TrueThesisTemplate/BuiVanAnh_Abstract.tex).
+\input{../short/preamble-hust}
+
+% ---------------------------------------------------------------- names
+\renewcommand{\figurename}{\fontsize{12pt}{0pt}\selectfont Hình}
+\renewcommand{\tablename}{\fontsize{12pt}{0pt}\selectfont Bảng}
+\renewcommand{\contentsname}{\centering MỤC LỤC}
+\renewcommand{\listfigurename}{\centering DANH MỤC HÌNH VẼ}
+\renewcommand{\listtablename}{\centering DANH MỤC BẢNG BIỂU}
+\renewcommand{\refname}{\centering TÀI LIỆU THAM KHẢO}
+
+\crefname{chapter}{Chương}{Chương}
+\crefname{section}{Chương}{Chương}
+\crefname{subsection}{Mục}{Mục}
+\crefname{subsubsection}{Mục}{Mục}
+\crefname{equation}{Công thức}{Công thức}
+\crefname{figure}{Hình}{Hình}
+\crefname{table}{Bảng}{Bảng}
+\crefname{claim}{Khẳng định}{Khẳng định}
+\Crefname{chapter}{Chương}{Chương}
+\Crefname{section}{Chương}{Chương}
+\Crefname{subsection}{Mục}{Mục}
+\Crefname{subsubsection}{Mục}{Mục}
+\Crefname{equation}{Công thức}{Công thức}
+\Crefname{figure}{Hình}{Hình}
+\Crefname{table}{Bảng}{Bảng}
+\Crefname{claim}{Khẳng định}{Khẳng định}
+\newcommand{\crefpairconjunction}{ và~}
+\newcommand{\crefmiddleconjunction}{, }
+\newcommand{\creflastconjunction}{ và~}
+\newcommand{\crefrangeconjunction}{ đến~}
+
+% \chapterVI{n}{TITLE} is \chapterEN with the template's word "CHƯƠNG".
+\newcommand{\chapterVI}[2]{%
+    \setcounter{section}{\numexpr#1-1\relax}%
+    \refstepcounter{section}%
+    \section*{\centering CHƯƠNG #1. #2}%
+    \addcontentsline{toc}{section}{\numberline{}CHƯƠNG #1. #2}%
+    \setcounter{figure}{0}%
+    \setcounter{table}{0}%
+    \setcounter{equation}{0}}
+
+% ---------------------------------------------------------------- claims
+\makeatletter
+\let\claim\relax \let\endclaim\relax \let\c@claim\relax
+\makeatother
+\newtheorem{claim}{Khẳng định}[section]
+\renewenvironment{argument}{\par\noindent\textit{Lập luận.}\ }{\hfill$\square$\par}
+\renewcommand{\Companion}{báo cáo kỹ thuật đi kèm}
+
+% ---------------------------------------------------------------- cover
+\renewcommand{\coverreviewer}{\\[6pt] Cán bộ phản biện: & }
+\renewcommand{\coverpage}[1]{%
+    \thispagestyle{empty}%
+    \coverframe
+    \begin{center}
+    \vspace*{-0.5cm}{\fontsize{13pt}{16pt}\selectfont ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\
+    \textbf{\fontsize{16pt}{20pt}\selectfont TRƯỜNG ĐIỆN - ĐIỆN TỬ}\\[0.5cm]
+    \includegraphics[height=2.26cm,width=1.53cm]{logoBk.png}\\[1.5cm]
+    {\fontsize{24pt}{28pt}\selectfont ĐỒ ÁN}\\[12pt]
+    \textbf{\fontsize{32pt}{38pt}\selectfont TỐT NGHIỆP ĐẠI HỌC}
+    \end{center}
+    \vspace{0.8cm}
+    \noindent\hspace*{12pt}\textbf{\fontsize{14pt}{17pt}\selectfont Đề tài:}
+    \begin{center}
+    {\bfseries\fontsize{20pt}{26pt}\selectfont NHÚNG CHỨNG MINH KHÔNG TIẾT LỘ\\
+        TRI THỨC DỰA TRÊN LƯỚI VÀO VIDEO\\ H.264 BẰNG KỸ THUẬT GIẤU TIN\par}
+
+    \vspace{1.5cm}
+    {\fontsize{14pt}{17pt}\selectfont
+    \begin{tabular}{l l}
+    Sinh viên thực hiện:  & ĐẶNG NHẬT MINH \\[6pt]
+    Mã số sinh viên:      & 20224444 \\[6pt]
+    Ngành:                & Hệ thống nhúng thông minh và IoT \\[6pt]
+    Giảng viên hướng dẫn: & TS. TẠ THỊ KIM HUỆ
+    #1
+    \end{tabular}}
+
+    \vfill
+    {\fontsize{14pt}{17pt}\selectfont Hà Nội, 12-2026}
+    \end{center}
+    \clearpage}
+\graphicspath{{generated/}{../figures/}{../short/Images/}}
+
+% ---------------------------------------------------------------- drawings
+\renewcommand{\rolelegend}[2]{%
+  \begin{scope}[shift={(#1mm,#2mm)}]
+    \foreach \legx/\legdraw/\legfill/\legtext in {0/dataline/datalight/{dữ liệu},
+        30/accent/accentlight/{bước không dùng bí mật},
+        74/secretc/secretlight/{có dùng bí mật của người giữ},
+        124/okgreen/okgreenlight/{bên kiểm chứng}}{
+      \draw[draw=\legdraw,fill=\legfill,line width=0.6pt,rounded corners=0.6pt] (\legx mm,-1.4mm) rectangle ++(4.4mm,2.8mm);
+      \node[lbl,anchor=west,inner sep=0pt] at (\legx mm+5.8mm,0) {\legtext};}
+  \end{scope}}

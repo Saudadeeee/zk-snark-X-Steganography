@@ -1,0 +1,25 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (stego) at (0,0) {\frameimg{stego.png}};
+  \node[lbl,anchor=south] at (stego.north) {H.264 nhận được};
+  \node[fcheck] (cfg) at (33,0) {\step{1} \textbf{Thiết lập}\\sổ đăng ký, giá\\trị ghim, phiên};
+  \node[fstep] (ana) at (66,0) {\step{2} \textbf{Phân tích}\\cùng hệ số,\\cùng thứ tự};
+  \node[fstep] (rec) at (99,0) {\step{3} \textbf{Tính lại}\\băm vị trí $h_{\mathrm{pos}}$, digest $D$};
+  \node[fstep] (ext) at (132,0) {\step{4} \textbf{Tách}\\khung, chunk,\\envelope};
+  \node[fcheck] (can) at (132,-26) {\step{5} \textbf{Chunk}\\đúng cách chia\\chuẩn?};
+  \node[fstep] (stmt) at (99,-26) {\step{6} \textbf{Mệnh đề} $x$\\ghim, phiên,\\$h_{\mathrm{pos}}$ và $D$};
+  \node[fcheck] (ver) at (66,-26) {\step{7} \textbf{Chứng minh}\\hợp lệ với $x$?};
+  \node[fcheck] (cons) at (33,-26) {\step{8} \textbf{Phiên}\\chưa dùng?\\đánh dấu đã dùng};
+  \node[fdata] (ok) at (0,-26) {\Large$\checkmark$\\[-0.5mm]\figfont\texttt{valid=True}};
+  \node[fdata,input] (pins) at (33,18) {sổ đăng ký, giá trị\\ghim, thử thách phiên};
+  \node[fdata,minimum width=126.6mm,text width=122mm,minimum height=7mm] (bad) at (82.5,-46) {mọi lỗi ở bước 2 đến 8 kết thúc tại đây: \texttt{valid=False} kèm lý do};
+  \draw[arr] (stego) -- (cfg); \draw[arr] (cfg) -- (ana);
+  \draw[arr] (ana) -- (rec); \draw[arr] (rec) -- (ext);
+  \draw[arr] (ext) -- (can); \draw[arr] (can) -- (stmt);
+  \draw[arr] (stmt) -- (ver); \draw[arr] (ver) -- (cons);
+  \draw[arr] (cons) -- (ok); \draw[arr] (pins) -- (cfg);
+  \draw[arr] (rec) -- (stmt);
+  \foreach \n in {can,ver,cons} \draw[arr,dashed] (\n.south) -- (\n.south |- bad.north);
+  \node[lbl,anchor=west] at (48,18) {thiết lập sai gây lỗi ngay,\\trước khi đọc video};
+  \rolelegend{-7}{-56}
+\end{tikzpicture}

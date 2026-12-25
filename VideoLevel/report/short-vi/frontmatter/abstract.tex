@@ -1,0 +1,58 @@
+% Tóm tắt: phần tiếng Việt giống ../../short/frontmatter/abstract.tex.
+\frontsection{TÓM TẮT}
+
+\subsection*{Tóm tắt bằng tiếng Việt}
+Bên nhận một video giấu tin có thể cần biết rằng nội dung được giấu thỏa mãn
+một mệnh đề, chẳng hạn đó là một chứng chỉ do một bên phát hành tin cậy đăng
+ký và được tạo riêng cho video này và yêu cầu này, mà không cần biết nội dung
+đó. Đồ án này nhúng một chứng minh không tiết lộ tri thức (zero-knowledge
+proof) dựa trên lưới cho một mệnh đề như vậy vào bên trong video H.264 và
+kiểm chứng chứng minh chỉ từ video đã giấu tin. Người giữ dữ liệu cam kết
+payload bằng cam kết BDLOP, chứng minh rằng mình biết một cách mở cam kết bằng
+giao thức Fiat--Shamir with aborts, rồi nhúng cả hai vào các hệ số đã lượng tử
+hóa của CAVLC hoặc CABAC. Mệnh đề gắn với một digest chuẩn hóa của video, vị
+trí các hệ số mang tin, một thử thách phiên dùng một lần và một sổ đăng ký
+được ký bằng ML-DSA-65. Quá trình nhúng hai lượt cố định bố cục hệ số mang tin
+trước khi chứng minh được tạo, nhờ đó chứng minh bao phủ cả những byte chứa
+nó. Hệ thống được hiện thực bằng Python cùng ffmpeg và libx264. Với bộ tham số
+\texttt{\ParamSet}, có chi phí tấn công lượng tử core-SVP là \MsisQuantum{}
+bit cho M-SIS và \MlweQuantum{} bit cho M-LWE, envelope có kích thước
+\SizeEnvRegistered{}~B ở chế độ đăng ký, và các lập luận an toàn được đưa ra
+trong mô hình random oracle cổ điển. Trên các chuỗi video Xiph công khai,
+\EtoEVerified{} trên \EtoECases{} lần chạy đầu cuối được kiểm chứng thành
+công, \AttackHostilePassed{} trên \AttackHostile{} tấn công bị từ chối, và
+PSNR luma trung bình của các khung bị sửa đổi nằm trong khoảng
+\EtoEPsnrMin{} đến \EtoEPsnrMax{}~dB. Bộ phát hiện dựa trên đặc trưng tốt nhất
+được thử nghiệm đạt sai số phát hiện \StegMagLocoMin{} đến \StegMagLocoMax{}
+trên hệ số mang tin kiểu biên độ (magnitude) đối với bên không có khóa đồng
+bộ. Kết quả phù hợp với các kênh truyền giữ nguyên tệp, chẳng hạn một nguồn
+tin gửi video cho tòa soạn. Các bước tiếp theo là một đợt đánh giá độc lập từ
+bên ngoài và một bản hiện thực native chạy với thời gian hằng.
+
+\subsection*{Tóm tắt bằng tiếng Anh}
+A receiver of a steganographic video may need to know that the hidden content
+satisfies a statement, for instance that it is a credential registered by a
+trusted issuer and that it was made for this video and this request, without
+learning the content. This project carries a lattice-based zero-knowledge
+proof of such a statement inside an H.264 video and verifies it from the stego
+video alone. The holder commits to the payload with a BDLOP commitment, proves
+knowledge of an opening with a Fiat--Shamir-with-aborts proof, and embeds both
+in quantised CAVLC or CABAC coefficients. The statement hashes a canonical
+digest of the video, the carrier positions, a one-use session challenge and an
+ML-DSA-65-signed registry, and a two-pass embedding fixes the carrier layout
+before the proof exists, so that the proof covers the bytes that carry it.
+The system is implemented in Python with ffmpeg and libx264. With parameter
+set \texttt{\ParamSet}, whose M-SIS and M-LWE instances cost
+\MsisQuantum{} and \MlweQuantum{} bits against quantum core-SVP attacks, the
+envelope is \SizeEnvRegistered{}~B in registered mode, and the security
+arguments are given in the classical random-oracle model. On public Xiph
+sequences, \EtoEVerified{} of \EtoECases{} end-to-end runs verified,
+\AttackHostilePassed{} of \AttackHostile{} attacks were rejected, and the mean
+luma PSNR of the modified frames was \EtoEPsnrMin{} to \EtoEPsnrMax{}~dB. The
+best tested feature-based detector reached a detection error of
+\StegMagLocoMin{} to \StegMagLocoMax{} on magnitude carriers against a party
+without the synchronisation key. The results suit channels that deliver the
+file unchanged, such as a source sending a video to a newsroom, and an
+external review and a constant-time native implementation are the next steps.
+
+\clearpage

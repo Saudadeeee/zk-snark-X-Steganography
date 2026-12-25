@@ -1,0 +1,26 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (cover) at (0,0) {\frameimg{cover.png}};
+  \node[lbl,anchor=south] at (cover.north) {H.264 gốc};
+  \node[fstep] (ana) at (33,0) {\step{1} \textbf{Phân tích}\\kiểm tra GOP,\\tìm hệ số};
+  \node[fstep] (ord) at (66,0) {\step{2} \textbf{Sắp xếp}\\thứ tự hệ số theo khóa};
+  \node[fstep] (ph) at (99,0) {\step{3} \textbf{Giữ chỗ}\\envelope đúng\\độ dài cuối};
+  \node[fstep] (stmt) at (132,0) {\step{4} \textbf{Mệnh đề} $x$\\vị trí, digest, giá trị ghim, phiên};
+  \node[fsecret] (prove) at (132,-26) {\step{5} \textbf{Chứng minh}\\mở BDLOP,\\lặp khi bị loại};
+  \node[fstep] (env) at (99,-26) {\step{6} \textbf{Envelope}\\[0.6mm]\includegraphics[width=24mm,height=5mm]{thumbs/envelope.png}};
+  \node[fstep] (chunk) at (66,-26) {\step{7} \textbf{Đóng khung}\\chunk ZKBC\\trong khung ZKVP};
+  \node[fstep] (patch) at (33,-26) {\step{8} \textbf{Vá}\\ghi các bit vào hệ số mang tin};
+  \node[fimg] (stego) at (0,-26) {\frameimg{stego.png}};
+  \node[lbl,anchor=north] at (stego.south) {H.264 đã giấu tin};
+  \node[fdata,input] (key) at (66,18) {khóa đồng bộ\\(dùng chung)};
+  \node[fdata,input] (sess) at (132,18) {thử thách phiên,\\giá trị ghim};
+  \node[fsecret,input] (sec) at (132,-44) {payload $p$ hoặc\\cách mở của $t_c$};
+  \draw[arr] (cover) -- (ana); \draw[arr] (ana) -- (ord);
+  \draw[arr] (ord) -- (ph); \draw[arr] (ph) -- (stmt);
+  \draw[arr] (stmt) -- (prove); \draw[arr] (prove) -- (env);
+  \draw[arr] (env) -- (chunk); \draw[arr] (chunk) -- (patch);
+  \draw[arr] (patch) -- (stego); \draw[arr] (key) -- (ord);
+  \draw[arr] (sess) -- (stmt); \draw[arr] (sec) -- (prove);
+  \draw[arr] (ana) -- node[lbl,right]{hệ số} (patch);
+  \rolelegend{-7}{-56}
+\end{tikzpicture}

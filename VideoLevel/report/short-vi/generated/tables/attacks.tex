@@ -1,0 +1,14 @@
+% Written by report/tools/make_vi.py. Do not edit.
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.30\linewidth}rlr@{}}
+\toprule
+Nhóm & Trường hợp & $n$ & Kỳ vọng & Đạt \\
+\midrule
+Đối chứng trung thực & không trạng thái; có kho phiên & 2 & chấp nhận & 2/2 \\
+Dùng sai phiên & phát lại; thử thách của phiên khác hoặc sai & 3 & từ chối & 3/3 \\
+Sai khóa / hạ cấp & sai khóa đồng bộ; sổ đăng ký do kẻ tấn công ký; tham số thử nghiệm & 3 & \texttt{ValueError}, từ chối & 3/3 \\
+Dùng sai chứng chỉ & người giữ chưa đăng ký; có khóa nhưng không có cách mở & 2 & \texttt{ValueError}, từ chối & 2/2 \\
+Chuyển / bỏ envelope & envelope đặt sang video khác; chỉ có video gốc & 2 & từ chối & 2/2 \\
+Sửa video & mã hóa lại; cắt ngắn; bỏ, lặp hoặc thêm khung hình & 6 & từ chối & 6/6 \\
+Lật một bit & vị trí ngẫu nhiên trong luồng đã giấu tin & 27 & từ chối & 27/27 \\
+\bottomrule
+\end{tabular}
