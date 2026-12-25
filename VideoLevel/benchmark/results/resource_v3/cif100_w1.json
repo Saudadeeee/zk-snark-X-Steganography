@@ -1,0 +1,54 @@
+{
+  "host": {
+    "machine": "AMD64",
+    "system": "Windows",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.13",
+    "logical_processors": 12,
+    "physical_cores": 6,
+    "memory_gib": 31.4,
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev"
+  },
+  "case": "cif100_w1",
+  "cover": "city_cif_q22_g1.h264",
+  "resolution": "cif",
+  "frames": 100,
+  "analysis_workers": 1,
+  "pinned_processors": [
+    0
+  ],
+  "cover_bytes": 3194640,
+  "accepted": true,
+  "steps": {
+    "issuer-keygen": {
+      "wall_s": 0.524,
+      "cpu_s": 0.25,
+      "peak_rss_mib": 39.0
+    },
+    "credential-new": {
+      "wall_s": 0.524,
+      "cpu_s": 0.25,
+      "peak_rss_mib": 38.9
+    },
+    "registry-sign": {
+      "wall_s": 0.526,
+      "cpu_s": 0.234,
+      "peak_rss_mib": 38.4
+    },
+    "session-issue": {
+      "wall_s": 0.525,
+      "cpu_s": 0.234,
+      "peak_rss_mib": 40.5
+    },
+    "embed": {
+      "wall_s": 284.772,
+      "cpu_s": 250.234,
+      "peak_rss_mib": 1853.5
+    },
+    "verify": {
+      "wall_s": 264.621,
+      "cpu_s": 246.203,
+      "peak_rss_mib": 1850.2
+    }
+  }
+}

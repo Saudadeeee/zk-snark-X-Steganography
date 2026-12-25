@@ -1,0 +1,64 @@
+{
+  "host": {
+    "machine": "AMD64",
+    "system": "Windows",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.13",
+    "logical_processors": 12,
+    "physical_cores": 6,
+    "memory_gib": 31.4,
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev"
+  },
+  "cover": "city_cif_q22_g1.h264",
+  "resolution": "cif",
+  "frames": 30,
+  "accepted": true,
+  "ffmpeg_decode_s": 0.077,
+  "embed": {
+    "wall_s": 95.1,
+    "samples": 2631,
+    "share": {
+      "bitstream/cavlc.py": 0.4215,
+      "bitstream/bitstream_io.py": 0.2106,
+      "bitstream/bitstream_ops.py": 0.1296,
+      "core/stego.py": 0.0817,
+      "bitstream/h264.py": 0.0475,
+      "core/carrier_order.py": 0.0384,
+      "transport/blind_sync.py": 0.0236,
+      "core/pipeline.py": 0.022,
+      "transport/video_canonicalization.py": 0.0076,
+      "core/video_tools.py": 0.0072,
+      "transport/blind_sync_streaming.py": 0.0038,
+      "core/analysis_cache.py": 0.0019,
+      "core/carrier_gate.py": 0.0019,
+      "lattice_zk/ring.py": 0.0008,
+      "lattice_zk/bdlop.py": 0.0008,
+      "core/parallel_analysis.py": 0.0004,
+      "lattice_zk/video_pipeline.py": 0.0004,
+      "other": 0.0004
+    }
+  },
+  "verify": {
+    "wall_s": 77.88,
+    "samples": 2290,
+    "share": {
+      "bitstream/cavlc.py": 0.4197,
+      "bitstream/bitstream_io.py": 0.2424,
+      "core/stego.py": 0.0882,
+      "bitstream/bitstream_ops.py": 0.0865,
+      "bitstream/h264.py": 0.0541,
+      "core/carrier_order.py": 0.0406,
+      "core/pipeline.py": 0.0288,
+      "transport/blind_sync.py": 0.0253,
+      "transport/video_canonicalization.py": 0.0061,
+      "transport/blind_sync_streaming.py": 0.0017,
+      "core/video_tools.py": 0.0017,
+      "core/analysis_cache.py": 0.0017,
+      "core/carrier_gate.py": 0.0013,
+      "lattice_zk/video_proof.py": 0.0004,
+      "lattice_zk/ring.py": 0.0004,
+      "lattice_zk/opening_proof.py": 0.0004,
+      "lattice_zk/cli.py": 0.0004
+    }
+  }
+}

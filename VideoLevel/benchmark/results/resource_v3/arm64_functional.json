@@ -1,0 +1,44 @@
+{
+  "what": "Functional check of the production CLI on 64-bit ARM. Not a speed measurement: the processor is emulated.",
+  "date": "2026-12-25",
+  "arm_guest": {
+    "machine": "QEMU virt, -cpu cortex-a76 (TCG emulation), 4 cores, 4 GiB",
+    "os": "Ubuntu 24.04 LTS arm64",
+    "python": "3.12.3",
+    "ffmpeg": "6.1.1-3ubuntu5",
+    "packages": "requirements.lock, installed with --only-binary :all:"
+  },
+  "x86_host": {
+    "python": "3.12.13",
+    "ffmpeg": "9.0.2"
+  },
+  "carrier": "t1-geo",
+  "chunk_bytes": 8741,
+  "mode": "registered",
+  "checks": [
+    {
+      "check": "pytest test_latticezk_kat.py test_latticezk_bdlop.py on ARM",
+      "result": "77 passed"
+    },
+    {
+      "check": "stego video embedded on x86, verified on ARM",
+      "valid": true,
+      "reason": "ok"
+    },
+    {
+      "check": "same video presented again on ARM (replay)",
+      "valid": false,
+      "reason": "proof, statement binding, or session challenge rejected"
+    },
+    {
+      "check": "copy with one bit flipped, verified on ARM",
+      "valid": false,
+      "reason": "extraction or envelope rejected"
+    },
+    {
+      "check": "stego video (30 CIF frames) embedded on ARM, verified on x86",
+      "valid": true,
+      "reason": "ok"
+    }
+  ]
+}
