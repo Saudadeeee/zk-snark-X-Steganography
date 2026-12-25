@@ -115,7 +115,7 @@ Update this file when a step finishes. Times are local (UTC+7).
 ## Open points for the meeting (2026-11-20 15:00)
 
 - GOP E2E section 6 uses TOY parameters; only `reg_gop8` is a real v3 GOP>1 run.
-- CNN steganalysis numbers are v1 (`benchmark/results/cnn_v1/`, need a GPU to re-run).
+- CNN steganalysis was repeated under v3 on 2026-12-25 (`benchmark/results/cnn_v3/`); the adaptive-carrier CNN runs are still v1.
 - `high-frequency` adaptive cost was simulated only, not measured end to end.
 - `foreman_cif_300f.y4m` is not reproducible from the manifest. Since 2026-12-11 only one regression
   test (phase22 i16x16) still needs a Foreman file (it skips without it); CABAC/robust tests use

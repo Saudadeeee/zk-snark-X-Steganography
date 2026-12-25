@@ -524,7 +524,10 @@ khởi đầu (start-code); RBSP nguyên văn cho các đơn vị NAL không có
 bên trong một đơn vị NAL IDR có vật mang, các bit RBSP giữa các khối vật mang
 cho tới bit dừng (stop bit), với mỗi khối vật mang được thay bằng vector hệ số
 của nó trong đó mỗi vật mang được chuẩn hóa (độ lớn làm tròn xuống số chẵn, giữ
-dấu). Các đoạn khác được băm từng byte.
+dấu). Các đoạn khác được băm từng byte. Mô tả này là của chính sách codec v1.
+Chính sách v2 (mặc định) băm thêm toàn bộ RBSP kể cả các bit sau bit dừng, độ dài
+RBSP, quy tắc phân đoạn và kiểu của từng đoạn, và từ chối byte chống giả lập thừa.
+Mọi thứ v1 xác định thì v2 cũng xác định, nên bổ đề dưới đây đúng cho cả hai.
 
 \begin{lemma}[Digest và envelope xác định những gì]
 \label{lem:canon}
@@ -571,11 +574,11 @@ một nghiệm M-SIS.
   để trống trường \texttt{chunk\_size} 16 bit của nó (mục~D1 trong
   Phụ lục~\ref{app:code-check}, đã sửa).
 \item Không được ràng buộc: các byte không sống sót qua bộ phân đoạn đã ghim (dữ
-  liệu bộ chứa, các luồng khác, dữ liệu ngoài các đơn vị NAL); các bit căn lề
-  RBSP sau bit dừng trong các đơn vị NAL IDR có mang vật mang; các từ mã CAVLC
-  thay thế cho cùng một vector hệ số của một khối vật mang; tầng chống giả lập
-  (digest bao phủ RBSP); và phiên bản của bộ phân đoạn, vốn được chính sách
-  codec nêu tên nhưng không ghim.
+  liệu bộ chứa, các luồng khác, dữ liệu ngoài các đơn vị NAL); và các từ mã CAVLC
+  thay thế cho cùng một vector hệ số của một khối vật mang. Riêng chính sách codec
+  v1 còn không ràng buộc các bit căn lề RBSP sau bit dừng trong các đơn vị NAL IDR
+  có vật mang, tầng chống giả lập và quy tắc phân đoạn; chính sách v2 (mặc định)
+  ràng buộc hoặc kiểm tra cả ba.
 \item Không có khẳng định về tính đúng đắn codec: digest bao phủ cú pháp, không
   bao phủ các điểm ảnh đã giải mã. Không có khẳng định về nguồn gốc: không gì
   nói rằng một máy quay đã ghi $\vid_h$ hay rằng tải trọng là đúng sự thật.

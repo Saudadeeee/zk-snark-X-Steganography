@@ -9,7 +9,8 @@ Mọi lệnh chạy từ thư mục `VideoLevel/`. Tài liệu tái lập đầy
 ## 1. Môi trường
 
 - Python **3.12** (đã kiểm: 3.12.10), venv `.venv312`.
-- `ffmpeg`/`ffprobe` 8.x (bản có libx264) trên `PATH`.
+- `ffmpeg`/`ffprobe` từ bản 6 (có libx264) trên `PATH`; kết quả đo bằng bản 8.x trở lên.
+- Không cần GPU, trình biên dịch hay kết nối mạng khi verify bằng epoch beacon.
 - Gói Python ghim ở `requirements.lock`.
 
 ```bash
@@ -167,6 +168,33 @@ sau khi ngắt.
 | 4CIF, 2 case nặng cạnh IDE | **vượt 24 GB** → chạy `--workers 1` | đo trong đợt chạy 2026-10 |
 | HD 720p / 1080p | ~80 MB / ~180 MB mỗi khung; segment đỉnh ~2 GB | `docs/GOP_HD_SUPPORT.md` |
 
+Số đo từng lệnh trên máy phát triển, giới hạn bốn nhân, city QP 22, `t1-geo`, registered
+(`benchmark/results/resource_v3/`, driver `benchmark/latticezk_resource_profile.py`):
+
+| Clip | `--frames-per-segment` | Nhúng | Kiểm chứng |
+|---|---|---|---|
+| CIF, 100 khung | 100 (mặc định) | 120 s, 2,1 GiB | 94 s, 2,0 GiB |
+| CIF, 300 khung | 100 | 132 s, 2,1 GiB | 98 s, 1,9 GiB |
+| CIF, 100 khung | 30 | 46 s, 0,7 GiB | 30 s, 0,7 GiB |
+| 4CIF, 100 khung | 100 | 413 s, 7,2 GiB | 413 s, 7,1 GiB |
+| 4CIF, 100 khung | 30 | 140 s, 2,2 GiB | 121 s, 2,2 GiB |
+
+RAM do độ phân giải và số khung mỗi đoạn quyết định, không do độ dài video. Máy ít RAM thì giảm
+`--frames-per-segment` (hai bên phải dùng cùng giá trị), miễn là envelope vẫn đủ chỗ.
+
+### Thiết bị biên (Raspberry Pi 5)
+
+Phân tích đầy đủ: [`docs/YEU_CAU_HE_THONG.md`](../YEU_CAU_HE_THONG.md). Tóm tắt:
+
+- Hệ điều hành: Ubuntu 24.04 LTS arm64 có sẵn Python 3.12 và ffmpeg 6.1. Raspberry Pi OS (Trixie)
+  có Python 3.13, nên phải cài riêng Python 3.12.
+- Chức năng đã kiểm trên máy ARM64 giả lập (Cortex-A76, Ubuntu 24.04): nhúng và kiểm chứng chéo
+  với x86 đều đạt (`benchmark/results/resource_v3/arm64_functional.json`).
+- Bo mạch: 2 GB đủ cho CIF, 4 GB cho 4CIF, đều với đoạn 30 khung.
+- Thời gian **ước lượng**, chưa đo trên bo mạch: kiểm một clip CIF 1 giây mất 59–134 s, nhúng
+  88–157 s. Không xử lý trực tiếp được. Cơ sở ước lượng: báo cáo, mục `sec:eval-edge`.
+- Đo thật: `python -m benchmark.latticezk_resource_profile --out THU_MUC` trên bo mạch.
+
 **Bẫy RAM đã biết**: 8 worker mặc định trên 4CIF (~7 GB) là quá nhiều khi mở IDE
 + agent — đặt `ZKSTEGO_ANALYSIS_WORKERS=2` và chạy sweep `--workers 1` cho 4CIF
 (`run_v3_eval.sh` đã đặt sẵn cả hai).
@@ -179,8 +207,8 @@ vừa), `steg_*` (steganalysis cổ điển), `ml_eval*.json` (steganalysis họ
 FLD), `cnn_*` (CNN), `adaptive_*` (carrier/chunk thích nghi), `gop_*` (GOP>1),
 `binary_proof_bench.json`, `payload_range_proof_bench.json`, `baselines.json`,
 `attack_suite.json`, `groth16_rerun.json`, `system_e2e_check.json`, `SUMMARY.md` (bảng gộp).
-Kết quả không chạy lại được trên máy v3 nằm riêng, có README giải thích:
-`benchmark/results/cnn_v1/` (CNN, cần GPU) và `benchmark/results/hd_v2/` (HD, nguồn không có
+Kết quả có yêu cầu riêng nằm ở thư mục riêng, có README giải thích:
+`benchmark/results/cnn_v3/` (CNN, cần GPU CUDA; `cnn_v1/` là lần đo cũ) và `benchmark/results/hd_v2/` (HD, nguồn không có
 trong manifest).
 Trường then chốt trong báo cáo E2E/system: `verified_from_video_alone`,
 `replay_rejected`, `tamper_rejected`, `payload_absent_from_output`,

@@ -15,7 +15,7 @@ plus 14 script suites, all OK; full-system end-to-end check
 (`benchmark/results/v3/system_e2e_check.json`): **8/8 modes** verify from the video
 alone and reject replay + 1-bit tamper. Code: `src/lattice_zk/`, `src/transport/`, `src/registry/`.
 
-**Runtime:** Python 3.12, `ffmpeg` 6 or newer with libx264 (results made with 8.x), packages in `requirements.lock`.
+**Runtime:** Python 3.12, `ffmpeg` 6 or newer with libx264 (results made with 8.x), packages in `requirements.lock`. No GPU or compiler. Memory: about 2 GiB for CIF and 7 GiB for 4CIF with 100-frame segments, 0.7 and 2.2 GiB with `--frames-per-segment 30`; measured in `benchmark/results/resource_v3/`. Full requirements and the Raspberry Pi 5 analysis: [`docs/YEU_CAU_HE_THONG.md`](docs/YEU_CAU_HE_THONG.md).
 
 > A large **pre-lattice-ZK** subsystem (ML-DSA sidecar attestation, the
 > SEC1–SEC10 benchmark suite, Groth16 circuits, near-blind manifest API) is kept

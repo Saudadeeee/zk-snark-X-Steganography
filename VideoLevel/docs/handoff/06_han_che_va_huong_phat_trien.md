@@ -35,17 +35,16 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
   phát lại (chỉ chạy với `allow_replay=True`), và **không** chế độ nào chống
   relay. (QUESTIONS Q13)
 - **Phát hiện được bởi steganalysis học máy ở một số carrier**: magnitude khó
-  phát hiện (P_E ~0.4–0.47), nhưng **t1-spread** dễ hơn (P_E ~0.27); khuếch đại
-  biên độ làm lộ rõ. Bộ dò FLD đã đo lại dưới v3
-  (`benchmark/results/v3/ml_eval.json`); số CNN vẫn là v1
-  (`benchmark/results/cnn_v1/`, cần GPU). (`docs/CNN_STEGANALYSIS.md`,
+  phát hiện (P_E ~0.4–0.47), nhưng **t1-spread** dễ hơn (CNN: P_E 0.15–0.31); khuếch đại
+  biên độ làm lộ rõ. Bộ dò FLD (`benchmark/results/v3/ml_eval.json`) và CNN
+  (`benchmark/results/cnn_v3/`) đều đã đo dưới v3. (`docs/CNN_STEGANALYSIS.md`,
   `docs/CARRIERS_VA_CHUNKING.md`)
 
 ## 3. Giới hạn kỹ thuật / chất lượng mã
 
 - **Phiên bản tham số**: sản xuất là `bdlop-open-128-v3` (2026-10-26). Mọi số
   đo hiện hành nằm ở `benchmark/results/v3/` (sweep 2026-11-20, E2E toàn hệ 8/8
-  chế độ); ngoại lệ là CNN (v1) và HD (v2), xem `07_checklist_ban_giao.md` §3.
+  chế độ); CNN v3 ở `benchmark/results/cnn_v3/`; ngoại lệ là HD (v2), xem `07_checklist_ban_giao.md` §3.
   Codec policy v2 đã là mặc định.
 - **Chế độ offline theo epoch**: chỉ chống phát lại theo từng verifier và
   trong cửa sổ `max_age_epochs`; không thay thế phiên tương tác khi cần chống
@@ -65,6 +64,9 @@ Theo dõi chính: `docs/ROADMAP.md` (giai đoạn A → Q2, giai đoạn B → Q
 - **Python không constant-time**: số nguyên lớn Python + vòng lặp rejection phụ
   thuộc dữ liệu → có kênh thời gian. Không dùng cho môi trường cần chống kênh
   phụ. (SPEC §7)
+- **Chưa chạy trên thiết bị biên thật**: thời gian trên Raspberry Pi 5 là ước lượng từ số đo trên
+  máy phát triển (`04_van_hanh.md`). Khoảng 80% thời gian kiểm chứng nằm ở bộ phân tích bitstream
+  bằng Python, phần lattice chỉ 0,2%, nên bước đầu là viết lại bộ phân tích này bằng mã máy.
 - **Kiểm thử chủ yếu là "chạy đúng"**: bộ test xác minh tính đúng chức năng và
   đối chiếu claim↔code (`docs/review/CLAIMS.md`). Fuzz mới có quy mô nhỏ (parser
   CABAC, `verify_video_proof` với clip đột biến trong

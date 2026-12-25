@@ -6,8 +6,8 @@ Cập nhật: 2026-11-20.
 Mọi số ở đây lấy từ `benchmark/results/v3/` (một commit, một máy: AMD Ryzen 5 5625U,
 Windows 11, Python 3.12; chạy bằng `scripts/ops/run_v3_eval.sh` và `run_v3_extras.sh`).
 Bảng chi tiết: `benchmark/results/v3/SUMMARY.md`. Bảng/hình nào lấy từ file nào: `ARTIFACT.md`.
-Số v1/v2 cũ đã bị xoá khỏi repo; chỉ còn hai bộ không chạy lại được trên máy v3, mỗi bộ có README riêng:
-`benchmark/results/cnn_v1/` (cần GPU) và `benchmark/results/hd_v2/` (nguồn HD không có trong manifest).
+CNN steganalysis đo riêng trên máy có GPU: `benchmark/results/cnn_v3/`. Số v1/v2 cũ đã bị xoá khỏi repo;
+chỉ còn hai bộ, mỗi bộ có README riêng: `benchmark/results/cnn_v1/` (CNN lần đầu, để đối chiếu) và `benchmark/results/hd_v2/` (nguồn HD không có trong manifest).
 
 ## 0. Kiểm tra toàn hệ (mọi chế độ)
 
@@ -143,7 +143,7 @@ Học máy (`ml_eval.json`, 1 200 cặp khung, clip coastguard, container, deadl
 - Paired half split: P_E 0.37–0.42; tốt nhất cho người tấn công là FLD ensemble đặc trưng kết hợp
   (P_E 0.370, AUC 0.675).
 
-CNN vẫn là số v1 (`benchmark/results/cnn_v1/`, cần GPU để chạy lại).
+CNN đã đo lại dưới v3 (`benchmark/results/cnn_v3/`), leave-one-clip-out: magnitude P_E 0.468, T1 rải đều 0.287.
 
 ## 6. GOP > 1
 
@@ -187,4 +187,4 @@ Groth16/PLONK đo bằng snarkjs 0.7.6 trên CPU, tính cả thời gian khởi 
 
 - E2E v3: 23/23 ca verify từ video; 12/12 ca từ chối replay và sửa 1 bit; bộ tấn công 45/45 đúng kỳ vọng.
 - Bảo mật v3 đã chốt và kiểm chéo (yếu nhất 150 bit lượng tử).
-- Còn hoãn: CNN steganalysis dưới v3 (cần GPU); sweep HD đầy đủ; kiểm toán độc lập.
+- Còn hoãn: sweep HD đầy đủ; kiểm toán độc lập.

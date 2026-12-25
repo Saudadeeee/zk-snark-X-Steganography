@@ -174,7 +174,8 @@ là nhỏ nhất trên sáu tổ hợp bộ dò/đặc trưng (logistic và FLD;
 | paired split | FLD, kết hợp | 0.347 | **0.419** | 0.404 |
 | paired split | tệ nhất (AUC) | 0.347 (0.695) | **0.419** (0.604) | 0.404 (0.638) |
 
-CNN chưa chạy lại dưới v3 (cần GPU). Số cũ (`latticezk_cnn_steganalysis`, set `b1_magnitude` /
+CNN đã chạy lại dưới v3 cho carrier magnitude và T1 rải (`docs/CNN_STEGANALYSIS.md`), nhưng chưa
+cho carrier thích nghi. Số cũ (`latticezk_cnn_steganalysis`, set `b1_magnitude` /
 `b1_adaptive`, envelope v1 7 589 B, cắt 200 khung, 600 cặp khung; `benchmark/results/cnn_v1/`):
 
 | Giao thức | trực tiếp frame P_E (AUC) | STC uniform frame P_E (AUC) |

@@ -57,8 +57,10 @@ hệ thống là an toàn. Gói tài liệu ở `docs/review/`; câu hỏi cụ 
 
 **Đo đạc (cần máy, chạy nhiều giờ).**
 
-- **CNN steganalysis dưới v3.** Số đo vẫn là v1 (`benchmark/results/cnn_v1/`);
-  cần GPU và `torch`. Lệnh trong `docs/CNN_STEGANALYSIS.md`.
+- Đo trên Raspberry Pi 5 thật: `python -m benchmark.latticezk_resource_profile --out THU_MUC`.
+  Thời gian trong báo cáo (mục `sec:eval-edge`) hiện là ước lượng từ `benchmark/results/resource_v3/`.
+- ~~CNN steganalysis dưới v3.~~ Xong 2026-12-25: `benchmark/results/cnn_v3/`.
+  Phần carrier thích nghi (B1) vẫn chỉ có số v1.
 - **Sweep HD dưới v3** (`benchmark/latticezk_hd_cases.json`). Nguồn HD chưa có
   trong `scripts/data_manifest.json`; số đo v2 ở `benchmark/results/hd_v2/`.
   Lệnh và ước tính RAM/thời gian: `docs/GOP_HD_SUPPORT.md`.
@@ -68,9 +70,9 @@ hệ thống là an toàn. Gói tài liệu ở `docs/review/`; câu hỏi cụ 
 
 **Quyết định cần chủ dự án.**
 
-- **Độ khó phát hiện carrier T1.** `benchmark/results/v3/carrier_compare.md`
-  (bộ dò FLD, v3) cho P_E kết hợp LOCO 0,188 với T1, trong khi tài liệu vẫn
-  trích ~0,27 từ CNN v1. Cần chọn: sửa phát biểu theo số FLD, hoặc chờ CNN v3.
+- ~~**Độ khó phát hiện carrier T1.**~~ Xong: tài liệu trích cả hai bộ dò v3. FLD
+  (`benchmark/results/v3/carrier_compare.md`) cho P_E LOCO 0,188 với T1 dồn và 0,345
+  với T1 rải đều. CNN (`benchmark/results/cnn_v3/`) cho 0,287 với T1 rải đều.
 - **R9 (chuỗi context FIPS 204 cho ML-DSA).** Đổi sẽ làm mọi registry đã ký
   không còn kiểm được; để dành cho phiên bản giao thức sau
   (`docs/review/SECURITY_REVIEW.md`).
@@ -86,7 +88,9 @@ hệ thống là an toàn. Gói tài liệu ở `docs/review/`; câu hỏi cụ 
   ở upstream.
 - **Workflow CI** (`.github/workflows/videolevel-latticezk.yml`): các action
   đã pin theo SHA (checkout v7.0.1, setup-python v7.1.0, upload-artifact
-  v7.0.2) nhưng chưa chạy lần nào trên GitHub; xem lần chạy đầu sau khi push.
+  v7.0.2). Đã chạy xanh ba lần trên nhánh `feature/lattice-pq-stack`, lần cuối
+  ngày 2026-12-22 cho commit `ddf9236` (16 phút 22 giây). Các commit sau đó
+  chỉ được kiểm tra trên GitHub sau lần push kế tiếp.
 - **Một test còn cần Foreman**:
   `test_phase22_parser_integrity_gate.py::test_i16x16_luma_dc_context_uses_neighboring_luma_4x4_blocks`
   đọc `foreman_cif_g8_300f_b800k.h264`, không tái tạo được từ manifest; test

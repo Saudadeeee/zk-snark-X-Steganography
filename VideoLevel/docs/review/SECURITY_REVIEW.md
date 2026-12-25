@@ -6,7 +6,8 @@
 >
 > Status (2026-12-10):
 > - R5 is resolved: every quoted result is the v3 run in `benchmark/results/v3/`, apart from
->   the CNN (`cnn_v1/`) and HD (`hd_v2/`) sets, which are labelled as such.
+>   the HD set (`hd_v2/`), which is labelled as such. The CNN runs were repeated on v3 clips on
+>   2026-12-25 (`cnn_v3/`).
 > - R3: the robust mode's `probe` and `decode` now also run through
 >   `src.core.video_tools` (`run_video_tool`, `run_video_tool_bytes`), so they get the memory cap
 >   and bounded output; the OS sandbox (next step 1) is still open.

@@ -6,13 +6,46 @@ GPU, bên cạnh các FLD ensemble dựa trên đặc trưng trong
 `benchmark/results/v3/ml_eval.json` và `carrier_compare.md`).
 Mã: `benchmark/latticezk_cnn_steganalysis.py`. Test:
 `src/runtest/test_latticezk_cnn_steganalysis.py`. Kết quả thô:
-`benchmark/results/cnn_v1/cnn_*.json`.
+`benchmark/results/cnn_v3/cnn_*.json` (hiện hành) và
+`benchmark/results/cnn_v1/cnn_*.json` (đợt đầu).
 
-Các số dưới đây đo trên video stego của đợt đánh giá đầu (tháng 10/2026, `bdlop-open-128-v1`,
-envelope 7 589 B, GPU RTX 3060). Chưa chạy lại với v3; lý do và cách chạy lại ở
-`benchmark/results/cnn_v1/README.md`.
+## Kết quả hiện hành (v3, tháng 12/2026)
 
-## Tóm tắt
+Đo trên video stego của tham số `bdlop-open-128-v3`, envelope 8 741 B, GPU RTX 3050
+Laptop. Mạng, siêu tham số và seed giống đợt đầu.
+
+| Carrier (cùng payload) | Giao thức | CNN P_E (crop-mean) | CNN AUC | CNN P_E (full-frame) | FLD P_E kết hợp, v3, cùng giao thức |
+|---|---|---|---|---|---|
+| magnitude LSB, 4 clip | leave-one-clip-out | **0.468** | 0.530 | 0.465 | 0.413 |
+| magnitude LSB, 4 clip | paired half split | **0.463 / 0.468** | 0.546 / 0.545 | 0.465 / 0.473 | 0.350 |
+| T1 sign, spread, 4 clip | leave-one-clip-out | **0.287 / 0.310** | 0.739 / 0.725 | 0.229 / 0.254 | 0.345 |
+| T1 sign, spread, 4 clip | paired half split | **0.154 / 0.152** | 0.918 / 0.916 | 0.108 / 0.106 | 0.274 |
+
+`a / b` = seed 20261021 / seed 20261022. P_E = 0.5 là đoán ngẫu nhiên. Cột FLD lấy từ
+`benchmark/results/v3/carrier_compare.md`, đo trên 900 cặp khung của tập clip khác, nên chỉ
+để tham khảo, không so trực tiếp.
+
+Theo clip giữ lại, leave-one-clip-out (P_E / AUC, seed 20261021):
+
+| Clip | Magnitude v3 | Magnitude v1 (P_E) | T1-spread v3 | T1-spread v1 (P_E) |
+|---|---|---|---|---|
+| city | n/a | 0.487 | 0.395 / 0.602 | 0.403 |
+| coastguard | 0.483 / 0.507 | 0.470 | 0.260 / 0.734 | 0.193 |
+| container | 0.473 / 0.522 | 0.448 | 0.160 / 0.897 | 0.090 |
+| deadline | 0.485 / 0.512 | 0.490 | n/a | n/a |
+| hall | 0.430 / 0.580 | 0.437 | 0.332 / 0.725 | 0.405 |
+
+* **Carrier magnitude:** CNN gần mức ngẫu nhiên (P_E 0.46–0.47). Bộ dò đặc trưng đạt P_E thấp hơn ở carrier này, đo trên tập clip khác.
+* **Carrier T1-spread:** CNN phát hiện được (P_E 0.15–0.31). Clip dễ bị dò nhất là container (P_E 0.16).
+* **Khuếch đại gấp đôi thay đổi** (`--amplify 2`, paired): magnitude 0.148, T1-spread 0.014.
+  Carrier magnitude vì vậy không cách xa ngưỡng bị CNN phát hiện.
+* Clip city không có trong tập magnitude v3 vì envelope 8 741 B không vừa. So sánh v1 với v3 theo từng clip, không theo trung bình.
+* Bốn clip cho mỗi carrier và một mạng nhỏ. Các số này không chặn được kết quả của một bộ dò mạnh hơn.
+
+Các phần từ đây tới "Lưu ý" mô tả đợt đầu: video stego tháng 10/2026,
+`bdlop-open-128-v1`, envelope 7 589 B, GPU RTX 3060. Phương pháp dùng chung cho cả hai đợt.
+
+## Tóm tắt đợt đầu (v1)
 
 | Carrier (cùng payload) | Giao thức | CNN P_E (crop-mean) | CNN AUC | CNN P_E (full-frame) | FLD P_E tốt nhất, cùng giao thức |
 |---|---|---|---|---|---|
@@ -114,7 +147,7 @@ lối tắt.
 Các cặp cover/stego luôn ở cùng phía một split. Kẻ tấn công mạnh: nó có đúng các
 cặp từ cùng bộ mã hóa và biết khung nào mang bit.
 
-## Kết quả
+## Kết quả đợt đầu (v1)
 
 ### Theo từng fold, leave-one-clip-out (seed 20261021)
 
@@ -228,21 +261,21 @@ Ghi đè bằng `--encoded-dir/--stego-dir/--reports-dir` khi dữ liệu nằm 
 khác.
 
 ```bash
-python -m benchmark.latticezk_cnn_steganalysis dataset --set magnitude
+python -m benchmark.latticezk_cnn_steganalysis dataset --set magnitude_v3
 python -m benchmark.latticezk_cnn_steganalysis dataset --set t1_spread
-python -m benchmark.latticezk_cnn_steganalysis train --set magnitude --protocol loco \
-    --output benchmark/results/cnn_v1/cnn_magnitude_loco.json
+python -m benchmark.latticezk_cnn_steganalysis train --set magnitude_v3 --protocol loco \
+    --output benchmark/results/cnn_v3/cnn_magnitude_loco.json
 python -m benchmark.latticezk_cnn_steganalysis train --set t1_spread --protocol loco \
-    --output benchmark/results/cnn_v1/cnn_t1_spread_loco.json
-python -m benchmark.latticezk_cnn_steganalysis train --set magnitude --protocol paired \
-    --output benchmark/results/cnn_v1/cnn_magnitude_paired.json
+    --output benchmark/results/cnn_v3/cnn_t1_spread_loco.json
+python -m benchmark.latticezk_cnn_steganalysis train --set magnitude_v3 --protocol paired \
+    --output benchmark/results/cnn_v3/cnn_magnitude_paired.json
 python -m benchmark.latticezk_cnn_steganalysis train --set t1_spread --protocol paired \
-    --output benchmark/results/cnn_v1/cnn_t1_spread_paired.json
+    --output benchmark/results/cnn_v3/cnn_t1_spread_paired.json
 # thí nghiệm biên / lặp lại
-python -m benchmark.latticezk_cnn_steganalysis train --set magnitude --protocol paired \
-    --amplify 2 --output benchmark/results/cnn_v1/cnn_magnitude_paired_margin_a2.json
+python -m benchmark.latticezk_cnn_steganalysis train --set magnitude_v3 --protocol paired \
+    --amplify 2 --output benchmark/results/cnn_v3/cnn_magnitude_paired_margin_a2.json
 python -m benchmark.latticezk_cnn_steganalysis train --set t1_spread --protocol loco \
-    --seed 20261022 --output benchmark/results/cnn_v1/cnn_t1_spread_loco_seed2.json
+    --seed 20261022 --output benchmark/results/cnn_v3/cnn_t1_spread_loco_seed2.json
 python -m pytest src/runtest/test_latticezk_cnn_steganalysis.py -q
 ```
 

@@ -52,10 +52,10 @@ cập nhật: 2026-11-20
 
 Mọi kết quả phụ thuộc tham số đã chạy lại dưới `bdlop-open-128-v3` vào
 `benchmark/results/v3/` (2026-11, `scripts/ops/run_v3_eval.sh` và `run_v3_extras.sh`). Hai
-nhóm không chạy lại được trên máy v3 và nằm riêng, có README:
+nhóm có yêu cầu riêng và nằm ở thư mục riêng, có README:
 
-- **CNN steganalysis** (`benchmark/results/cnn_v1/`): cần GPU; số đo với envelope v1. Cách
-  chạy lại trong `docs/CNN_STEGANALYSIS.md`.
+- **CNN steganalysis** (`benchmark/results/cnn_v3/`): đã đo lại với envelope v3 (2026-12-25),
+  cần GPU CUDA. `cnn_v1/` là lần đo cũ, giữ để đối chiếu. Cách chạy lại trong `docs/CNN_STEGANALYSIS.md`.
 - **HD 720p/1080p** (`benchmark/results/hd_v2/`): nguồn HD không có trong
   `scripts/data_manifest.json`. Dung lượng, thứ tự carrier và bộ nhớ không phụ thuộc tham
   số; `frames_needed` nhân 1,07 cho envelope v3.

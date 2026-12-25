@@ -152,6 +152,10 @@ profile id, policy hash, relation và public sync key đều khác):
 | `t1-geo` | `t1-sign-sps-geometry-v1` | `t1` |
 | `adaptive-geo` | `adaptive-stc-magnitude-sps-geometry-v1` | `adaptive` (STC coded) |
 
+CLI chính (`python -m src.lattice_zk.cli`) nhận `--carrier magnitude` (mặc định)
+hoặc `--carrier t1-geo`; `registry-sign`, `session-issue`, `embed` và `verify`
+phải dùng cùng một lựa chọn. `t1-geo` chỉ dùng được với luồng CAVLC.
+
 `src/core/carrier_order.py` (`sps-geometry-low-drift-v1`): thứ tự canonical
 `(mb, block, coefficient)`; gom theo slot `mb // (W x H)` từ SPS (một slot mỗi
 slice đã mã hóa); trong một slot `round(2/9 x rows)` hàng cuối của phạm vi carrier

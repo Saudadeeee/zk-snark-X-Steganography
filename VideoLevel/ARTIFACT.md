@@ -27,7 +27,9 @@ the SHA-256 of its input cover.
 | `benchmark/latticezk_v3_cases.json` | The 23 E2E cases of the sweep |
 | `benchmark/latticezk_gop_cases.json` | GOP > 1 cases |
 | `benchmark/results/v3/` | Every quoted result (JSON, `SUMMARY.md`, `report/`) |
-| `benchmark/results/cnn_v1/` | CNN steganalysis, needs a GPU, not re-run for v3 (README inside) |
+| `benchmark/latticezk_grid.py`, `benchmark/results/grid_v3/` | Balanced grid: 4 clips x 3 resolutions x 3 QPs, the same test cases in every cell (README inside) |
+| `benchmark/results/cnn_v3/` | CNN steganalysis of the v3 clips, needs a GPU (README inside) |
+| `benchmark/results/cnn_v1/` | the same on v1 clips, plus the adaptive B1 runs that were not repeated (README inside) |
 | `benchmark/results/hd_v2/` | 720p/1080p carrier order and memory profile; the HD sources are not in the manifest (README inside) |
 | `scripts/ops/run_v3_eval.sh`, `scripts/ops/run_v3_extras.sh` | The two scripts that produced `benchmark/results/v3/` |
 | `docs/proofs/` | Security model and proofs (LaTeX, `latexmk -pdf proofs.tex`) |
@@ -45,7 +47,7 @@ get it.
 |---|---|
 | CPU | AMD Ryzen 5 5625U, 6 cores / 12 threads |
 | RAM | 32 GB (31.4 GiB visible to the OS) |
-| GPU | NVIDIA RTX 3050 Laptop (not used by any step below) |
+| GPU | NVIDIA RTX 3050 Laptop (used only for the CNN steganalysis in `benchmark/results/cnn_v3/`, with torch 2.11.0+cu128 in its own environment) |
 | OS | Windows 11 Pro 10.0.26200 |
 | Python | 3.12.13 (CPython, `.venv312`) |
 | FFmpeg | 9.0.2, gyan.dev "full" build, with libx264 and libvmaf |
@@ -259,6 +261,17 @@ more full verification.
 
 Reference run on the v3 host: section 7.
 
+### 4.4b Command-line demonstration
+
+```bash
+python scripts/demo.py prepare   # keys, signed registry, session, embedding into tmp/demo/
+python scripts/demo.py run       # three verifications: altered copy, stego video, replay
+```
+
+`prepare` uses the first 30 frames of `data/encoded/container_cif_q22_g1.h264` (`--video` and
+`--frames` change that). `run` works on a copy of the session database,
+so it can be repeated.
+
 ### 4.5 Full reproduction (tens of hours)
 
 `benchmark/results/v3/` was produced by two scripts, run one after the other
@@ -316,6 +329,31 @@ whether a rerun used the same covers. Stego bytes, statement IDs and timings
 differ from run to run, because every run draws fresh keys, a fresh session
 and a fresh sync key.
 
+The resource profile behind the edge-device section runs every command as its
+own process, pinned to one, two, four or eight cores, and records wall time and
+peak memory. Run it on the target board to replace the Raspberry Pi 5 estimates:
+
+```bash
+python -m benchmark.latticezk_resource_profile --out benchmark/results/resource_v3
+```
+
+`benchmark/latticezk_stage_profile.py` splits one embedding and one
+verification by module (`resource_v3/stages_cif30.json`).
+`resource_v3/arm64_functional.json` records a functional check on an emulated
+ARM64 machine (hand-run, no driver); it holds no timing.
+
+The balanced grid is a separate, resumable run. It writes its own covers to
+`data/encoded/grid/` and its results to `benchmark/results/grid_v3/`:
+
+```bash
+python -m benchmark.latticezk_grid                 # all 36 cells
+python -m benchmark.latticezk_grid --only qcif     # one resolution
+python -m benchmark.latticezk_grid --order         # QP 22 again with the t1-geo carrier order
+```
+
+`python report/tools/check_formulas.py` recomputes the sizes, probabilities and
+bounds quoted in the reports from the source code (under a minute).
+
 ## 5. Where each result is used
 
 The manuscript was removed on 2026-10-28. The explainer site (`explainer/`)
@@ -331,7 +369,7 @@ file by hand; regenerate it after a rerun.
 | VMAF, file size, bitrate | `lay_metrics.json` |
 | Why some frames fall below 40 dB (error propagation, changed coefficients per frame) | `frame_quality.json` |
 | Classical steganalysis | `steg_*.json` |
-| Learned steganalysis | `ml_eval.json`, `carrier_compare_learned.json` (all folds of the carrier comparison), `adaptive_e2e.json`; CNN in `../cnn_v1/` |
+| Learned steganalysis | `ml_eval.json`, `carrier_compare_learned.json` (all folds of the carrier comparison), `adaptive_e2e.json`; CNN in `../cnn_v3/` |
 | Proof sizes and timings | `crypto_bench.json`, `binary_proof_bench.json`, `payload_range_proof_bench.json` |
 | Comparison with ML-DSA and Groth16 / PLONK | `baselines.json`, `groth16_rerun.json` |
 | Attack suite | `attack_suite.json` |
