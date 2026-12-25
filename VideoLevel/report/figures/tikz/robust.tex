@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1mm,y=1mm,six/.style={minimum width=23.4mm,text width=21.6mm,minimum height=17mm,font=\figsmall}]
+  \node[fdata,six] (cov) at (0,0) {\textbf{Cover}\\any codec};
+  \node[fstep,six] (fp) at (27,0) {\textbf{Fingerprint}\\$64\times64$ luma means, sampled chroma};
+  \node[fsecret,six] (env) at (54,0) {\textbf{Envelope}\\same proof};
+  \node[fstep,six] (ecc) at (81,0) {\textbf{Coding}\\CRC-32, $K=7$ code, repetition};
+  \node[fstep,six] (qim) at (108,0) {\textbf{QIM}\\10 low DCT coefficients per $16\times16$ block};
+  \node[fdata,six] (out) at (135,0) {\textbf{Stego}\\x264 output};
+  \foreach \a/\b in {cov/fp,fp/env,env/ecc,ecc/qim,qim/out} \draw[arr] (\a) -- (\b);
+  \rolelegend{-5}{-14}
+\end{tikzpicture}

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (cover) at (0,0) {\frameimg{cover.png}};
+  \node[lbl,anchor=south] at (cover.north) {cover H.264};
+  \node[fstep] (ana) at (33,0) {\step{1} \textbf{Analyse}\\check the GOP,\\find carriers};
+  \node[fstep] (ord) at (66,0) {\step{2} \textbf{Order}\\keyed carrier order};
+  \node[fstep] (ph) at (99,0) {\step{3} \textbf{Placeholder}\\envelope of the\\final length};
+  \node[fstep] (stmt) at (132,0) {\step{4} \textbf{Statement} $x$\\positions, digest, pins, session};
+  \node[fsecret] (prove) at (132,-26) {\step{5} \textbf{Prove}\\BDLOP opening,\\retry on abort};
+  \node[fstep] (env) at (99,-26) {\step{6} \textbf{Envelope}\\[0.6mm]\includegraphics[width=24mm,height=5mm]{thumbs/envelope.png}};
+  \node[fstep] (chunk) at (66,-26) {\step{7} \textbf{Frame}\\ZKBC chunks in\\ZKVP frames};
+  \node[fstep] (patch) at (33,-26) {\step{8} \textbf{Patch}\\write the bits into the carriers};
+  \node[fimg] (stego) at (0,-26) {\frameimg{stego.png}};
+  \node[lbl,anchor=north] at (stego.south) {stego H.264};
+  \node[fdata,input] (key) at (66,18) {synchronisation\\key (shared)};
+  \node[fdata,input] (sess) at (132,18) {session challenge,\\registry pins};
+  \node[fsecret,input] (sec) at (132,-44) {payload $p$ or\\opening of $t_c$};
+  \draw[arr] (cover) -- (ana); \draw[arr] (ana) -- (ord);
+  \draw[arr] (ord) -- (ph); \draw[arr] (ph) -- (stmt);
+  \draw[arr] (stmt) -- (prove); \draw[arr] (prove) -- (env);
+  \draw[arr] (env) -- (chunk); \draw[arr] (chunk) -- (patch);
+  \draw[arr] (patch) -- (stego); \draw[arr] (key) -- (ord);
+  \draw[arr] (sess) -- (stmt); \draw[arr] (sec) -- (prove);
+  \draw[arr] (ana) -- node[lbl,right]{coefficients} (patch);
+  \rolelegend{-7}{-56}
+\end{tikzpicture}

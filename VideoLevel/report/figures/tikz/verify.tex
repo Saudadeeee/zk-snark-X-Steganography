@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (stego) at (0,0) {\frameimg{stego.png}};
+  \node[lbl,anchor=south] at (stego.north) {received H.264};
+  \node[fcheck] (cfg) at (33,0) {\step{1} \textbf{Set-up}\\signed registry,\\pins, session};
+  \node[fstep] (ana) at (66,0) {\step{2} \textbf{Analyse}\\same carriers,\\same order};
+  \node[fstep] (rec) at (99,0) {\step{3} \textbf{Recompute}\\positions hash $h_{\mathrm{pos}}$, digest $D$};
+  \node[fstep] (ext) at (132,0) {\step{4} \textbf{Extract}\\frames, chunks,\\envelope};
+  \node[fcheck] (can) at (132,-26) {\step{5} \textbf{Chunks}\\equal to the\\canonical split?};
+  \node[fstep] (stmt) at (99,-26) {\step{6} \textbf{Statement} $x$\\pins, session,\\$h_{\mathrm{pos}}$ and $D$};
+  \node[fcheck] (ver) at (66,-26) {\step{7} \textbf{Proof}\\valid for $x$?};
+  \node[fcheck] (cons) at (33,-26) {\step{8} \textbf{Session}\\still unused?\\consume it};
+  \node[fdata] (ok) at (0,-26) {\Large$\checkmark$\\[-0.5mm]\figfont\texttt{valid=True}};
+  \node[fdata,input] (pins) at (33,18) {registry, pins,\\session challenge};
+  \node[fdata,minimum width=126.6mm,text width=122mm,minimum height=7mm] (bad) at (82.5,-46) {a failure in steps 2 to 8 ends here: \texttt{valid=False} with a reason};
+  \draw[arr] (stego) -- (cfg); \draw[arr] (cfg) -- (ana);
+  \draw[arr] (ana) -- (rec); \draw[arr] (rec) -- (ext);
+  \draw[arr] (ext) -- (can); \draw[arr] (can) -- (stmt);
+  \draw[arr] (stmt) -- (ver); \draw[arr] (ver) -- (cons);
+  \draw[arr] (cons) -- (ok); \draw[arr] (pins) -- (cfg);
+  \draw[arr] (rec) -- (stmt);
+  \foreach \n in {can,ver,cons} \draw[arr,dashed] (\n.south) -- (\n.south |- bad.north);
+  \node[lbl,anchor=west] at (48,18) {a wrong set-up raises an error\\before any video is read};
+  \rolelegend{-7}{-56}
+\end{tikzpicture}

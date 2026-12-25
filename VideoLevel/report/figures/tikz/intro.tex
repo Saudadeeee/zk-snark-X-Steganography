@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[fimg] (cov) at (0,0) {\frameimg{cover.png}};
+  \node[fsecret] (emb) at (33,0) {\textbf{Holder}\\commit, prove,\\embed $\pi$};
+  \node[fimg] (ste) at (66,0) {\frameimg{stego.png}};
+  \node[fcheck] (ver) at (99,0) {\textbf{Verifier}\\extract $\pi$,\\check it};
+  \node[fdata] (out) at (132,0) {\textbf{Accept}\\or\\\textbf{reject}};
+  \node[lbl,anchor=north] at (cov.south) {cover video};
+  \node[lbl,anchor=north] at (ste.south) {stego video, $\pi$ inside};
+  \node[fsecret,input] (pay) at (33,18) {secret payload $p$};
+  \node[fdata,input] (reg) at (99,18) {issuer's signed\\registry};
+  \draw[arr] (cov) -- (emb); \draw[arr] (emb) -- (ste);
+  \draw[arr] (ste) -- (ver); \draw[arr] (ver) -- (out);
+  \draw[arr] (pay) -- (emb); \draw[arr] (reg) -- (ver);
+  \draw[arr] (ver.south) -- ++(0,-7) -| node[lbl,below,pos=0.25]{one-use session challenge} (emb.south);
+  \node[fcheck,minimum width=77.1mm,text width=73mm,align=left,minimum height=24mm,anchor=north west] at (-13.8,-22) {%
+    \textbf{The verifier learns}\\
+    a payload is committed in this video,\\
+    the proof is bound to these bytes, this session\\
+    and this signed registry, and in registered mode\\
+    the issuer registered the commitment.};
+  \node[fsecret,minimum width=77.1mm,text width=73mm,align=left,minimum height=24mm,anchor=north east] at (145.8,-22) {%
+    \textbf{The verifier does not learn}\\
+    the payload $p$,\\
+    the commitment randomness $r$,\\
+    the cover video.\\\strut};
+  \rolelegend{-7}{-51}
+\end{tikzpicture}

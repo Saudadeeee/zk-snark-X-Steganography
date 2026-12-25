@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1mm,y=1mm,
+    lay/.style={minimum height=10mm,align=left,anchor=north west},
+    full/.style={lay,minimum width=159mm,text width=154mm}]
+  \node[fstep,full] at (0,0)   {\textbf{robust}\hspace{3mm}watermark variant that survives transcoding};
+  \node[fstep,full] at (0,-12) {\textbf{lattice\_zk}\hspace{3mm}ring, BDLOP, opening and equality proofs, statement, envelopes, pipeline, CLI};
+  \node[fstep,lay,minimum width=93mm,text width=88mm] at (0,-24) {\textbf{transport}\hspace{3mm}blind synchronisation, ZKBC chunks,\\GOP policy, canonical digest};
+  \node[fstep,lay,minimum width=64mm,text width=59mm] at (95,-24) {\textbf{registry}\hspace{3mm}ML-DSA-65 registry,\\one-use sessions, beacons};
+  \node[fstep,full] at (0,-36) {\textbf{core}\hspace{3mm}carrier analysis, ordering, cost model, CAVLC patching, bounded \texttt{ffmpeg} runner};
+  \node[fstep,full] at (0,-48) {\textbf{bitstream}\hspace{3mm}H.264 parsing and patching: CAVLC (Baseline) and CABAC (Main, High)};
+\end{tikzpicture}

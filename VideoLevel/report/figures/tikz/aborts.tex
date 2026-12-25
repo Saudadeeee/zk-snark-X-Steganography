@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[draw=secretc,fill=secretlight,line width=0.6pt] (-62,2) rectangle (62,11);
+  \node[lbl] at (0,6.5) {candidate $z=y+cr$: uniform window $[-\gamma+1,\gamma]$ shifted by $|cr|\le\kappa$};
+  \draw[draw=okgreen,fill=okgreenlight,line width=0.6pt] (-48,-10) rectangle (48,-1);
+  \node[lbl] at (0,-5.5) {accept if $|z|\le B=\gamma-\kappa-1$: uniform and independent of $r$};
+  \draw[draw=dataline,fill=datalight,line width=0.6pt] (-62,-10) rectangle (-48,-1) (48,-10) rectangle (62,-1);
+  \node[lbl] at (-55,-5.5) {reject}; \node[lbl] at (55,-5.5) {reject};
+  \draw[dashed,dataline] (-48,11) -- (-48,-1) (48,11) -- (48,-1);
+  \draw[->,dataline] (-68,-12.5) -- (68,-12.5) node[lbl,right]{$z$};
+  \foreach \x/\t in {-48/{-B},0/0,48/{B}} \draw[dataline] (\x,-12) -- ++(0,-1.2) node[lbl,below]{$\t$};
+\end{tikzpicture}

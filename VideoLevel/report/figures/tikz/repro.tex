@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1mm,y=1mm,wide/.style={minimum width=35mm,text width=32.6mm,minimum height=13mm}]
+  \node[fdata,wide] (raw) at (0,0) {\textbf{Sources}\\Xiph Y4M, SHA-256 pinned};
+  \node[fstep,wide] (enc) at (41.5,0) {\textbf{Covers}\\x264, \texttt{data/encoded/}};
+  \node[fstep,wide] (drv) at (83,0) {\textbf{Drivers}\\\texttt{benchmark/}};
+  \node[fdata,wide] (res) at (124.5,0) {\textbf{Results}\\JSON, \texttt{results/}};
+  \node[fstep,wide] (gen) at (124.5,-21) {\textbf{Generators}\\\texttt{make\_numbers.py},\\\texttt{make\_figures.py}};
+  \node[fdata,wide] (tex) at (83,-21) {\textbf{Macros and plots}\\\texttt{generated/}, \texttt{figures/}};
+  \node[fdata,wide] (pdf) at (41.5,-21) {\textbf{Report}\\PDF};
+  \foreach \a/\b in {raw/enc,enc/drv,drv/res,res/gen,gen/tex,tex/pdf} \draw[arr] (\a) -- (\b);
+\end{tikzpicture}

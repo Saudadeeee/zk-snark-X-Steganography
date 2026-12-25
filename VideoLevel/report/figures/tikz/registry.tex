@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1mm,y=1mm,wide/.style={minimum width=42mm,text width=39mm,minimum height=22mm}]
+  \node[fstep,wide] (iss) at (0,0) {\textbf{Issuer}\\signs the registry\\with ML-DSA-65};
+  \node[fdata,wide] (reg) at (58.5,0) {\textbf{Relation registry}\\root, epoch, descriptors\\with parameter id, policy\\and $\mathrm{H}(B_1'\,\|\,b_2'\,\|\,t\,[\,\|\,h])$};
+  \node[fcheck,wide] (ver) at (117,0) {\textbf{Verifier}\\checks the signature,\\the epoch and that one\\relation matches};
+  \node[fsecret,wide] (hol) at (0,-34) {\textbf{Holder}\\knows the opening\\of $t$};
+  \node[fdata,wide] (store) at (117,-34) {\textbf{Session store}\\32 random bytes issued,\\only the digest stored,\\consumed once};
+  \draw[arr] (iss) -- node[lbl,above]{sign} (reg);
+  \draw[arr] (reg) -- node[lbl,above]{pins} (ver);
+  \draw[arr] (ver) -- (store);
+  \draw[arr] (store) -- node[lbl,above]{session challenge $\mathit{sc}$} (hol);
+  \draw[arr,dashed] (hol) -- node[lbl,right]{commitment $t$} (iss);
+  \rolelegend{-10}{-51}
+\end{tikzpicture}

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1mm,y=1mm,
+    side/.style={align=left,text width=69mm,minimum width=73mm,minimum height=39mm,anchor=north west,inner sep=2mm},
+    txt/.style={align=left,text width=69mm,anchor=north west,inner sep=2mm,font=\figfont}]
+  \node[fsecret,side] (p) at (0,0) {};
+  \node[txt] at (0,0) {%
+  \textbf{Prover} $\mathsf P(x,t,r)$\\[3pt]
+  \step{1} $y\leftarrow Y$ \hfill mask\\[2pt]
+  \step{2} $w=B_1y$\\[2pt]
+  \step{3} $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w)$\\[2pt]
+  \step{4} $c=G(h)\in\Cset$ \hfill challenge\\[2pt]
+  \step{5} $z=y+cr$ \hfill response\\[2pt]
+  \step{6} if $\infnorm{z}\le B$ send $\pi=(h,z)$,\\
+  \phantom{\step{6}} else restart at \step{1}, at most $\Amax$ times};
+  \node[fcheck,side] (v) at (86.6,0) {};
+  \node[txt] at (86.6,0) {%
+  \textbf{Verifier} $\mathsf V(x,t,\pi)$\\[3pt]
+  \step{1} parse $\pi=(h,z)$ strictly\\[2pt]
+  \step{2} reject if $\infnorm{z}>B$\\[2pt]
+  \step{3} $c=G(h)$\\[2pt]
+  \step{4} $w'=B_1z-c\,t_1$ \hfill equals $B_1y$\\[2pt]
+  \step{5} accept iff $h$ equals\\
+  \phantom{\step{5}} $\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w')$};
+  \draw[arr] (p.east) -- node[lbl,above]{$\pi$} (v.west);
+\end{tikzpicture}

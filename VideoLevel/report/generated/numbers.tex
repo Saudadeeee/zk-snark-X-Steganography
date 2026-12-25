@@ -62,6 +62,84 @@
 \newcommand{\EtoEEmbedMinutesMax}{17.5}% benchmark/results/v3/e2e_*.json
 \newcommand{\EtoEVerifyMinutesMin}{1.2}% benchmark/results/v3/e2e_*.json
 \newcommand{\EtoEVerifyMinutesMax}{8.3}% benchmark/results/v3/e2e_*.json
+\newcommand{\PiSingle}{764}% Raspberry Pi Ltd, Geekbench 6
+\newcommand{\PiMulti}{1\,604}% Raspberry Pi Ltd, Geekbench 6
+\newcommand{\PiSlowMin}{2}% assumption
+\newcommand{\PiSlowMax}{3}% assumption
+\newcommand{\ResCifThirtyEmbed}{44}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyEmbedGib}{0.7}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyEmbedOne}{110}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyEmbedOneGib}{0.6}% benchmark/results/resource_v3/*.json
+\newcommand{\PiCifThirtyEmbedLow}{88}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiCifThirtyEmbedHigh}{157}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResCifThirtyVerify}{29}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyVerifyGib}{0.7}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyVerifyOne}{93}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThirtyVerifyOneGib}{0.6}% benchmark/results/resource_v3/*.json
+\newcommand{\PiCifThirtyVerifyLow}{59}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiCifThirtyVerifyHigh}{134}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResCifHundredEmbed}{120}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredEmbedGib}{2.1}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredEmbedOne}{285}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredEmbedOneGib}{1.8}% benchmark/results/resource_v3/*.json
+\newcommand{\PiCifHundredEmbedLow}{241}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiCifHundredEmbedHigh}{407}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResCifHundredVerify}{94}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredVerifyGib}{2.0}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredVerifyOne}{265}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifHundredVerifyOneGib}{1.8}% benchmark/results/resource_v3/*.json
+\newcommand{\PiCifHundredVerifyLow}{188}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiCifHundredVerifyHigh}{378}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResCifThreeHundredEmbed}{132}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThreeHundredEmbedGib}{2.1}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThreeHundredVerify}{98}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifThreeHundredVerifyGib}{1.9}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyEmbed}{137}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyEmbedGib}{2.2}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyEmbedOne}{340}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyEmbedOneGib}{2.3}% benchmark/results/resource_v3/*.json
+\newcommand{\PiFourCifThirtyEmbedLow}{273}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiFourCifThirtyEmbedHigh}{486}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResFourCifThirtyVerify}{114}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyVerifyGib}{2.1}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyVerifyOne}{297}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifThirtyVerifyOneGib}{2.3}% benchmark/results/resource_v3/*.json
+\newcommand{\PiFourCifThirtyVerifyLow}{228}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiFourCifThirtyVerifyHigh}{425}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResFourCifHundredEmbed}{413}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifHundredEmbedGib}{7.2}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifHundredVerify}{413}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifHundredVerifyGib}{7.1}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifShortEmbed}{46}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifShortEmbedGib}{0.7}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifShortVerify}{30}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifShortVerifyGib}{0.7}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifShortEmbed}{140}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifShortEmbedGib}{2.2}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifShortVerify}{121}% benchmark/results/resource_v3/*.json
+\newcommand{\ResFourCifShortVerifyGib}{2.2}% benchmark/results/resource_v3/*.json
+\newcommand{\ResRoleSecondsMax}{0.5}% benchmark/results/resource_v3/*.json
+\newcommand{\PiRoleSecondsHigh}{1.6}% resource_v3/cif30_w4.json (estimate)
+\newcommand{\ResVerifyTimesReal}{28}% benchmark/results/resource_v3/*.json
+\newcommand{\PiVerifyTimesRealLow}{56}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\PiVerifyTimesRealHigh}{113}% benchmark/results/resource_v3/*.json (estimate)
+\newcommand{\ResEmbedMarginalSeconds}{12}% benchmark/results/resource_v3/*.json
+\newcommand{\ResEmbedMarginalReal}{1.8}% benchmark/results/resource_v3/*.json
+\newcommand{\ResRoleMibMax}{41}% benchmark/results/resource_v3/*.json
+\newcommand{\ResCifMbit}{7.7}% benchmark/results/resource_v3/*.json
+\newcommand{\PiCryptoProveLow}{288}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoProveSecondsLow}{0.29}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoProveHigh}{432}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoProveSecondsHigh}{0.43}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoVerifyLow}{36}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoVerifySecondsLow}{0.04}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoVerifyHigh}{53}% crypto_bench.json (estimate)
+\newcommand{\PiCryptoVerifySecondsHigh}{0.05}% crypto_bench.json (estimate)
+\newcommand{\StageNativeMs}{77}% benchmark/results/resource_v3/stages_cif30.json
+\newcommand{\StageEmbedParse}{81}% benchmark/results/resource_v3/stages_cif30.json
+\newcommand{\StageEmbedCrypto}{0.2}% benchmark/results/resource_v3/stages_cif30.json
+\newcommand{\StageVerifyParse}{80}% benchmark/results/resource_v3/stages_cif30.json
+\newcommand{\StageVerifyCrypto}{0.2}% benchmark/results/resource_v3/stages_cif30.json
 \newcommand{\FldMagnitudeCombined}{0.413}% benchmark/results/v3/carrier_compare.md
 \newcommand{\FldTOneCombined}{0.188}% benchmark/results/v3/carrier_compare.md
 \newcommand{\FldTOneSpreadCombined}{0.345}% benchmark/results/v3/carrier_compare.md
@@ -81,11 +159,74 @@
 \newcommand{\StegMagFoldMin}{0.355}% benchmark/results/v3/carrier_compare_learned.json, ml_eval.json, adaptive_e2e.json
 \newcommand{\StegExperiments}{3}% benchmark/results/v3/carrier_compare_learned.json, ml_eval.json, adaptive_e2e.json
 \newcommand{\StcFoldsSeparate}{do not overlap}% benchmark/results/v3/carrier_compare_learned.json, ml_eval.json, adaptive_e2e.json
+\newcommand{\CnnPeMagnitudeLoco}{0.47}% benchmark/results/cnn_v3/cnn_magnitude_loco.json
+\newcommand{\CnnPeMagnitudePaired}{0.46}% benchmark/results/cnn_v3/cnn_magnitude_paired.json
+\newcommand{\CnnPeMagnitudeDoubled}{0.15}% benchmark/results/cnn_v3/cnn_magnitude_paired_margin_a2.json
+\newcommand{\CnnPeTOneSpreadLoco}{0.29}% benchmark/results/cnn_v3/cnn_t1_spread_loco.json
+\newcommand{\CnnPeTOneSpreadPaired}{0.15}% benchmark/results/cnn_v3/cnn_t1_spread_paired.json
+\newcommand{\CnnPeTOneSpreadDoubled}{0.01}% benchmark/results/cnn_v3/cnn_t1_spread_paired_margin_a2.json
+\newcommand{\CnnPeTOneSpreadHardest}{0.16}% benchmark/results/cnn_v3/cnn_t1_spread_loco.json
 \newcommand{\AttackFixture}{mdn\_friday\_cif\_q22\_g1\_30f.h264}% benchmark/results/v3/attack_suite.json
 \newcommand{\SysDate}{2026-11-20}% benchmark/results/v3/system_e2e_check.json
 \newcommand{\GrothConstraints}{8\,737}% benchmark/results/v3/groth16_rerun.json
 \newcommand{\GrothProveMs}{767}% benchmark/results/v3/groth16_rerun.json
 \newcommand{\GrothVerifyMs}{392}% benchmark/results/v3/groth16_rerun.json
+\newcommand{\GridOrderGainQcifMin}{0.3}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderGainQcifMax}{0.9}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderPeQcifDefault}{0.158}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridOrderPeQcifGeometry}{0.129}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridOrderGainCifMin}{$-$0.2}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderGainCifMax}{0.5}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderPeCifDefault}{0.339}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridOrderPeCifGeometry}{0.345}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridOrderGainFourCifMin}{2.6}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderGainFourCifMax}{4.9}% benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json
+\newcommand{\GridOrderPeFourCifDefault}{0.314}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridOrderPeFourCifGeometry}{0.346}% benchmark/results/grid_v3/steg_{,geo_}*_q22.json
+\newcommand{\GridPsnrQcifHigh}{36.8--39.9}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstQcifHigh}{32.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeQcifHigh}{0.21}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrQcifMid}{33.1--35.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstQcifMid}{28.6}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeQcifMid}{0.16}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrQcifLow}{26.4--28.7}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstQcifLow}{21.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeQcifLow}{0.07}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrCifHigh}{44.2--48.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstCifHigh}{38.5}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeCifHigh}{0.36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrCifMid}{39.8--44.2}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstCifMid}{35.1}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeCifMid}{0.34}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrCifLow}{32.5--37.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstCifLow}{26.3}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeCifLow}{0.32}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrFourCifHigh}{43.2--46.2}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstFourCifHigh}{33.3}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeFourCifHigh}{0.36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrFourCifMid}{40.1--42.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstFourCifMid}{33.3}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeFourCifMid}{0.31}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrFourCifLow}{33.5--35.4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstFourCifLow}{28.0}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeFourCifLow}{0.26}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeMin}{0.07}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPeMax}{0.36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridMagnitudeSpreadMin}{22}% benchmark/results/grid_v3/*.json
+\newcommand{\GridMagnitudeSpreadMax}{171}% benchmark/results/grid_v3/*.json
+\newcommand{\GridTOneSpreadMax}{2.0}% benchmark/results/grid_v3/*.json
+\newcommand{\GridFourCifBelowCif}{9}% benchmark/results/grid_v3/*.json
+\newcommand{\GridFourCifPairs}{12}% benchmark/results/grid_v3/*.json
+\newcommand{\GridPsnrScopeMin}{39.8}% benchmark/results/grid_v3/*.json
+\newcommand{\GridWorstScopeMin}{33.3}% benchmark/results/grid_v3/*.json
+\newcommand{\GridClips}{4}% benchmark/results/grid_v3/*.json
+\newcommand{\GridCells}{36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridCases}{108}% benchmark/results/grid_v3/*.json
+\newcommand{\GridRuns}{36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridVerified}{36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridAttacksRejected}{36}% benchmark/results/grid_v3/*.json
+\newcommand{\GridMagnitudeFits}{6}% benchmark/results/grid_v3/*.json
+\newcommand{\GridTOneFits}{36}% benchmark/results/grid_v3/*.json
 \newcommand{\GopToyEnvelope}{413}% benchmark/results/v3/gop_summary.json
 \newcommand{\GopFramesOne}{138}% benchmark/results/v3/gop_summary.json
 \newcommand{\GopFramesEight}{1\,097}% benchmark/results/v3/gop_summary.json
@@ -125,7 +266,7 @@
 \newcommand{\RobustPsnrMax}{36.8}% benchmark/results/robust/robust_transcode_20261026_fp2.json
 \newcommand{\SizeRangeProofMin}{46\,670}% src/lattice_zk/binary_proof.py, payload_range_proof.py
 \newcommand{\SizeRangeProofMax}{74\,318}% src/lattice_zk/binary_proof.py, payload_range_proof.py
-\newcommand{\CodeLines}{23\,804}% src/ (without legacy)
+\newcommand{\CodeLines}{23\,827}% src/ (without legacy)
 \newcommand{\ScriptSuites}{14}% scripts/repro.py
 \newcommand{\KatFiles}{3}% research/bdlop_params/kat_v*.json
 \newcommand{\KatParameterId}{5544ab987c622c71}% research/bdlop_params/kat_v3.json

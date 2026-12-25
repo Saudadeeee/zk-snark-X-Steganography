@@ -1,0 +1,51 @@
+% Shared drawing style of both reports. One rule holds in every flow diagram:
+% the fill gives the role of a box, never its position or importance.
+%   grey   = data at rest or in transit    blue  = step without the holder's secret
+%   purple = holder's secret, or a step using it     green = verifier check
+% Coefficient drawings and charts instead use blue = magnitude carrier and
+% orange = T1 sign carrier.
+\definecolor{accent}{RGB}{31,94,153}
+\definecolor{accentlight}{RGB}{222,234,246}
+\definecolor{secretc}{RGB}{118,66,150}
+\definecolor{secretlight}{RGB}{238,228,245}
+\definecolor{okgreen}{RGB}{46,125,50}
+\definecolor{okgreenlight}{RGB}{226,242,227}
+\definecolor{dataline}{RGB}{120,120,120}
+\definecolor{datalight}{RGB}{243,243,243}
+\definecolor{carmag}{HTML}{257DE0}
+\definecolor{cart1}{HTML}{F47230}
+% Fixed sizes, because the two reports have different document font sizes.
+\newcommand{\figfont}{\linespread{1}\fontsize{9}{11}\selectfont}
+\newcommand{\figsmall}{\linespread{1}\fontsize{8}{9.5}\selectfont}
+\tikzset{
+  % Single line spacing in every drawing, whatever the document uses, so that
+  % a box keeps its height on the grid.
+  every picture/.append style={execute at begin picture={\linespread{1}\selectfont}},
+  % Grid: five 27.6 mm columns at a pitch of 33 mm fill the 160 mm text width.
+  cell/.style={rectangle,line width=0.6pt,rounded corners=1.5pt,align=center,
+               font=\figfont,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000},inner sep=1mm,outer sep=0pt,
+               minimum width=27.6mm,text width=25.4mm,minimum height=15.5mm},
+  fdata/.style={cell,draw=dataline,fill=datalight},
+  fstep/.style={cell,draw=accent,fill=accentlight},
+  fsecret/.style={cell,draw=secretc,fill=secretlight},
+  fcheck/.style={cell,draw=okgreen,fill=okgreenlight},
+  fimg/.style={rectangle,draw=dataline,line width=0.6pt,inner sep=0pt,outer sep=0pt,
+               minimum width=27.6mm,minimum height=15.5mm},
+  input/.style={minimum height=9mm},
+  arr/.style={-{Stealth[length=2mm]},line width=0.7pt,draw=black!65},
+  lbl/.style={font=\figsmall,align=center,text=black!75},
+  field/.style={draw=dataline,line width=0.5pt,minimum height=7mm,align=center,
+                font=\figsmall,inner sep=1pt,outer sep=0pt},
+}
+\newcommand{\step}[1]{\textbf{\textcolor{black!70}{#1}}}
+\newcommand{\frameimg}[1]{\includegraphics[width=27.6mm,height=15.5mm]{thumbs/#1}}
+% Legend row, placed at (x mm, y mm).
+\newcommand{\rolelegend}[2]{%
+  \begin{scope}[shift={(#1mm,#2mm)}]
+    \foreach \x/\d/\f/\t in {0/dataline/datalight/{data or message},
+        36/accent/accentlight/{step without the secret},
+        78/secretc/secretlight/{holder's secret in use},
+        123/okgreen/okgreenlight/{verifier check}}{
+      \draw[draw=\d,fill=\f,line width=0.6pt,rounded corners=0.6pt] (\x mm,-1.4mm) rectangle ++(4.4mm,2.8mm);
+      \node[lbl,anchor=west,inner sep=0pt] at (\x mm+5.8mm,0) {\t};}
+  \end{scope}}

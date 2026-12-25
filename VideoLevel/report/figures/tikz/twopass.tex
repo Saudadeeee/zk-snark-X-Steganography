@@ -1,0 +1,8 @@
+\begin{tikzpicture}[x=1mm,y=1mm,wide/.style={minimum width=35mm,text width=32.6mm}]
+  \node[fstep,wide] (a) at (0,0) {\step{1} \textbf{Placeholder}\\zero bytes of the exact\\envelope length};
+  \node[fstep,wide] (b) at (41.5,0) {\step{2} \textbf{Layout}\\chunks, positions $P$,\\digest $D$};
+  \node[fsecret,wide] (c) at (83,0) {\step{3} \textbf{Prove}\\statement $x(P,D)$,\\then the proof $\pi$};
+  \node[fstep,wide] (d) at (124.5,0) {\step{4} \textbf{Real envelope}\\same length, so it fits\\the same layout};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \draw[arr] (d.south) -- ++(0,-6) -| node[lbl,below,pos=0.25]{$P$ and $D$ stay valid, since $D$ is computed with every carrier set to a fixed value} (b.south);
+\end{tikzpicture}

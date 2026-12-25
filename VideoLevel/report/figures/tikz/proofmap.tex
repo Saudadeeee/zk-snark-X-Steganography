@@ -1,0 +1,34 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+    res/.style={fstep,minimum width=21mm,text width=19.6mm,minimum height=9mm,inner sep=0.5mm,font=\figsmall},
+    asm/.style={fdata,minimum width=21mm,text width=19.6mm,minimum height=6.5mm,inner sep=0.5mm,font=\figsmall}]
+  \node[asm] (rom) at (0,0) {ROM};
+  \node[asm] (msis) at (3.6,0) {M-SIS};
+  \node[asm] (mlwe) at (7.2,0) {M-LWE};
+  \node[asm] (sig) at (12.0,0) {ML-DSA, SHA-2};
+  \node[res] (hvzk) at (0,-1.4) {One attempt\\Lem.~\ref{lem:hvzk}};
+  \node[res] (fork) at (2.4,-1.4) {Forking\\Lem.~\ref{lem:fork}};
+  \node[res] (bind) at (4.8,-1.4) {Binding\\Thm.~\ref{thm:binding}};
+  \node[res] (inst) at (7.2,-1.4) {M-LWE instance\\Lem.~\ref{lem:mlwe-instance}};
+  \node[res] (sim) at (0,-2.8) {Zero knowledge\\Lem.~\ref{lem:sim}};
+  \node[res] (se) at (2.4,-2.8) {Soundness\\Thm.~\ref{thm:se}};
+  \node[res] (link) at (4.8,-2.8) {Linkage\\Thm.~\ref{thm:link}};
+  \node[res] (row) at (7.2,-2.8) {One-wayness\\Lem.~\ref{lem:row}};
+  \node[res] (hid) at (9.6,-2.8) {Hiding\\Thm.~\ref{thm:hiding}};
+  \node[res] (auth) at (7.2,-4.2) {Authenticity\\Thm.~\ref{thm:auth}};
+  \node[res] (integ) at (7.2,-5.6) {Integrity\\Thm.~\ref{thm:integrity}};
+  \draw[arr] (rom) -- (hvzk);
+  \draw[arr] (hvzk) -- (sim);
+  \draw[arr] (msis.south) -- ++(0,-0.3) -| (fork.north);
+  \draw[arr] (msis.south) -- ++(0,-0.3) -| (bind.north);
+  \draw[arr] (mlwe) -- (inst);
+  \draw[arr] (sim) -- (se);
+  \draw[arr] (fork) -- (se);
+  \draw[arr] (se) -- (link);
+  \draw[arr] (bind) -- (link);
+  \draw[arr] (inst) -- (row);
+  \draw[arr] (inst.east) -| (hid.north);
+  \draw[arr] (row) -- (auth);
+  \draw[arr] (se.south) |- (auth.west);
+  \draw[arr] (sig.south) |- (auth.east);
+  \draw[arr] (auth) -- (integ);
+\end{tikzpicture}

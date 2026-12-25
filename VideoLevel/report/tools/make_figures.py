@@ -2,8 +2,10 @@
 
 Sources (relative to VideoLevel/):
   benchmark/results/v3/capacity_*.json, e2e_*.json, carrier_compare.md
-  benchmark/results/cnn_v1/cnn_*.json        (earlier CNN run, labelled as such)
+  benchmark/results/cnn_v3/cnn_*.json        (CNN detector on the v3 envelope)
   benchmark/results/v3/baselines.json        (envelope sizes)
+  benchmark/results/grid_v3/*.json           (balanced grid: resolution x QP x clip)
+  benchmark/results/resource_v3/*.json       (time and memory of the CLI)
 
 Outputs (relative to report/): figures/fig_*.pdf
 
@@ -15,6 +17,7 @@ from __future__ import annotations
 import glob
 import json
 import re
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -22,16 +25,21 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_numbers import pi_estimate, resource_cases  # noqa: E402
+
 REPORT = Path(__file__).resolve().parents[1]
 ROOT = REPORT.parent
 RESULTS = ROOT / "benchmark" / "results" / "v3"
-CNN = ROOT / "benchmark" / "results" / "cnn_v1"
+CNN = ROOT / "benchmark" / "results" / "cnn_v3"
+BALANCED = ROOT / "benchmark" / "results" / "grid_v3"
 OUT = REPORT / "figures"
 
 # Validated categorical order (dataviz reference palette, slots 1-3), fixed per carrier.
 COLOR = {"magnitude": "#257de0", "t1": "#f47230", "t1-spread": "#00b894"}
 LABEL = {"magnitude": "magnitude LSB", "t1": "T1 sign", "t1-spread": "T1 sign, spread"}
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+BAD = "#f1efec"  # shaded area: the envelope does not fit, or the detector wins
 
 plt.rcParams.update({
     "font.family": "serif", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
@@ -74,59 +82,129 @@ def capacity_rows() -> list[dict]:
 
 
 def fig_capacity(env_reg: int, env_inb: int) -> None:
-    rows = capacity_rows()
-    # Left: QP 22, one row per clip; drop the reduced-segment duplicates (_s2, _s6).
-    left = {}
-    for r in rows:
-        if r["qp"] != 22 or re.search(r"_s\d+\.json$", r["file"]):
-            continue
-        left[(r["res"], r["clip"], r["carrier"])] = r["kbit"]
-    clips = sorted({(res, clip) for res, clip, _ in left}, key=lambda k: (k[0] != "CIF", k[1]))
-    figure, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.3, 3.0), width_ratios=[2.1, 1],
-                                      layout="constrained")
-    height = 0.38
-    seen: set[str] = set()
-    for i, key in enumerate(clips):
-        for j, carrier in enumerate(("magnitude", "t1")):
-            value = left.get((*key, carrier))
-            if value is None:
-                continue
-            ax1.barh(i + (j - 0.5) * height if (*key, "t1") in left else i, value,
-                     height=height, color=COLOR[carrier], edgecolor="white", linewidth=0.8,
-                     label=None if carrier in seen else LABEL[carrier])
-            seen.add(carrier)
-    ax1.set_yticks(range(len(clips)), [f"{clip.replace('_', ' ')} ({res})" for res, clip in clips])
-    ax1.set_xscale("log")
-    for bits, name, style, side in ((env_reg, "registered", "--", "right"),
-                                    (env_inb, "in-band", ":", "left")):
-        need = bits / 3 / 1000
-        ax1.axvline(need, color=INK, linestyle=style, linewidth=0.8)
-        ax1.text(need * (0.95 if side == "right" else 1.05), -1.0, f"{name} envelope,\n300 frames",
-                 fontsize=6.5, color=INK, ha=side, va="bottom")
-    ax1.set_xlabel("Carrier capacity (kbit per 100 frames, log scale)")
-    ax1.legend(loc="lower right")
-    grid(ax1)
-    ax1.set_ylim(len(clips) - 0.5, -1.9)
-
-    # Right: effect of QP on magnitude carriers.
-    series = {}
-    for r in rows:
-        if r["carrier"] != "magnitude" or re.search(r"_s\d+\.json$", r["file"]):
-            continue
-        series.setdefault((r["clip"], r["res"]), {})[r["qp"]] = r["kbit"]
-    shown = [(k, v) for k, v in series.items() if len(v) >= 2]
-    markers = ("o", "s", "^")
-    for (key, values), marker in zip(sorted(shown), markers):
-        qps = sorted(values)
-        ax2.plot(qps, [values[q] for q in qps], marker=marker, markersize=4, linewidth=1.2,
-                 color=INK2, label=f"{key[0]} ({key[1]})")
-    ax2.set_yscale("log")
-    ax2.set_xticks([18, 22, 28])
-    ax2.set_xlabel("QP")
-    ax2.set_ylabel("kbit per 100 frames")
-    ax2.legend(loc="upper right")
-    grid(ax2, "y")
+    """One row per clip at QP 22; a dot right of a need line means the envelope fits in 300 frames."""
+    capacity = {}
+    for r in capacity_rows():
+        # Drop the reduced-segment duplicates (_s2, _s6).
+        if r["qp"] == 22 and not re.search(r"_s\d+\.json$", r["file"]):
+            capacity.setdefault((r["res"], r["clip"]), {})[r["carrier"]] = r["kbit"]
+    figure, axis = plt.subplots(figsize=(6.3, 3.7), layout="constrained")
+    axis.set_xscale("log")
+    need_reg, need_inb = (bits / 3 / 1000 for bits in (env_reg, env_inb))
+    y, ticks = 0.0, []
+    for res in ("CIF", "4CIF"):
+        rows = sorted(((clip, v) for (r, clip), v in capacity.items() if r == res),
+                      key=lambda row: row[1].get("magnitude", 0))
+        axis.text(-0.01, y - 0.85, res, transform=axis.get_yaxis_transform(), fontsize=7.5,
+                  weight="bold", ha="right", va="center")
+        for clip, values in rows:
+            ticks.append((y, clip.replace("_", " ")))
+            if len(values) == 2:
+                axis.plot(sorted(values.values()), [y, y], color=GRID, linewidth=1.4, zorder=1)
+            for carrier, value in values.items():
+                axis.plot(value, y, "o", markersize=5.5, color=COLOR[carrier],
+                          markeredgecolor="white", markeredgewidth=0.6, zorder=3)
+            y += 1
+        y += 1.1
+    low = min(min(v.values()) for v in capacity.values()) * 0.75
+    high = max(max(v.values()) for v in capacity.values()) * 1.35
+    axis.set_xlim(low, high)
+    axis.set_ylim(y - 1.5, -2.6)
+    axis.axvspan(low, need_reg, color=BAD, linewidth=0, zorder=0)
+    axis.text((low * need_reg) ** 0.5, -1.6, "300 frames are\nnot enough", ha="center", va="center",
+              fontsize=6.5, color=INK2)
+    for need, name, style in ((need_reg, "registered\nenvelope fits", "--"),
+                              (need_inb, "in-band\nenvelope fits", ":")):
+        axis.axvline(need, color=INK, linestyle=style, linewidth=0.8, zorder=1)
+        axis.annotate(name, (need * 1.04, -1.6), fontsize=6.5, va="center", ha="left")
+    axis.set_yticks([t[0] for t in ticks], [t[1] for t in ticks])
+    axis.tick_params(axis="y", length=0)
+    axis.set_xlabel("Carrier capacity at QP 22, kbit per 100 frames (log scale), more is better")
+    handles = [axis.plot([], [], "o", markersize=5.5, color=COLOR[c], label=LABEL[c])[0]
+               for c in ("magnitude", "t1")]
+    axis.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    grid(axis)
     figure.savefig(OUT / "fig_capacity.pdf", metadata={"CreationDate": None})
+    plt.close(figure)
+
+
+RESOLUTIONS = (("qcif", "QCIF, 176 × 144"), ("cif", "CIF, 352 × 288"), ("4cif", "4CIF, 704 × 576"))
+CLIP_MARKER = {"city": "o", "crew": "s", "harbour": "^", "soccer": "D"}
+GRID_QPS = (18, 22, 28)
+
+
+def balanced(kind: str) -> dict[tuple[str, str, int], dict]:
+    """Results of one case kind of the balanced grid, keyed by (clip, resolution, QP)."""
+    rows = {}
+    for path in BALANCED.glob(f"{kind}_*_q*.json"):
+        match = re.fullmatch(rf"{kind}_([a-z]+)_(qcif|cif|4cif)_q(\d+)", path.stem)
+        if match:
+            entry = load(path)
+            rows[(match[1], match[2], int(match[3]))] = entry[0] if isinstance(entry, list) else entry
+    return rows
+
+
+def _grid_panels(height: float):
+    figure, axes = plt.subplots(1, 3, figsize=(6.3, height), sharey=True, layout="constrained")
+    for axis, (_, title) in zip(axes, RESOLUTIONS):
+        axis.set_title(title, color=INK)
+        axis.set_xticks(range(3), [f"QP {q}" for q in GRID_QPS])
+        axis.set_xlim(-0.45, 2.45)
+        grid(axis, "y")
+    figure.supxlabel("Quality of the cover: QP 18 is the best picture, QP 28 the smallest file",
+                     fontsize=7.5, color=INK2)
+    return figure, axes
+
+
+def _clip_handles(axis, color: str) -> list:
+    return [axis.plot([], [], marker=m, linestyle="none", markersize=4.2, color=color, label=clip)[0]
+            for clip, m in CLIP_MARKER.items()]
+
+
+def fig_grid_capacity(env_reg: int) -> None:
+    """Capacity of the same 4 clips at 3 resolutions and 3 QPs, 100 frames each."""
+    figure, axes = _grid_panels(2.75)
+    need = env_reg / 1000
+    for carrier in ("magnitude", "t1"):
+        rows = balanced(f"capacity-{carrier}")
+        for axis, (res, _) in zip(axes, RESOLUTIONS):
+            for clip, marker in CLIP_MARKER.items():
+                points = [(i, sum(rows[(clip, res, q)]["carrier_bits_per_segment"]) / 1000)
+                          for i, q in enumerate(GRID_QPS) if (clip, res, q) in rows]
+                if points:
+                    axis.plot(*zip(*points), marker=marker, markersize=4.2, linewidth=0.9,
+                              color=COLOR[carrier], markeredgecolor="white", markeredgewidth=0.5)
+    axes[0].set_yscale("log")
+    low = axes[0].get_ylim()[0]
+    for axis in axes:
+        axis.axhspan(low, need, color=BAD, linewidth=0, zorder=0)
+        axis.axhline(need, color=INK, linestyle="--", linewidth=0.8, zorder=1)
+    axes[0].set_ylim(low, None)
+    axes[0].text(-0.38, low * 1.25, "shaded: registered envelope\ndoes not fit in 100 frames",
+                 fontsize=6.3, va="bottom", color=INK2)
+    axes[0].set_ylabel("kbit in 100 frames (log scale)")
+    handles = [axes[0].plot([], [], "-", linewidth=2, color=COLOR[c], label=LABEL[c])[0]
+               for c in ("magnitude", "t1")] + _clip_handles(axes[0], INK2)
+    figure.legend(handles=handles, loc="outside upper center", ncol=6, columnspacing=1.2,
+                  handletextpad=0.4)
+    figure.savefig(OUT / "fig_grid_capacity.pdf", metadata={"CreationDate": None})
+    plt.close(figure)
+
+
+def fig_grid_quality() -> None:
+    """Luma PSNR of the 36 balanced end-to-end runs, mean over modified frames."""
+    rows = balanced("e2e")
+    figure, axes = _grid_panels(2.4)
+    for axis, (res, _) in zip(axes, RESOLUTIONS):
+        for clip, marker in CLIP_MARKER.items():
+            points = [(i, rows[(clip, res, q)]["frame_quality"]["luma_psnr_modified_frames_db"])
+                      for i, q in enumerate(GRID_QPS) if (clip, res, q) in rows]
+            if points:
+                axis.plot(*zip(*points), marker=marker, markersize=4.2, linewidth=0.9,
+                          color=COLOR["t1"], markeredgecolor="white", markeredgewidth=0.5)
+    axes[0].set_ylabel("Luma PSNR against the cover (dB),\nhigher is closer")
+    figure.legend(handles=_clip_handles(axes[0], COLOR["t1"]), loc="outside upper center", ncol=4)
+    figure.savefig(OUT / "fig_grid_quality.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
@@ -149,42 +227,47 @@ def e2e_rows() -> list[dict]:
 
 
 def short_case(case: str) -> str:
-    text = case.replace("_cif", " CIF").replace("4cif", " 4CIF").replace("3000f", " 3000f")
-    text = re.sub(r"_q(\d+)", r" q\1", text)
-    text = text.replace("_inband_link", " in-band+link").replace("_inband", " in-band")
-    text = text.replace("_reg_t1v2", " (v2)")
-    text = re.sub(r"_reg.*", "", text)
+    text = case.replace("_cif", " CIF").replace("4cif", " 4CIF").replace("3000f", " 3000 frames")
+    text = re.sub(r"_q(\d+)", r" QP \1", text).replace("hall CIF", "hall monitor CIF")
+    text = text.replace("_inband_link", ", in-band + link").replace("_inband", ", in-band")
+    text = text.replace("_reg_t1v2", ", repeated")
+    text = re.sub(r"_reg.*", "", text).replace("_spread", "")
     return text.replace("_", " ")
 
 
 def fig_quality() -> None:
+    """One row per verified run, grouped by carrier: mean and worst frame."""
     rows = e2e_rows()
-    order = {"magnitude": 0, "t1": 1, "t1-spread": 2}
-    rows.sort(key=lambda r: (order[r["carrier"]], -r["psnr"]))
-    figure, axis = plt.subplots(figsize=(6.3, 3.9), layout="constrained")
-    seen = set()
-    for i, r in enumerate(rows):
-        color = COLOR[r["carrier"]]
-        axis.plot([r["worst"], r["psnr"]], [i, i], color=color, linewidth=1.0)
-        axis.plot(r["psnr"], i, "o", markersize=4.5, color=color, markeredgecolor="white",
-                  markeredgewidth=0.6, label=LABEL[r["carrier"]] if r["carrier"] not in seen else None)
-        axis.plot(r["worst"], i, "o", markersize=4, markerfacecolor="white", markeredgecolor=color,
-                  markeredgewidth=1.0)
-        seen.add(r["carrier"])
-    axis.set_yticks(range(len(rows)), [short_case(r["case"]) for r in rows])
-    axis.invert_yaxis()
-    axis.set_xlabel("Luma PSNR against the cover (dB)")
-    axis.plot([], [], "o", markersize=4.5, color=INK2, label="mean, modified frames")
+    figure, axis = plt.subplots(figsize=(6.3, 4.1), layout="constrained")
+    y, ticks = 0.0, []
+    for carrier in COLOR:
+        group = sorted((r for r in rows if r["carrier"] == carrier), key=lambda r: -r["psnr"])
+        axis.text(0.005, y - 0.85, f"{LABEL[carrier]} carriers", transform=axis.get_yaxis_transform(),
+                  fontsize=7.5, weight="bold", va="center")
+        for r in group:
+            ticks.append((y, short_case(r["case"])))
+            axis.plot([r["worst"], r["psnr"]], [y, y], color=COLOR[carrier], linewidth=1.2, alpha=0.45)
+            axis.plot(r["worst"], y, "o", markersize=4, markerfacecolor="white",
+                      markeredgecolor=COLOR[carrier], markeredgewidth=1.0)
+            axis.plot(r["psnr"], y, "o", markersize=5, color=COLOR[carrier], markeredgecolor="white",
+                      markeredgewidth=0.6)
+            y += 1
+        y += 1.3
+    axis.set_yticks([t[0] for t in ticks], [t[1] for t in ticks])
+    axis.tick_params(axis="y", length=0)
+    axis.set_ylim(y - 1.6, -1.6)
+    axis.set_xlabel("Luma PSNR against the cover (dB), higher is closer to the cover")
     axis.plot([], [], "o", markersize=4, markerfacecolor="white", markeredgecolor=INK2,
-              label="worst frame")
-    axis.legend(loc="lower center", bbox_to_anchor=(0.35, 1.0), ncol=3)
+              label="worst single frame")
+    axis.plot([], [], "o", markersize=5, color=INK2, label="mean over the modified frames")
+    axis.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
     grid(axis)
     figure.savefig(OUT / "fig_quality.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
 def fig_steganalysis(with_cnn: bool = True) -> None:
-    """FLD bars of the v3 carrier comparison, plus the v1 CNN run unless with_cnn is False.
+    """FLD bars of the carrier comparison, plus the CNN unless with_cnn is False.
 
     The version without CNN (fig_steganalysis_v3.pdf) is used by the short report.
     """
@@ -194,15 +277,15 @@ def fig_steganalysis(with_cnn: bool = True) -> None:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 6 and cells[0] in COLOR:
             fld[cells[0]] = {"loco": float(cells[3]), "paired": float(cells[5])}
-    groups = [("FLD ensemble (v3)\nleave-one-clip-out", fld, "loco"),
-              ("FLD ensemble (v3)\npaired split", fld, "paired")]
+    groups = [("FLD ensemble\nleave-one-clip-out", fld, "loco"),
+              ("FLD ensemble\npaired split", fld, "paired")]
     if with_cnn:
         cnn = {}
         for carrier, stem in (("magnitude", "cnn_magnitude"), ("t1-spread", "cnn_t1_spread")):
             cnn[carrier] = {p: load(CNN / f"{stem}_{p}.json")["summary"]["frame_p_e_mean"]
                             for p in ("loco", "paired")}
-        groups += [("CNN (v1 run)\nleave-one-clip-out", cnn, "loco"),
-                   ("CNN (v1 run)\npaired split", cnn, "paired")]
+        groups += [("CNN\nleave-one-clip-out", cnn, "loco"),
+                   ("CNN\npaired split", cnn, "paired")]
     figure, axis = plt.subplots(figsize=(6.3 if with_cnn else 4.6, 2.5), layout="constrained")
     width = 0.26
     for g, (_, source, protocol) in enumerate(groups):
@@ -216,14 +299,61 @@ def fig_steganalysis(with_cnn: bool = True) -> None:
             axis.text(x, value + 0.01, f"{value:.2f}", ha="center", va="bottom", fontsize=6, color=INK,
                       bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
     axis.axhline(0.5, color=INK, linestyle="--", linewidth=0.8)
-    axis.text(-0.45, 0.505, "chance", ha="left", va="bottom", fontsize=6.5)
+    axis.text(-0.48, 0.507, "0.5: detector only guesses", ha="left", va="bottom", fontsize=6.5)
     axis.set_xticks(range(len(groups)), [g[0] for g in groups])
     axis.set_ylim(0, 0.58)
-    axis.set_ylabel("Detection error $P_E$ (higher hides better)")
+    axis.set_xlim(-0.5, len(groups) - 0.5)
+    axis.set_ylabel("Detection error $P_E$,\nhigher is better hidden")
     axis.legend(loc="upper left", ncol=3, bbox_to_anchor=(0, 1.16))
     grid(axis, "y")
     name = "fig_steganalysis.pdf" if with_cnn else "fig_steganalysis_v3.pdf"
     figure.savefig(OUT / name, metadata={"CreationDate": None})
+    plt.close(figure)
+
+
+def fig_resources() -> None:
+    """Peak memory of an embedding, and time per clip on the host and (estimated) on a Raspberry Pi 5."""
+    rows = resource_cases()
+    figure, (left, right) = plt.subplots(1, 2, figsize=(6.1, 2.5), layout="constrained",
+                                         gridspec_kw={"width_ratios": [1, 1.15]})
+    cases = [("cif100_w4", "CIF, 100 frames"), ("cif300_w4", "CIF, 300 frames"),
+             ("cif100_s30_w4", "CIF, 100 frames,\nsegment 30"), ("4cif100_w4", "4CIF, 100 frames"),
+             ("4cif100_s30_w4", "4CIF, 100 frames,\nsegment 30")]
+    peaks = [max(rows[c]["steps"][s]["peak_rss_mib"] for s in ("embed", "verify")) / 1024 for c, _ in cases]
+    left.barh(range(len(cases)), peaks, height=0.5, color=COLOR["magnitude"])
+    for i, peak in enumerate(peaks):
+        left.annotate(f"{peak:.1f}", (peak, i), (3, 0), textcoords="offset points", va="center", fontsize=7,
+                      bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8})
+    for size in (2, 4, 8):
+        left.axvline(size, color=INK2, linewidth=0.7, linestyle=(0, (4, 3)), zorder=0)
+        left.annotate(f"{size} GB", (size, -0.62), ha="center", va="bottom", fontsize=6.5, color=INK2,
+                      annotation_clip=False)
+    left.set_yticks(range(len(cases)), [label for _, label in cases])
+    left.set_ylim(len(cases) - 0.5, -0.6)
+    left.set_xlim(0, 9)
+    left.set_xlabel("Peak memory with four cores (GiB);\ndashed: board memory sizes")
+    left.tick_params(axis="y", length=0)
+
+    bars = [(clip, label, step) for clip, label in (("cif30", "1 s of CIF"), ("cif100", "3.3 s of CIF"),
+                                                    ("4cif30", "1 s of 4CIF")) for step in ("verify", "embed")]
+    for i, (clip, _, step) in enumerate(bars):
+        y = i + 0.35 * (i // 2)
+        low, high = pi_estimate(rows, clip, step)
+        host_time = rows[f"{clip}_w4"]["steps"][step]["wall_s"]
+        right.barh(y, high - low, left=low, height=0.42, color=COLOR["t1"],
+                   label="Raspberry Pi 5, estimated range" if i == 0 else None)
+        right.plot([host_time], [y], "o", markersize=5, color=COLOR["magnitude"], markeredgecolor="white",
+                   markeredgewidth=0.6, label="host, four cores, measured" if i == 0 else None)
+    ticks = [i + 0.35 * (i // 2) for i in range(len(bars))]
+    right.set_yticks(ticks, [f"{label}, {step}" for _, label, step in bars])
+    right.set_ylim(ticks[-1] + 0.6, -0.6)
+    right.set_xscale("log")
+    right.set_xlim(10, 1000)
+    right.set_xlabel("Time (s, log scale), less is better")
+    right.tick_params(axis="y", length=0)
+    grid(right)
+    figure.legend(loc="outside upper right", ncol=2)
+    figure.savefig(OUT / "fig_resources.pdf", metadata={"CreationDate": None})
     plt.close(figure)
 
 
@@ -232,6 +362,9 @@ def main() -> int:
     env_reg, env_inb = envelope_bits()
     fig_capacity(env_reg, env_inb)
     fig_quality()
+    fig_grid_capacity(env_reg)
+    fig_grid_quality()
+    fig_resources()
     fig_steganalysis()
     fig_steganalysis(with_cnn=False)
     print("wrote", ", ".join(sorted(p.name for p in OUT.glob("fig_*.pdf"))))

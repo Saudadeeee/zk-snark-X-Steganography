@@ -1,0 +1,7 @@
+\begin{tikzpicture}[x=1mm,y=1mm,pic/.style={fimg,minimum width=0,minimum height=0,anchor=north west}]
+  \foreach \x/\f/\t in {0/picture/{\textbf{(a) cover}},54.5/picture_stego/{\textbf{(b) stego}, the proof is inside},
+      109/difference/{\textbf{(c) change}, amplified $\IllGain$ times}}{
+    \node[pic] (p) at (\x,0) {\includegraphics[width=51mm]{thumbs/\f.png}};
+    \draw[dataline,line width=0.6pt] (p.north west) rectangle (p.south east);
+    \node[lbl,anchor=north] at (p.south) {\t};}
+\end{tikzpicture}

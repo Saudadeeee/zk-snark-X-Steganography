@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.append style={font=\figsmall},
+    head/.style={anchor=south west,font=\figfont,inner xsep=0pt}]
+  \node[head] at (0,38.5) {\textbf{ZKLB}, in-band mode, \SizeEnvInBand~B};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKLB"}/white,12/8/{ver.}/white,20/15/{$\mathit{pid}$}/white,35/15/{$\mathit{sc}$}/white,50/51/{commitment $t$, \SizeCommitment~B}/accentlight,101/58/{opening proof $\pi$, \SizeOpeningProof~B}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,31) {\t};
+  \node[head] at (0,23.5) {\textbf{ZKLR}, registered mode, \SizeEnvRegistered~B ($t$ is in the signed registry)};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKLR"}/white,12/8/{ver.}/white,20/15/{$\mathit{pid}$}/white,35/15/{$\mathit{sc}$}/white,50/58/{opening proof $\pi$, \SizeOpeningProof~B}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,16) {\t};
+  \node[head] at (0,8.5) {\textbf{ZKBC} chunk, one per carrying segment};
+  \foreach \x/\w/\t/\f in {0/12/{"ZKBC"}/white,12/8/{ver.}/white,20/10/{index}/white,30/10/{count}/white,40/10/{total}/white,50/10/{size}/white,60/12/{CRC all}/white,72/14/{CRC part}/white,86/73/{part of the envelope}/accentlight}
+    \node[field,fill=\f,minimum width=\w mm,anchor=south west] at (\x,1) {\t};
+  \draw[decorate,decoration={brace,mirror,amplitude=3pt}] (0,0) -- node[below=3pt]{23-byte header} (86,0);
+\end{tikzpicture}

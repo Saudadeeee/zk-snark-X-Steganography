@@ -4,6 +4,7 @@ Sources (all relative to VideoLevel/):
   src/lattice_zk/params.py                         parameter set (authoritative)
   research/bdlop_params/*_v3*.json                 concrete-security estimates
   benchmark/results/v3/*.json, *.md, *.junit.xml   measured results
+  benchmark/results/grid_v3/*.json                 balanced grid (resolution x QP x clip)
 
 Outputs (relative to report/):
   generated/numbers.tex        one \\newcommand per number
@@ -26,6 +27,8 @@ from pathlib import Path
 REPORT = Path(__file__).resolve().parents[1]
 ROOT = REPORT.parent
 RESULTS = ROOT / "benchmark" / "results" / "v3"
+BALANCED = ROOT / "benchmark" / "results" / "grid_v3"
+RESOURCES = ROOT / "benchmark" / "results" / "resource_v3"
 RESEARCH = ROOT / "research" / "bdlop_params"
 OUT = REPORT / "generated"
 
@@ -308,6 +311,98 @@ def test_numbers(m: Macros) -> None:
     m.add("TestsPassed", num(total - skipped - failed), src)
 
 
+# Raspberry Pi 5 at 2.4 GHz, Geekbench 6 (Raspberry Pi Ltd, "Benchmarking Raspberry Pi 5", 2023).
+PI_SINGLE, PI_MULTI = 764, 1604
+# Assumed ratio of one Pi 5 core to one core of the measuring host, as a range.
+PI_SLOWDOWN = (2, 3)
+RESOURCE_CASES = ("cif30_w1", "cif30_w4", "cif100_w1", "cif100_w4", "cif300_w4", "4cif30_w1", "4cif30_w4", "4cif100_w4",
+                  "cif100_s30_w4", "4cif100_s30_w4")
+# Share of the running time per group of modules under src/.
+STAGES = {"Parse": ("bitstream/",), "Crypto": ("lattice_zk/",)}
+
+
+def resource_cases() -> dict[str, dict]:
+    """Profile of the CLI per case; the driver writes no other file with ``steps``."""
+    rows = {p.stem: load(p) for p in sorted(RESOURCES.glob("*.json"))}
+    return {name: row for name, row in rows.items() if "steps" in row}
+
+
+def pi_estimate(rows: dict[str, dict], clip: str, step: str) -> tuple[float, float]:
+    """Seconds on a Raspberry Pi 5, as a range (an estimate, not a measurement).
+
+    Low: the four cores scale as they do on the host. High: they scale only as far
+    as the published multi-core score of the board.
+    """
+    one = rows[f"{clip}_w1"]["steps"][step]["wall_s"]
+    four = rows[f"{clip}_w4"]["steps"][step]["wall_s"]
+    return PI_SLOWDOWN[0] * four, PI_SLOWDOWN[1] * one * PI_SINGLE / PI_MULTI
+
+
+def resource_numbers(m: Macros) -> None:
+    rows = resource_cases()
+    src = "benchmark/results/resource_v3/*.json"
+    if any(not row["accepted"] for row in rows.values()):
+        raise SystemExit("a resource profile case was not accepted")
+    m.add("PiSingle", num(PI_SINGLE), "Raspberry Pi Ltd, Geekbench 6")
+    m.add("PiMulti", num(PI_MULTI), "Raspberry Pi Ltd, Geekbench 6")
+    m.add("PiSlowMin", str(PI_SLOWDOWN[0]), "assumption")
+    m.add("PiSlowMax", str(PI_SLOWDOWN[1]), "assumption")
+    for name, key in (("CifThirty", "cif30"), ("CifHundred", "cif100"), ("CifThreeHundred", "cif300"),
+                      ("FourCifThirty", "4cif30"), ("FourCifHundred", "4cif100"),
+                      ("CifShort", "cif100_s30"), ("FourCifShort", "4cif100_s30")):
+        for step in ("embed", "verify"):
+            part = name + step.capitalize()
+            four = rows[f"{key}_w4"]["steps"][step]
+            m.add(f"Res{part}", num(four["wall_s"]), src)
+            m.add(f"Res{part}Gib", num(four["peak_rss_mib"] / 1024, 1), src)
+            if f"{key}_w1" in rows:
+                one = rows[f"{key}_w1"]["steps"][step]
+                m.add(f"Res{part}One", num(one["wall_s"]), src)
+                m.add(f"Res{part}OneGib", num(one["peak_rss_mib"] / 1024, 1), src)
+                low, high = pi_estimate(rows, key, step)
+                m.add(f"Pi{part}Low", num(low), src + " (estimate)")
+                m.add(f"Pi{part}High", num(high), src + " (estimate)")
+    short = [rows["cif30_w4"]["steps"][s] for s in ("issuer-keygen", "credential-new", "registry-sign", "session-issue")]
+    m.add("ResRoleSecondsMax", num(max(s["wall_s"] for s in short), 1), src)
+    m.add("PiRoleSecondsHigh", num(max(s["wall_s"] for s in short) * PI_SLOWDOWN[1], 1),
+          "resource_v3/cif30_w4.json (estimate)")
+    clip_seconds = 100 / 30
+    host_verify = rows["cif100_w4"]["steps"]["verify"]["wall_s"]
+    m.add("ResVerifyTimesReal", num(host_verify / clip_seconds), src)
+    for end, value in zip(("Low", "High"), pi_estimate(rows, "cif100", "verify")):
+        m.add(f"PiVerifyTimesReal{end}", num(value / clip_seconds), src + " (estimate)")
+    marginal = rows["cif300_w4"]["steps"]["embed"]["wall_s"] - rows["cif100_w4"]["steps"]["embed"]["wall_s"]
+    m.add("ResEmbedMarginalSeconds", num(marginal), src)
+    m.add("ResEmbedMarginalReal", num(marginal / (200 / 30), 1), src)
+    m.add("ResRoleMibMax", num(max(s["peak_rss_mib"] for s in short)), src)
+    m.add("ResCifMbit", num(rows["cif100_w4"]["cover_bytes"] * 8 / (100 / 30) / 1e6, 1), src)
+    timings = load(RESULTS / "crypto_bench.json")["timings_ms"]
+    for name in ("prove", "verify"):
+        for end, factor in zip(("Low", "High"), PI_SLOWDOWN):
+            m.add(f"PiCrypto{name.capitalize()}{end}", num(timings[name]["median"] * factor),
+                  "crypto_bench.json (estimate)")
+            m.add(f"PiCrypto{name.capitalize()}Seconds{end}", num(timings[name]["median"] * factor / 1000, 2),
+                  "crypto_bench.json (estimate)")
+    table = []
+    for name in RESOURCE_CASES:
+        row, cores = rows[name], name.split("_w")[1]
+        steps = row["steps"]
+        table.append(" & ".join([
+            row["resolution"].upper(), str(row["frames"]), str(row.get("frames_per_segment", 100)), cores,
+            num(steps["embed"]["wall_s"]), num(steps["embed"]["peak_rss_mib"] / 1024, 1),
+            num(steps["verify"]["wall_s"]), num(steps["verify"]["peak_rss_mib"] / 1024, 1)]))
+    write_table("resources", "@{}lrrrrrrr@{}",
+                "Resolution & Frames & Segment & Cores & \\multicolumn{2}{c}{Embed (s, GiB)} & "
+                "\\multicolumn{2}{c@{}}{Verify (s, GiB)}", table)
+    src = "benchmark/results/resource_v3/stages_cif30.json"
+    data = load(RESOURCES / "stages_cif30.json")
+    m.add("StageNativeMs", num(1000 * data["ffmpeg_decode_s"]), src)
+    for step in ("embed", "verify"):
+        for name, modules in STAGES.items():
+            share = sum(v for k, v in data[step]["share"].items() if k.startswith(modules))
+            m.add(f"Stage{step.capitalize()}{name}", num(100 * share, 1 if share < 0.01 else 0), src)
+
+
 def write_table(name: str, spec: str, header: str, rows: list[str], note_rows: list[str] | None = None) -> None:
     body = [f"\\begin{{tabular}}{{{spec}}}", "\\toprule", header + " \\\\", "\\midrule"]
     body += [r + " \\\\" for r in rows]
@@ -416,6 +511,7 @@ def evaluation_tables(m: Macros) -> None:
                 "\\cmidrule(lr){3-4}\\cmidrule(l){5-6}\n & & $P_E$ & AUC & $P_E$ & AUC", rows)
 
     steganalysis_overview(m)
+    cnn_numbers(m)
 
     # Attack suite by group.
     attack = load(RESULTS / "attack_suite.json")
@@ -489,6 +585,178 @@ def evaluation_tables(m: Macros) -> None:
     m.add("GrothConstraints", num(groth["circuit_constraints"]), "benchmark/results/v3/groth16_rerun.json")
     m.add("GrothProveMs", num(groth["groth16"]["prove_ms_median"]), "benchmark/results/v3/groth16_rerun.json")
     m.add("GrothVerifyMs", num(groth["groth16"]["verify_ms_median"]), "benchmark/results/v3/groth16_rerun.json")
+
+
+GRID_CLIPS = ("city", "crew", "harbour", "soccer")
+GRID_RESOLUTIONS = (("qcif", "QCIF"), ("cif", "CIF"), ("4cif", "4CIF"))
+GRID_QPS = (18, 22, 28)
+QP_WORD = {18: "High", 22: "Mid", 28: "Low"}  # picture quality, for macro names
+RES_WORD = {"qcif": "Qcif", "cif": "Cif", "4cif": "FourCif"}
+
+
+def _grid_case(kind: str, clip: str, res: str, qp: int) -> dict | None:
+    path = BALANCED / f"{kind}_{clip}_{res}_q{qp}.json"
+    if not path.exists():
+        return None
+    entry = load(path)
+    return entry[0] if isinstance(entry, list) else entry
+
+
+def _span(values: list[float], digits: int) -> str:
+    low, high = (num(v, digits) for v in (min(values), max(values)))
+    return low if low == high else f"{low}--{high}"
+
+
+def signed(value: float) -> str:
+    """One decimal, with a real minus sign when the value is below zero."""
+    return f"{value:.1f}" if value >= 0 else f"$-${-value:.1f}"
+
+
+def cnn_numbers(m: Macros) -> None:
+    """Per-frame P_E of the CNN detector on the v3 clips (seed 1)."""
+    folder = ROOT / "benchmark" / "results" / "cnn_v3"
+
+    def error(stem: str) -> float:
+        return load(folder / f"{stem}.json")["summary"]["frame_p_e_mean"]
+
+    for carrier, word in (("magnitude", "Magnitude"), ("t1_spread", "TOneSpread")):
+        for protocol, name in (("loco", "Loco"), ("paired", "Paired")):
+            stem = f"cnn_{carrier}_{protocol}"
+            m.add(f"CnnPe{word}{name}", f"{error(stem):.2f}", f"benchmark/results/cnn_v3/{stem}.json")
+        stem = f"cnn_{carrier}_paired_margin_a2"
+        m.add(f"CnnPe{word}Doubled", f"{error(stem):.2f}", f"benchmark/results/cnn_v3/{stem}.json")
+    folds = load(folder / "cnn_t1_spread_loco.json")["folds"]
+    m.add("CnnPeTOneSpreadHardest", f"{min(f['frame']['p_e'] for f in folds):.2f}",
+          "benchmark/results/cnn_v3/cnn_t1_spread_loco.json")
+
+
+def grid_detector_error(stem: str) -> float:
+    """Lowest mean P_E of the feature-based detectors, leave one clip out."""
+    protocols = load(BALANCED / f"{stem}.json")["protocols"]
+    return min(d["p_e_mean"] for d in protocols["leave_one_clip_out"].values())
+
+
+def carrier_order(m: Macros) -> None:
+    """PSNR and detector error at QP 22, default T1 order and the order that reads the picture size."""
+    src = "benchmark/results/grid_v3/{e2e,order-geo}_*_q22.json"
+    src_steg = "benchmark/results/grid_v3/steg_{,geo_}*_q22.json"
+    key = "luma_psnr_modified_frames_db"
+    rows, gains = [], {res: [] for res, _ in GRID_RESOLUTIONS}
+    for clip in GRID_CLIPS:
+        cells = [clip.capitalize()]
+        for res, _ in GRID_RESOLUTIONS:
+            default, geometry = _grid_case("e2e", clip, res, 22), _grid_case("order-geo", clip, res, 22)
+            if not (default and geometry and geometry["verify_reason"] == "ok"):
+                cells += ["--", "--", "--"]
+                continue
+            before, after = default["frame_quality"][key], geometry["frame_quality"][key]
+            gains[res].append(after - before)
+            cells += [f"{before:.1f}", f"{after:.1f}", f"${after - before:+.1f}$"]
+        rows.append(" & ".join(cells))
+    cells = ["\\midrule\n$P_E$"]
+    for res, _ in GRID_RESOLUTIONS:
+        before, after = grid_detector_error(f"steg_{res}_q22"), grid_detector_error(f"steg_geo_{res}_q22")
+        cells += [f"{before:.3f}", f"{after:.3f}", f"${after - before:+.3f}$"]
+    rows.append(" & ".join(cells))
+    names = " & ".join(f"\\multicolumn{{3}}{{c}}{{{name}}}" for _, name in GRID_RESOLUTIONS)
+    write_table("grid_order", "@{}l*{3}{rrr}@{}",
+                f" & {names} \\\\\n"
+                "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(l){8-10}\n"
+                "Clip" + " & default & geometry & change" * 3, rows)
+    for res, values in gains.items():
+        if len(values) == len(GRID_CLIPS):
+            m.add(f"GridOrderGain{RES_WORD[res]}Min", signed(min(values)), src)
+            m.add(f"GridOrderGain{RES_WORD[res]}Max", signed(max(values)), src)
+            before, after = grid_detector_error(f"steg_{res}_q22"), grid_detector_error(f"steg_geo_{res}_q22")
+            m.add(f"GridOrderPe{RES_WORD[res]}Default", f"{before:.3f}", src_steg)
+            m.add(f"GridOrderPe{RES_WORD[res]}Geometry", f"{after:.3f}", src_steg)
+
+
+def balanced_grid(m: Macros) -> None:
+    """Nine conditions with the same four clips and the same three cases per clip."""
+    src = "benchmark/results/grid_v3/*.json"
+    need = opening_envelope_bits()
+    rows, runs, errors, count, fits_total = [], [], [], 0, {"magnitude": 0, "t1": 0}
+    for res, res_name in GRID_RESOLUTIONS:
+        for qp in GRID_QPS:
+            cells = {kind: [c for clip in GRID_CLIPS if (c := _grid_case(kind, clip, res, qp))]
+                     for kind in ("e2e", "capacity-magnitude", "capacity-t1")}
+            count += sum(map(len, cells.values()))
+            if not all(cells.values()):
+                continue
+            capacity = {c: [sum(e["carrier_bits_per_segment"]) for e in cells[f"capacity-{c}"]]
+                        for c in ("magnitude", "t1")}
+            fits = {c: sum(bits >= need for bits in capacity[c]) for c in capacity}
+            for c in fits:
+                fits_total[c] += fits[c]
+            e2e = cells["e2e"]
+            runs += e2e
+            good = [e for e in e2e if e["verify_reason"] == "ok"]
+            safe = [e for e in e2e if e["replay_rejected"] and e["tamper_rejected"]]
+            psnr = [e["frame_quality"]["luma_psnr_modified_frames_db"] for e in e2e]
+            worst = min(e["frame_quality"]["luma_psnr_worst_frame_db"] for e in e2e)
+            m.add(f"GridPsnr{RES_WORD[res]}{QP_WORD[qp]}", _span(psnr, 1), src)
+            m.add(f"GridWorst{RES_WORD[res]}{QP_WORD[qp]}", f"{worst:.1f}", src)
+            ssim = min(e["decoded_quality"]["ssim_all"] for e in e2e)
+            detector = "--"
+            if (BALANCED / f"steg_{res}_q{qp}.json").exists():
+                error = grid_detector_error(f"steg_{res}_q{qp}")
+                errors.append(error)
+                detector = f"{error:.2f}"
+                m.add(f"GridPe{RES_WORD[res]}{QP_WORD[qp]}", detector, src)
+            space = "\\addlinespace " if qp == GRID_QPS[0] and rows else ""
+            digits = 1 if max(capacity["magnitude"]) < 100_000 else 0
+            rows.append(
+                f"{space}{res_name if qp == GRID_QPS[0] else ''} & {qp} & {len(e2e)} & "
+                f"{_span([b / 1000 for b in capacity['magnitude']], digits)} & {fits['magnitude']}/{len(capacity['magnitude'])} & "
+                f"{_span([b / 1000 for b in capacity['t1']], 0)} & {fits['t1']}/{len(capacity['t1'])} & "
+                f"{len(good)}/{len(e2e)} & {len(safe)}/{len(e2e)} & {_span(psnr, 1)} & {worst:.1f} & "
+                f"{ssim:.3f} & {detector}")
+    write_table("grid", "@{}lrrrcrcccrrrr@{}",
+                " & & & \\multicolumn{2}{c}{Magnitude} & \\multicolumn{2}{c}{T1 sign} & "
+                "\\multicolumn{6}{c@{}}{End-to-end run with T1 carriers} \\\\\n"
+                "\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\\cmidrule(l){8-13}\n"
+                "Size & QP & Clips & kbit & fits & kbit & fits & Verified & Attacks & PSNR (dB) & Worst & "
+                "SSIM & $P_E$", rows)
+    total = len(GRID_CLIPS) * len(GRID_RESOLUTIONS) * len(GRID_QPS)
+    if errors:
+        m.add("GridPeMin", f"{min(errors):.2f}", src)
+        m.add("GridPeMax", f"{max(errors):.2f}", src)
+    spreads: dict[str, list[float]] = {"magnitude": [], "t1": []}
+    for carrier, values in spreads.items():
+        for clip in GRID_CLIPS:
+            for res, _ in GRID_RESOLUTIONS:
+                scans = [_grid_case(f"capacity-{carrier}", clip, res, qp) for qp in GRID_QPS]
+                if all(scans):
+                    bits = [sum(scan["carrier_bits_per_segment"]) for scan in scans]
+                    values.append(max(bits) / min(bits))
+    m.add("GridMagnitudeSpreadMin", f"{min(spreads['magnitude']):.0f}", src)
+    m.add("GridMagnitudeSpreadMax", f"{max(spreads['magnitude']):.0f}", src)
+    m.add("GridTOneSpreadMax", f"{max(spreads['t1']):.1f}", src)
+    key = "luma_psnr_modified_frames_db"
+    pairs = [[_grid_case("e2e", clip, res, qp) for res in ("cif", "4cif")]
+             for clip in GRID_CLIPS for qp in GRID_QPS]
+    pairs = [pair for pair in pairs if all(pair)]
+    m.add("GridFourCifBelowCif", str(sum(large["frame_quality"][key] < small["frame_quality"][key]
+                                         for small, large in pairs)), src)
+    m.add("GridFourCifPairs", str(len(pairs)), src)
+    good = [run["frame_quality"] for clip in GRID_CLIPS for res in ("cif", "4cif") for qp in (18, 22)
+            if (run := _grid_case("e2e", clip, res, qp))]
+    m.add("GridPsnrScopeMin", f"{min(q[key] for q in good):.1f}", src)
+    m.add("GridWorstScopeMin", f"{min(q['luma_psnr_worst_frame_db'] for q in good):.1f}", src)
+    m.add("GridClips", str(len(GRID_CLIPS)), src)
+    m.add("GridCells", str(total), src)
+    m.add("GridCases", str(count), src)
+    m.add("GridRuns", str(len(runs)), src)
+    m.add("GridVerified", str(sum(e["verify_reason"] == "ok" for e in runs)), src)
+    m.add("GridAttacksRejected", str(sum(bool(e["replay_rejected"] and e["tamper_rejected"]) for e in runs)), src)
+    m.add("GridMagnitudeFits", str(fits_total["magnitude"]), src)
+    m.add("GridTOneFits", str(fits_total["t1"]), src)
+
+
+def opening_envelope_bits() -> int:
+    """Registered envelope size in bits, as the benchmark recorded it."""
+    return load(RESULTS / "baselines.json")["bdlop_open_128"]["in_video_envelope_bytes"]["registered"] * 8
 
 
 def extension_tables(m: Macros) -> None:
@@ -691,7 +959,7 @@ def parameter_appendix_tables(m: Macros) -> None:
     checks = [
         f"\\multicolumn{{3}}{{@{{}}l}}{{Constructor checks: $2\\beta<q$ "
         f"({2 * p.binding_norm_bound / p.modulus:.3f}\\,$q$); $2\\sqrt2<\\sqrt q$; "
-        f"$\\log_2|\\Cset|\\ge{P.MIN_CHALLENGE_SPACE_BITS}$ for production sets}}",
+        f"$\\log_2|\\Cset|\\ge{P.MIN_CHALLENGE_SPACE_BITS}$ for default sets}}",
     ]
     write_table("derivation", "@{}llr@{}", "Quantity & Formula & Value", rows, checks)
 
@@ -708,7 +976,7 @@ def parameter_appendix_tables(m: Macros) -> None:
         hid_q = min(res["mlwe.primal_usvp.core_svp_quantum"]["result"]["rop_log2"],
                     res["mlwe.dual_hybrid.core_svp_quantum"]["result"]["rop_log2"],
                     pqc["mlwe_hiding"]["primal_quantum_bits"])
-        mark = " (production)" if v is p else ""
+        mark = " (default)" if v is p else ""
         rows.append(f"\\texttt{{{v.name}}}{mark} & {v.msis_rank} & {v.mlwe_rank} & {v.width} & "
                     f"{num(v.commitment_bytes)} & {num(v.proof_bytes)} & "
                     f"{pqc['msis_binding']['classical_bits']} / {pqc['msis_binding']['quantum_bits']} & "
@@ -744,9 +1012,12 @@ def main() -> int:
     size_and_time_numbers(m)
     system_numbers(m)
     e2e_numbers(m)
+    resource_numbers(m)
     steganalysis_numbers(m)
     test_numbers(m)
     evaluation_tables(m)
+    carrier_order(m)
+    balanced_grid(m)
     extension_tables(m)
     implementation_tables(m)
     parameter_appendix_tables(m)
