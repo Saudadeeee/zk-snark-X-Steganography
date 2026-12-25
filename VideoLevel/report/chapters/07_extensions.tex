@@ -6,7 +6,7 @@ changes the opening proof or its parameters; each new choice enters the carrier
 profile or codec policy, and so the relation id, so a proof made under one
 profile never verifies under another.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Extensions and where they act.}
 \label{tab:extensions}
@@ -15,7 +15,7 @@ profile never verifies under another.
 \toprule
 Extension & What changes & Evidence \\
 \midrule
-CABAC (Main/High) & Carriers in CABAC IDR slices; slices re-encoded in canonical form & Tests on real slices; end-to-end with production envelopes \\
+CABAC (Main/High) & Carriers in CABAC IDR slices; slices re-encoded in canonical form & Tests on real slices; end-to-end with full-size envelopes \\
 GOP $>1$ & Carriers only in IDR pictures; P slices hashed byte for byte & \Cref{tab:gop}; system mode GOP 8 (\cref{tab:system}) \\
 Adaptive carriers & Envelope as an STC syndrome over all carriers & \Cref{tab:adaptive} \\
 Binary and range proofs & Extra proofs about the committed message & \Cref{tab:proofs}; system mode with range proof \\
@@ -43,7 +43,7 @@ A carrier is the LSB of the last coefficient with $|\ell|\ge2$ in each non-DC
 residual block (luma $4\times4$ and $8\times8$, I\_16x16 AC, chroma AC); a flip
 keeps $|\ell|\ge2$, so the carrier set of the stego equals that of the cover.
 P and B slices are never decoded, only hashed byte for byte. A 300-frame High
-profile coastguard clip carries both production envelopes in one segment
+profile coastguard clip carries both full-size envelopes in one segment
 (\src{docs/CABAC\_SUPPORT.md}). Parser limits (picture size, NAL size,
 macroblocks per slice) are pinned, and every malformed input yields
 \texttt{ValueError} and \texttt{valid=False}. Known trace: the canonical flush
@@ -59,10 +59,10 @@ be whole GOPs, each starting with an IDR picture. Because only IDR pictures
 carry bits, capacity per frame falls with the GOP length (\cref{tab:gop}): the
 registered envelope needs about 1\,100 container frames at GOP~8 instead
 of 138. The table's end-to-end runs use the \GopToyEnvelope-byte toy envelope
-to fit the 200--300-frame clips; a production run (GOP 8, 3\,000 frames) is the
+to fit the 200--300-frame clips; a full-size run (GOP 8, 3\,000 frames) is the
 ``Registered, GOP 8'' row of \cref{tab:system}.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[GOP $>1$ results.]{GOP $>1$ (CIF, QP~22, magnitude carriers). ``Frames for
 $E_{\mathrm{reg}}$'': estimated frames needed for the \SizeEnvRegistered-byte
@@ -86,7 +86,7 @@ the cheapest $y$ by a Viterbi search. The extractor needs only $(n,m,h)$ and
 the keyed order, all recomputable, so it stays blind. The carrier set is
 unchanged, so the statement and proof layers are untouched.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Direct vs.\ STC-coded magnitude carriers.]{Direct vs.\ STC-coded magnitude carriers (registered envelope,
 300-frame CIF cuts, QP~22); every run verifies from the video alone.}
@@ -130,9 +130,9 @@ chosen statements; and the analysis is classical-ROM only. Nobody other than
 the author has checked it. The round-by-round soundness error is
 $2^{\BinRbrBits}$, above the $2^{-256}$ of the opening proof.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption[Proof sizes.]{Proof sizes, production parameters. $\ell$: number of auxiliary
+\caption[Proof sizes.]{Proof sizes, default parameters. $\ell$: number of auxiliary
 blocks, one per 32 payload bytes.}
 \label{tab:proofs}
 \small
@@ -146,21 +146,9 @@ The robust mode (\src{src/robust/}) carries the same envelope in the decoded
 pixels and binds the video through a content fingerprint instead
 (\cref{fig:robust}).
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[node distance=4mm and 2.5mm]
-  \node[data] (cov) {Cover\\(any codec)};
-  \node[blk,right=of cov] (fp) {Fingerprint\\$64{\times}64$ luma means,\\sampled chroma};
-  \node[blkw,right=of fp] (env) {Envelope\\(same proof)};
-  \node[blk,right=of env] (ecc) {Conv.\ code $K{=}7$\\+ CRC-32,\\repetition};
-  \node[blk,right=of ecc] (qim) {QIM on 10 low\\DCT coeffs of\\$16{\times}16$ blocks};
-  \node[data,right=of qim] (out) {x264\\output};
-  \draw[arr] (cov) -- (fp);
-  \draw[arr] (fp) -- (env);
-  \draw[arr] (env) -- (ecc);
-  \draw[arr] (ecc) -- (qim);
-  \draw[arr] (qim) -- (out);
-\end{tikzpicture}
+\input{figures/tikz/robust}
 \caption[Robust embedding.]{Robust embedding. The statement hashes the fingerprint and the
 channel layout; the verifier decodes the watermark (soft Viterbi), recomputes
 the fingerprint from the received video and accepts only within pinned
@@ -177,7 +165,7 @@ were accepted and \RobustRejected{} edits rejected (\cref{tab:robust}). The
 failures are CRF~28 on static scenes and one in-band case through Main CABAC,
 where the error-correcting code runs out of redundancy; these fail closed.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Robust mode under re-encoding.]{Robust mode: \checkmark{} accepted, $\times$ rejected
 (\src{benchmark/results/robust/}). reg.: registered, in-b.: in-band.}

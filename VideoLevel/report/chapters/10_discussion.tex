@@ -6,7 +6,7 @@ video alone, bound to its bytes, a fresh session and a signed registry. This
 chapter collects what it does \emph{not} do. Each limitation was stated next
 to the claim it limits; \cref{tab:limits} puts them in one place.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Limitations, their consequences and the next step for each.}
 \label{tab:limits}
@@ -24,14 +24,15 @@ In-band mode is anonymous & anyone with a live session can embed a valid in-band
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Steganography}} \\
 Fragile to re-encoding & any transcode of the main mode destroys the proof; the verifier rejects & robust mode survives x264 CRF${}\le23$ (\RobustAccepted{} accepted, \cref{tab:robust}) but carries a watermark, not the proof \\
-Hiding is conditional & holds only against parties without the sync key and against the tested feature-based detectors; magnitude $P_E$ \StegMagLocoMin--\StegMagLocoMax{} (\StegMagFoldMin{} on the hardest clip) & per-verifier keys (\cref{sec:carriers}); a deep detector on v3 \\
+Hiding is conditional & holds only against parties who neither have the sync key nor search the $2^{32}$ default orders, and against the tested feature-based detectors; magnitude $P_E$ \StegMagLocoMin--\StegMagLocoMax{} (\StegMagFoldMin{} on the hardest clip) & geometry contract and per-verifier keys (\cref{sec:carriers}); a deep detector on v3 \\
 T1 carriers are easier to detect & $P_E$ \FldTOneCombined{} for packed T1 against \FldMagnitudeCombined{} for magnitude carriers in the same experiment (\cref{tab:steg-overview}) & prefer magnitude, T1 spread or STC carriers (\cref{sec:adaptive}) when covertness matters \\
 Capacity & the registered envelope (\SizeEnvRegistered{}~B) needs about 70\,kbit; short clips need T1 carriers, and one configuration did not fit (\cref{tab:e2e}) & smaller proofs (shorter responses, aggregated proofs) \\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Implementation and evaluation}} \\
-Pure Python, not constant time & embedding takes minutes; timing side channels are not addressed & port the ring and proof code to a constant-time native library \\
+Pure Python, not constant time & embedding takes minutes; timing side channels are not addressed & port the bitstream parser, then the ring and proof code, to a constant-time native library \\
+Edge timings are estimates & the Raspberry Pi~5 times of \cref{sec:eval-edge} are scaled from the host & run the resource driver on the board \\
 No OS sandbox for \texttt{ffmpeg} & limits on time, memory and output exist, but the tool runs with the verifier's rights & deployment decision: run the verifier in a sandbox \\
-Measurements not rerun under v3 & CNN steganalysis is from v1, HD from v2; GOP${}>1$ uses production parameters in one case only & rerun with a GPU and with the HD sources added to the data manifest \\
+Measurements not rerun under v3 & HD results are from v2; GOP${}>1$ uses default parameters in one case only & rerun with the HD sources added to the data manifest \\
 \bottomrule
 \end{tabularx}
 \end{table}

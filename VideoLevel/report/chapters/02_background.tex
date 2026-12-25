@@ -14,46 +14,14 @@ macroblock ($16\times16$ luma samples) is predicted from its neighbours and the
 residual is transformed and quantised in $4\times4$ blocks. The quantisation
 parameter QP sets the step size: higher QP, fewer and smaller nonzero levels.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[node distance=3mm and 3mm, every node/.style={font=\small}]
-  \node[field,minimum width=12mm,fill=gray!10] (sps) {SPS};
-  \node[field,minimum width=12mm,fill=gray!10,right=0mm of sps] (pps) {PPS};
-  \node[field,minimum width=22mm,fill=accentlight,right=0mm of pps] (idr) {IDR slice};
-  \node[field,minimum width=22mm,fill=accentlight,right=0mm of idr] (idr2) {IDR slice};
-  \node[field,minimum width=14mm,right=0mm of idr2] (dots) {\dots};
-  \node[lbl,left=2mm of sps] {NAL units};
-  \node[field,minimum width=16mm,below=10mm of idr.south west,anchor=north west,xshift=-14mm] (hdr) {header};
-  \node[field,minimum width=12mm,fill=accentlight,right=0mm of hdr] (mb1) {MB};
-  \node[field,minimum width=12mm,fill=accentlight,right=0mm of mb1] (mb2) {MB};
-  \node[field,minimum width=12mm,right=0mm of mb2] (mbd) {\dots};
-  \draw[gray] (idr.south west) -- (hdr.north west);
-  \draw[gray] (idr.south east) -- (mbd.north east);
-  \node[lbl,left=2mm of hdr] {slice};
-  % macroblock with 16 blocks
-  \begin{scope}[shift={($(mb2.south)+(-8mm,-6mm)$)}]
-    \foreach \i in {0,...,3} \foreach \j in {0,...,3}
-      \draw[gray!70,fill=white] (\i*4mm,-\j*4mm) rectangle ++(4mm,-4mm);
-    \draw[accent,thick,fill=accentlight] (8mm,-4mm) rectangle ++(4mm,-4mm);
-    \coordinate (blk) at (12mm,-6mm);
-  \end{scope}
-  \draw[gray] (mb2.south west) -- ++(-1.6mm,-6mm);
-  \draw[gray] (mb2.south east) -- ++(4.4mm,-6mm);
-  \node[lbl,anchor=east] at ($(mb2.south)+(-10mm,-14mm)$) {macroblock:\\$4\times4$ luma blocks};
-  % CAVLC elements of one block
-  \node[field,minimum width=17mm,right=8mm of blk,anchor=west] (ct) {coeff\_token};
-  \node[field,minimum width=12mm,fill=okgreenlight,right=0mm of ct] (t1) {T1 signs};
-  \node[field,minimum width=12mm,fill=warmlight,right=0mm of t1] (lev) {levels};
-  \node[field,minimum width=16mm,right=0mm of lev] (tz) {total\_zeros};
-  \node[field,minimum width=15mm,right=0mm of tz] (rb) {run\_before};
-  \draw[arr] (blk) -- (ct.west);
-  \node[lbl,below=1mm of t1.south east,anchor=north east] {T1 carriers};
-  \node[lbl,below=1mm of lev.south west,anchor=north west] {magnitude carriers};
-\end{tikzpicture}
+\input{figures/tikz/h264}
 \caption[From stream to carrier bits.]{From stream to carrier bits. A $4\times4$ block is coded in CAVLC as
 the number of nonzero coefficients and trailing $\pm1$s (\texttt{coeff\_token}),
 the signs of the trailing ones, the remaining levels, and the zero runs. The
-two carrier kinds sit in the shaded elements (\cref{fig:carriers}).}
+two carrier kinds sit in the coloured elements, T1 signs in orange and
+magnitudes in blue (\cref{fig:carriers}).}
 \label{fig:h264}
 \end{figure}
 
@@ -118,7 +86,7 @@ A proof of knowledge convinces a verifier that the prover knows a witness
 (here, an opening of $t$) without revealing it. \Cref{tab:zk-props} lists the
 three properties used later.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Properties of a zero-knowledge proof of knowledge.}
 \label{tab:zk-props}
@@ -147,22 +115,9 @@ falls in a smaller box that every shift $cr$ covers entirely
 is, and the prover simply retries otherwise. \Cref{fig:fsa} gives the protocol
 used here.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.8mm,y=1mm]
-  \draw[->,gray] (-75,0) -- (75,0) node[right,font=\scriptsize]{$z$};
-  \fill[accentlight] (-60,0) rectangle (60,10);
-  \draw[accent] (-60,0) rectangle (60,10);
-  \node[lbl,above] at (0,10) {$y+cr$: uniform on $[-\gamma,\gamma]$ shifted by $|cr|\le\kappa$};
-  \fill[okgreenlight] (-48,-1) rectangle (48,-9);
-  \draw[okgreen] (-48,-1) rectangle (48,-9);
-  \node[lbl] at (0,-5) {accept: $|z|\le B=\gamma-\kappa-1$ (uniform, independent of $r$)};
-  \fill[warmlight] (-60,-1) rectangle (-48,-9); \fill[warmlight] (48,-1) rectangle (60,-9);
-  \draw[warm] (-60,-1) rectangle (-48,-9); \draw[warm] (48,-1) rectangle (60,-9);
-  \node[lbl] at (-54,-13) {reject}; \node[lbl] at (54,-13) {reject};
-  \draw[dashed,gray] (-60,10) -- (-60,-9); \draw[dashed,gray] (60,10) -- (60,-9);
-  \node[lbl] at (-60,-13) {};
-\end{tikzpicture}
+\input{figures/tikz/aborts}
 \caption[Rejection sampling, one coefficient.]{Rejection sampling, one coefficient. The kept window does not depend on
 the shift $cr$, so an accepted $z$ reveals nothing about $r$. Over all
 $kN=\ParamKN$ coefficients one attempt is accepted with probability

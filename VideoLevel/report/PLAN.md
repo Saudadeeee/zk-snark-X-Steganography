@@ -19,8 +19,7 @@ can replace `preamble.tex` and `frontmatter/cover.tex` later.
    `benchmark/results/v3/`, `research/bdlop_params/` and `src/lattice_zk/params.py`
    and writes `generated/numbers.tex` (macros) and `generated/tables/*.tex`.
    Re-run it after a benchmark re-run.
-4. **Limitations next to the claim they limit** (ROM only, no QROM; CNN numbers
-   are v1; T1 detectability; no external review; fragile to re-encoding),
+4. **Limitations next to the claim they limit** (ROM only, no QROM; T1 detectability; no external review; fragile to re-encoding),
    and collected once in the discussion chapter.
 5. **Background only as deep as later chapters need.** One term per concept;
    the abbreviation list is the glossary.
@@ -39,7 +38,7 @@ can replace `preamble.tex` and `frontmatter/cover.tex` later.
 | 6 | Parameters and security | Table: parameter set v3. Table: estimator results (core-SVP, MATZOV). Theorem statements with proof ideas. Table: discrepancies D1-D11 and status |
 | 7 | Extensions | Small figure or table each: CABAC, GOP > 1 policy, adaptive carriers/STC, binary and range proofs, robust mode |
 | 8 | Implementation and testing | Fig: module layering. Table: hardening measures vs. threat. Table: test groups and counts |
-| 9 | Evaluation | Table: setup. Fig: capacity. Fig: quality (PSNR/SSIM, worst frame). Table: sizes and timings. Table: steganalysis (classical, FLD v3, CNN v1 labelled). Table: attack suite. Table: system modes 8/8. Table: comparison with Groth16 |
+| 9 | Evaluation | Table: setup. Fig: capacity. Fig: quality (PSNR/SSIM, worst frame). Table: sizes and timings. Table: steganalysis (classical, FLD v3, CNN v3). Table: attack suite. Table: system modes 8/8. Table: comparison with Groth16 |
 | 10 | Discussion and limitations | Table: limitation, consequence, mitigation/next step |
 | 11 | Conclusion | Short |
 | A | Security proofs | Translated from `docs/proofs/security*.tex` |

@@ -22,29 +22,9 @@ Masks are uniform on $Y=[-\gamma+1,\gamma]^{kN}$ and a response is kept only
 if it lies in $Z=[-B,B]^{kN}$ with $B=\gamma-\kappa-1$; then $z$ is uniform on
 $Z$ whatever $r$ and $c$ are, which is what makes the proof zero-knowledge.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-  \node[blk,align=left,text width=70mm,anchor=north west] (p) at (0,0) {%
-  \textbf{Prover} $\mathsf P(x,t,r)$\\[2pt]
-  for $i=1,\dots,\Amax$:\\
-  \quad $y\leftarrow Y$ \hfill (hedged mask key)\\
-  \quad $w=B_1y$\\
-  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w)$\\
-  \quad $c=G(h)\in\Cset$ \hfill (\textsf{SampleInBall})\\
-  \quad $z=y+cr$\\
-  \quad if $\infnorm{z}\le B$: return $\pi=(h,z)$\\
-  return $\bot$};
-  \node[blkg,align=left,text width=55mm,anchor=north west] (v) at (76mm,0) {%
-  \textbf{Verifier} $\mathsf V(x,t,\pi)$\\[2pt]
-  parse $\pi=(h,z)$ strictly\\
-  reject if $\infnorm{z}>B$\\
-  $c=G(h)$\\
-  $w'=B_1z-c\,t_1$ \hfill ($=B_1y$)\\
-  accept iff\\
-  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w')$};
-  \draw[arr] (p.east |- v.west) -- node[lbl,above]{$\pi$} (v.west);
-\end{tikzpicture}
+\input{figures/tikz/fsa}
 \caption[Fiat--Shamir with aborts for knowledge of an opening.]{Fiat--Shamir with aborts for knowledge of an opening of $t$
 (\src{src/lattice\_zk/opening\_proof.py}). The statement $x$ enters the hash,
 so the proof is bound to it. Each attempt succeeds with probability
@@ -53,9 +33,9 @@ average).}
 \label{fig:fsa}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption[Production parameter set \texttt{\ParamSet}.]{Production parameter set \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
+\caption[Default parameter set \texttt{\ParamSet}.]{Default parameter set \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
 \label{tab:params}
 \input{generated/tables/params}
 \end{table}
@@ -72,7 +52,7 @@ bounds: the soundness reductions of \cref{sec:sec-props} lose a square root to
 rewinding (\cref{thm:se}), so the provable bound on a forgery is much weaker
 (\cref{tab:limits}).
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Cost of the best known attacks.]{Cost of the best known attacks, in $\log_2$ operations
 (\src{research/bdlop\_params/}). Claimed level: binding from the pq-crystals
@@ -81,7 +61,7 @@ estimate; hiding from the lowest figure, rounded down.}
 \input{generated/tables/estimates}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Derived quantities used in the bounds of \cref{sec:sec-props}.}
 \label{tab:sec-numbers}
@@ -107,7 +87,7 @@ M-SIS norm bound $\beta=8\kappa B$ & $\ParamBeta\approx2^{\ParamBetaBits}$ \\
 \Cref{tab:assumptions} lists what each property rests on. $Q_H$ counts random
 oracle queries, $Q_P$ honest proofs, $Q_I$ issued sessions.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Assumptions behind each property.}
 \label{tab:assumptions}
@@ -213,14 +193,14 @@ is a steganographic property, measured in \cref{ch:eval}.
 
 \begin{theorem}[Replay resistance]\label{thm:replay}
 With a session store, the probability that (i) two verifications accept the
-same $N_s$ or (ii) a verification accepts an $N_s$ that was not issued for
+same $\mathit{sc}$ or (ii) a verification accepts an $\mathit{sc}$ that was not issued for
 these pins, or has expired, is at most $\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+Q_I^2\,2^{-257}$.
 The probability that (iii) an accepted proof was computed from an oracle query
-made before $N_s$ was issued is at most $Q_HQ_I\,2^{-256}$.
+made before $\mathit{sc}$ was issued is at most $Q_HQ_I\,2^{-256}$.
 \end{theorem}
 \noindent\emph{Idea.} (i) and (ii) follow from the store: rows exist only for
 issued challenges and consumption is one conditional \texttt{UPDATE} inside a
-write transaction. (iii) holds because $N_s$ is part of $x$, so an earlier
+write transaction. (iii) holds because $\mathit{sc}$ is part of $x$, so an earlier
 query predicts a uniform 256-bit value. A stateless verifier loses (i): a
 non-interactive proof is transferable.
 
@@ -248,8 +228,8 @@ $2\,\epszk(Q_P+1,Q_H)+4\,\Adv^{\MLWE}$.
 \end{theorem}
 
 \begin{theorem}[Video integrity]\label{thm:integrity}
-Let an honest embedding produce $V_h$ for session $N_s$ and commitment $t$.
-If an adversary outputs $V^*$ accepted for $N_s$ with the same commitment, then
+Let an honest embedding produce $V_h$ for session $\mathit{sc}$ and commitment $t$.
+If an adversary outputs $V^*$ accepted for $\mathit{sc}$ with the same commitment, then
 $\mathsf{Canon}(V^*)=\mathsf{Canon}(V_h)$, $P^*=P_h$ and $E^*=E_h$, except with
 probability at most
 \begin{equation}\label{eq:integrity}
@@ -267,8 +247,8 @@ which the canonical-chunking check enforces (D1).
 
 What integrity does \emph{not} cover: bytes that do not survive the pinned
 segmenter (container data, other streams); alternative CAVLC codewords for the
-same coefficient vector; the emulation-prevention layer (the digest covers
-RBSP); decoded pixels. In in-band mode, anyone with a live $N_s$ can re-embed
+same coefficient vector; decoded pixels. The emulation-prevention layer is
+covered, because the verifier rejects escape bytes that the RBSP does not need. In in-band mode, anyone with a live $\mathit{sc}$ can re-embed
 an edited video under a fresh commitment of their own; integrity binds content
 to a commitment, not to a person.
 
@@ -288,7 +268,7 @@ parameters.
 A line-by-line check of the specification against the code found eleven items
 (\cref{tab:discrepancies}). Each fix came with a negative test.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Specification--code discrepancies.]{Specification--code discrepancies (\src{docs/proofs/security\_appendix.tex}).
 Severity: M medium, L low, I informational.}
@@ -307,7 +287,7 @@ D6 & L & API accepted pins and credential separately. & Fixed: verifier recomput
 D7 & I & Hedged-mask hash had no domain tag. & Fixed (tag, protocol label, parameter id). \\
 D8 & I & Unreduced commitments accepted by the serializer. & Fixed: range check in \texttt{Commitment}. \\
 D9 & I & One global commitment key for all users. & Open (amortized precomputation). \\
-D10 & I & \texttt{verify\_statement\_binding} serves only the legacy suite. & Open; production uses \texttt{pins\_from\_registry}. \\
+D10 & I & \texttt{verify\_statement\_binding} serves only the legacy suite. & Open; the pipeline uses \texttt{pins\_from\_registry}. \\
 D11 & I & Spec wording of a bijection; one citation unchecked. & Wording fixed; citation open. \\
 \bottomrule
 \end{tabularx}

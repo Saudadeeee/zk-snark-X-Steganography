@@ -1,17 +1,19 @@
 \chapter{Evaluation}\label{ch:eval}
 
-The evaluation answers five questions: does a proof fit and verify from the
-video alone (\cref{sec:eval-e2e}); what does embedding cost in quality
+The evaluation answers six questions: does a proof fit and verify from the
+video alone (\cref{sec:eval-e2e}); does this hold across resolutions, quality
+levels and clips (\cref{sec:eval-grid}); what does embedding cost in quality
 (\cref{sec:eval-quality}) and in time (\cref{sec:eval-crypto}); can a
 steganalyst tell stego from cover (\cref{sec:eval-steg}); and does the
 verifier reject what it should (\cref{sec:eval-security}). Every number in
-this chapter is read from \src{benchmark/results/v3/} by
+this chapter is read from \src{benchmark/results/v3/} or, for the balanced grid,
+\src{benchmark/results/grid\_v3/} by
 \src{report/tools/make\_numbers.py} and \src{make\_figures.py};
 \cref{app:repro} maps each table to its driver.
 
 \section{Setup}\label{sec:eval-setup}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Evaluation setup.}
 \label{tab:setup}
@@ -23,7 +25,8 @@ Item & Value \\
 Covers & Xiph test sequences, H.264 Baseline (CAVLC), all-intra, x264 \\
 \quad CIF ($352\times288$) & \EvalClipsCif \\
 \quad 4CIF ($704\times576$) & \EvalClipsFourCif \\
-QP & 18, 22, 28 (22 unless stated) \\
+QP & 18, 22, 28 (22 unless stated); x264 scale, a lower QP means a better picture and a larger file \\
+Balanced grid & city, crew, harbour, soccer, each at QCIF ($176\times144$), CIF and 4CIF and at QP 18, 22 and 28, 100 frames per clip \\
 Parameter set & \texttt{\ParamSet}; envelopes \SizeEnvRegistered{}~B (registered), \SizeEnvInBand{}~B (in-band) \\
 Host & \EvalCpu, Windows 11, Python \EvalPython, single-threaded cryptography \\
 Verification & from the stego video only; session store; replay and 1-bit tamper checks \\
@@ -36,15 +39,16 @@ Verification & from the stego video only; session store; replay and 1-bit tamper
 \Cref{fig:capacity} shows how many carrier bits a clip offers. Magnitude
 carriers give tens of kbit per 100 frames at QP~22, so the registered envelope
 needs about 200--300 CIF frames; T1 sign carriers give about ten times more
-and fit in 100 frames. Capacity falls steeply with QP: at QP~28 few
-coefficients reach $|\ell|\ge4$.
+and fit in 100 frames.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_capacity}
-\caption[Carrier capacity per clip and per QP.]{Left: mean carrier capacity per clip at QP~22 (log scale). The
-dashed and dotted lines are the envelope bits per 100 frames for a 300-frame
-clip. Right: magnitude capacity against QP.}
+\caption[Carrier capacity per clip.]{Carrier capacity per clip at QP~22, one row per
+clip. Where to look: a point to the right of the dashed line means that a
+300-frame clip holds the registered envelope, and a point in the shaded area
+means that 300 frames are not enough. T1 carriers (orange) clear both lines on
+every clip, whereas magnitude carriers (blue) depend on the clip.}
 \label{fig:capacity}
 \end{figure}
 
@@ -53,7 +57,7 @@ clip. Right: magnitude capacity against QP.}
 did not fit the scanned capacity (city CIF, magnitude carriers). Every run that included the
 security checks rejected both the replayed session and the one-bit tamper.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[End-to-end runs grouped by carrier and mode.]{End-to-end runs grouped by carrier and mode. PSNR is luma PSNR of the
 modified frames against the cover; ``Worst'' is the lowest single frame.
@@ -63,25 +67,131 @@ modified frames against the cover; ``Worst'' is the lowest single frame.
 \resizebox{\linewidth}{!}{\input{generated/tables/e2e_summary}}
 \end{table}
 
+\section{Balanced grid over resolution, quality and clip}\label{sec:eval-grid}
+
+The runs of \cref{tab:e2e} centre on CIF at QP~22, so they cannot separate the
+effect of resolution from that of quality or of the clip. The balanced grid
+does: \GridClips{} clips, three resolutions and three QPs give \GridCells{}
+cells, and each cell runs the same three cases on 100 frames, \GridCases{} cases
+in total (\src{benchmark/latticezk\_grid.py}). The end-to-end case uses T1
+carriers in every cell, because magnitude carriers do not fit in all of them.
+
+\begin{table}[htbp]
+\centering
+\caption[Balanced grid.]{Balanced grid: every row uses the same clips and the same
+three cases per clip (magnitude capacity, T1 capacity, one end-to-end run).
+``fits'' counts clips whose 100 frames hold the registered envelope,
+``Attacks'' counts runs that rejected both the replay and the one-bit tamper,
+``Worst'' is the lowest single-frame PSNR, and $P_E$ is the leave-one-clip-out
+error of the best of six learned detectors (0.5 is guessing).}
+\label{tab:grid}
+\small
+\resizebox{\linewidth}{!}{\input{generated/tables/grid}}
+\end{table}
+
+\GridVerified{} of \GridRuns{} end-to-end runs verify and
+\GridAttacksRejected{} reject both attacks (\cref{tab:grid}). T1 carriers hold
+the registered envelope in \GridTOneFits{} of \GridCells{} cells and magnitude
+carriers in \GridMagnitudeFits{} (\cref{fig:grid-capacity}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_grid_capacity}
+\caption[Capacity across resolution and QP.]{Capacity of the same four clips at
+three resolutions and three QPs, 100 frames each. Where to look: a point in the
+shaded area does not hold the registered envelope. T1 capacity (orange)
+changes by at most a factor of \GridTOneSpreadMax{} over the three QPs, whereas
+magnitude capacity (blue) falls by a factor of \GridMagnitudeSpreadMin{} to
+\GridMagnitudeSpreadMax{} from QP~18 to QP~28.}
+\label{fig:grid-capacity}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_grid_quality}
+\caption[Quality across resolution and QP.]{Luma PSNR of the modified frames for
+the same clips, one registered envelope with T1 carriers in 100 frames. Where to
+look: higher is better. The points drop from left to right within a panel
+(coarser quantisation), QCIF lies lowest, and 4CIF lies below CIF in
+\GridFourCifBelowCif{} of \GridFourCifPairs{} pairs, which \cref{tab:grid-order} explains.}
+\label{fig:grid-quality}
+\end{figure}
+
+Correctness therefore does not depend on resolution or QP, whereas quality does
+(\cref{fig:grid-quality}). At QCIF and QP~28 the modified frames reach only
+\GridPsnrQcifLow{}~dB, with a worst frame of \GridWorstQcifLow{}~dB, and the
+change is visible: the envelope has a fixed size, so a small picture gives up a
+larger share of its blocks, and a coarse quantiser makes each changed level
+larger. At CIF and 4CIF with QP~22 or better the mean is at least
+\GridPsnrScopeMin{}~dB and the worst single frame has \GridWorstScopeMin{}~dB, and
+the quality statements of this report apply to that range.
+
+\paragraph{Carrier order and picture size.} A larger picture should give the
+best quality, since the same envelope uses a smaller share of its blocks, yet
+4CIF lies below CIF. The default T1 order places changes in the macroblock rows
+where intra-prediction drift is smallest, and it computes these rows for a CIF
+picture. The geometry contract (\cref{sec:carriers}) reads the size
+from the stream instead. \Cref{tab:grid-order} repeats the QP~22 column with it.
+CIF hardly changes (\GridOrderGainCifMin{} to \GridOrderGainCifMax{}~dB), whereas
+4CIF gains \GridOrderGainFourCifMin{} to \GridOrderGainFourCifMax{}~dB and QCIF
+\GridOrderGainQcifMin{} to \GridOrderGainQcifMax{}~dB. The deficit at 4CIF
+therefore comes from the default order and not from the method.
+
+The last row of \cref{tab:grid-order} gives the lowest detection error of the
+feature-based detectors on the same clips. With the geometry contract it changes
+from \GridOrderPeFourCifDefault{} to \GridOrderPeFourCifGeometry{} at 4CIF, from
+\GridOrderPeCifDefault{} to \GridOrderPeCifGeometry{} at CIF, and from
+\GridOrderPeQcifDefault{} to \GridOrderPeQcifGeometry{} at QCIF. The gain in
+picture quality therefore does not carry over to detectability at QCIF, where the
+detector succeeds more often. The set has four clips, so differences of this size
+show no clear advantage of either order against these detectors. All other results
+of this chapter use the default order.
+
+\begin{table}[htbp]
+\centering
+\caption[Default and geometry carrier order.]{Default T1 order against the
+order that reads the picture size, QP~22, 100 frames, the same envelope size.
+Clip rows: luma PSNR of the modified frames in dB. Last row: lowest mean $P_E$ of
+the six feature-based detectors, leave one clip out, where a higher value is better
+for the sender. Every run verifies.}
+\label{tab:grid-order}
+\small
+\input{generated/tables/grid_order}
+\end{table}
+
 \section{Quality}\label{sec:eval-quality}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
+\centering
+\input{figures/tikz/illustration}
+\caption[A picture before and after embedding.]{First picture of \emph{city} (CIF, QP~22) before
+and after embedding a registered proof with T1 carriers, and the absolute luma
+difference multiplied by \IllGain. The eye sees no difference between (a) and
+(b): the luma PSNR of this picture is \IllPsnr~dB and the largest change is
+\IllMaxChange{} of 255 levels. Look at (c) for where the proof is: the default
+order fills the last macroblock rows first.}
+\label{fig:illustration}
+\end{figure}
+
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_quality}
-\caption[Luma PSNR of every verified run.]{Luma PSNR of every verified run: mean over modified frames (filled)
-and worst frame (open).}
+\caption[Luma PSNR of every verified run.]{Luma PSNR of every verified run of
+\cref{tab:e2e}, grouped by carrier: mean over modified frames (filled) and worst
+frame (open). Where to look: the open points, because one poor frame is what a
+viewer notices.}
 \label{fig:quality}
 \end{figure}
 
 Mean PSNR of modified frames is \EtoEPsnrMin--\EtoEPsnrMax{}~dB and SSIM is at
-least \EtoESsimMin{} in every run (\cref{fig:quality}). The worst single frame
+least \EtoESsimMin{} in every run of \cref{tab:e2e} (\cref{fig:quality}). The worst single frame
 reaches \EtoEWorstMin{}~dB, in the in-band run on container at QP~22, where the
 larger envelope needs every frame. Spreading the T1 carriers over three
 segments raises the mean PSNR by 4.5--5~dB over packing them into one.
 
 \section{Proof sizes and running time}\label{sec:eval-crypto}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Sizes and median running times.]{Sizes and median running times (\BenchRuns{} runs, pure Python,
 single thread).}
@@ -107,6 +217,101 @@ times of about 1.5--18 minutes are dominated by carrier analysis and re-encoding
 work done through ffmpeg and the Python bitstream parser, not by
 cryptography.
 
+\section{System requirements and deployment on an edge device}\label{sec:eval-edge}
+
+The prototype needs Python~3.12, FFmpeg~6 or newer with libx264 and the pinned
+Python packages. It needs neither a graphics processor nor a compiler, and the
+verifier needs no network connection when the challenge comes from a signed
+epoch beacon. The input is an all-intra H.264 Baseline stream. To find the
+hardware that the system needs, each command was run as a separate process
+pinned to one or four cores of the host, and its time and peak memory were
+recorded (\cref{fig:resources}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_resources}
+\caption[Memory and running time of the complete system.]{Peak memory of the
+complete system (left) and time per clip (right), for City at QP~22 in
+registered mode with spread T1 carriers. The host values are measured. The Raspberry Pi~5 values are
+estimates, which take one core of the board to be \PiSlowMin{} to
+\PiSlowMax{} times slower than one core of the host and let the scaling from
+one to four cores lie between that of the host and that of the published
+benchmark of the board~\cite{ref:pi5bench}.}
+\label{fig:resources}
+\end{figure}
+
+Memory is set by the resolution and by the number of frames per segment, not by
+the length of the video, because a segment is analysed as a whole and the
+segments that carry no part of the envelope are only hashed. A CIF embedding
+peaks at \ResCifHundredEmbedGib{}~GiB for 100~frames and at
+\ResCifThreeHundredEmbedGib{}~GiB for 300~frames. The segment length is a
+parameter that both sides share, and it is the main lever on a small device.
+Segments of 30~frames instead of the default 100 lower the peak from
+\ResCifHundredEmbedGib{} to \ResCifShortEmbedGib{}~GiB at CIF and from
+\ResFourCifHundredEmbedGib{} to \ResFourCifShortEmbedGib{}~GiB at 4CIF, and the
+verification of a CIF clip takes \ResCifShortVerify{} instead of
+\ResCifHundredVerify{}~s, as long as the first segments hold the whole envelope.
+\Cref{tab:resources} lists all measured cases.
+
+\begin{table}[htbp]
+\centering
+\caption[Measured time and peak memory by clip, segment and cores.]{Measured
+time and peak memory of the two commands on the host, by resolution, clip
+length, frames per segment and number of cores.}
+\label{tab:resources}
+\small
+\input{generated/tables/resources}
+\end{table}
+
+The Raspberry Pi~5 has four Cortex-A76 cores at 2.4~GHz~\cite{ref:pi5cpu}
+and is sold with 1 to 16~GB of memory~\cite{ref:pi5spec}. \Cref{tab:edge} relates the measured requirements to this
+board. The key, credential and session operations and the proof itself suit it,
+and a clip can be embedded or verified offline in minutes. Live processing is
+outside the reach of the current implementation. With a proof in every segment
+of 100~frames, a verification already takes about \ResVerifyTimesReal{} times
+the duration of the clip on the host. One proof per long file spreads this
+cost, although 200~further frames still added about
+\ResEmbedMarginalSeconds{}~s to the embedding on the host, or
+\ResEmbedMarginalReal{} times their duration.
+
+\begin{table}[htbp]
+\centering
+\caption[Feasibility of each task on a Raspberry Pi~5.]{Feasibility of each task
+on a Raspberry Pi~5, for clips whose envelope fits into one segment of
+30~frames. Memory is measured on the host with four cores, and times are
+estimated as in \cref{fig:resources}.}
+\label{tab:edge}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrrl@{}}
+\toprule
+Task & Time (s) & Memory & Assessment \\
+\midrule
+Issue a key, credential, registry or session & below \PiRoleSecondsHigh & \ResRoleMibMax{}~MiB & feasible \\
+Generate the proof & \PiCryptoProveSecondsLow--\PiCryptoProveSecondsHigh & small & feasible \\
+Verify the proof & \PiCryptoVerifySecondsLow--\PiCryptoVerifySecondsHigh & small & feasible \\
+Verify a CIF clip & \PiCifThirtyVerifyLow--\PiCifThirtyVerifyHigh & \ResCifShortVerifyGib{}~GiB & offline, 2~GB board \\
+Embed into a CIF clip & \PiCifThirtyEmbedLow--\PiCifThirtyEmbedHigh & \ResCifShortEmbedGib{}~GiB & offline, 2~GB board \\
+Verify a 4CIF clip & \PiFourCifThirtyVerifyLow--\PiFourCifThirtyVerifyHigh & \ResFourCifShortVerifyGib{}~GiB & offline, 4~GB board \\
+Embed into a 4CIF clip & \PiFourCifThirtyEmbedLow--\PiFourCifThirtyEmbedHigh & \ResFourCifShortEmbedGib{}~GiB & offline, 4~GB board \\
+Verify a live CIF stream & \multicolumn{2}{l}{\PiVerifyTimesRealLow--\PiVerifyTimesRealHigh{} times its duration} & not feasible \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The software was also checked for function on the processor architecture of the
+board, in an emulated machine with four Cortex-A76 cores, 4 GiB of memory and Ubuntu
+24.04 for ARM. All pinned packages installed without a compiler, a video embedded on
+the host was accepted on the ARM machine, and a video embedded on the ARM machine was
+accepted on the host. A copy with one flipped bit and a replayed video were rejected.
+This check says nothing about speed, because an emulated processor has a different
+timing.
+
+The limit on speed lies in the implementation rather than in the protocol. During the
+verification of 30 CIF frames, \StageVerifyParse{}\% of the time is spent in the
+Python bitstream parser and \StageVerifyCrypto{}\% in the lattice code, whereas
+FFmpeg decodes the same frames completely on one core in \StageNativeMs{}~ms.
+A native parser would therefore be the first step towards an edge deployment.
+
 \section{Steganalysis}\label{sec:eval-steg}
 
 \emph{Classical, targeted detectors} compare each stego video with its exact
@@ -117,7 +322,7 @@ and the LSB change is spread over many blocks. T1 sign carriers packed into
 one segment are detected by the sign test in 2 of 4 cases; spreading them
 removes this.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Classical steganalysis against the exact cover.]{Classical steganalysis against the exact cover, worst case per
 carrier. $p<0.05$ counts cases where the sign or histogram test detects.}
@@ -127,10 +332,10 @@ carrier. $p<0.05$ counts cases where the sign or histogram test detects.}
 \end{table}
 
 \emph{Learned detectors} are trained on cover/stego frame pairs. $P_E$ is
-the detection error: 0.5 is guessing. \StegExperiments{} experiments measured
+the detection error: 0.5 is guessing. The \StegExperiments{} experiments measured
 them, on different clip sets and for different purposes;
-\cref{tab:steg-overview} lists all of them, so every $P_E$ in this report has
-one source row. Each cell is the best of six detectors (coefficient, pixel or
+\cref{tab:steg-overview} lists them, and \cref{tab:grid} adds the balanced grid,
+so every $P_E$ in this report has one source row. Each cell is the best of six detectors (coefficient, pixel or
 combined features; logistic regression or FLD ensemble). Leave one clip out is
 the realistic protocol; the paired split lets the detector see the same clip in
 training and test and so overstates its strength.
@@ -140,18 +345,38 @@ For magnitude carriers the best detector reaches a leave-one-clip-out $P_E$ of
 \StegMagFoldMin{} on the hardest held-out clip. With three or four clips per
 experiment, differences of a few hundredths between rows lie within the fold
 spread. T1 carriers are clearly detectable when packed
-($P_E=\FldTOneCombined$). The CNN of \cref{fig:steganalysis} ran only on the
-v1 envelope and stays at or above 0.46. \Cref{tab:steg-ml} gives every detector
+($P_E=\FldTOneCombined$). A convolutional neural
+network trained on the pixels (\cref{fig:steganalysis}) stays close to guessing for
+magnitude carriers, at $P_E=\CnnPeMagnitudeLoco$ on an unseen clip and
+\CnnPeMagnitudePaired{} on the paired split. For T1 carriers spread over the segments
+it reaches \CnnPeTOneSpreadLoco{} and \CnnPeTOneSpreadPaired{}, and
+\CnnPeTOneSpreadHardest{} on the most exposed unseen clip. Spreading raises the $P_E$ of the
+FLD ensemble from \FldTOneCombined{} to \FldTOneSpreadCombined, so it reduces the
+exposure of T1 carriers but does not remove it. The margin of the magnitude carriers is also limited,
+since a paired-split network trained on embedding changes amplified twice reaches
+\CnnPeMagnitudeDoubled. \Cref{tab:steg-ml} gives every detector
 of the largest experiment (\MlFramePairs{} frame pairs, \MlClips{} clips).
 
 These numbers measure hiding against a party without the synchronisation key
-(\cref{sec:carriers}), using the detectors above. A holder of the key reads the
-envelope directly, and a stronger detector may do better (\cref{ch:discussion}).
+(\cref{sec:carriers}), using the detectors above. A holder of the key, or an
+adversary who searches the $2^{32}$ default orders, reads the envelope directly, and a stronger detector may do better (\cref{ch:discussion}).
 
-\begin{table}[ht]
+\paragraph{Dependence on the picture.} The balanced grid shows how detectability
+changes with the cover (\cref{tab:grid}). For packed T1 carriers the best detector
+reaches $P_E=\GridPeCifMid$ at CIF, $\GridPeFourCifMid$ at 4CIF and
+$\GridPeQcifMid$ at QCIF, all at QP~22, and $\GridPeQcifLow$ at QCIF and QP~28.
+A small or coarsely quantised cover therefore hides the presence of the proof
+poorly. At CIF and QP~22 the carrier comparison gives $P_E=\FldTOneCombined$ for the
+same packed carriers, and the grid gives $\GridPeCifMid$. The two experiments share
+no clip and differ in the number of frame pairs, and the cause of the difference was
+not isolated, so neither value should be read as a property of the carrier alone. The lower one is the
+safer figure to plan with.
+
+\begin{table}[htbp]
 \centering
-\caption[Every learned-steganalysis experiment.]{Every learned-steganalysis
-experiment (CIF, QP~22, registered envelope). $P_E$: best of six detectors in
+\caption[Learned-steganalysis experiments outside the grid.]{Every
+learned-steganalysis experiment outside the balanced grid (CIF, QP~22,
+registered envelope). $P_E$: best of six detectors in
 each protocol; folds: range of that detector's $P_E$ over the held-out clips.
 Carrier comparison (\cref{fig:steganalysis}): coastguard, container, hall
 monitor; feature study (\cref{tab:steg-ml}): the same plus deadline; adaptive
@@ -161,18 +386,21 @@ carriers (\cref{sec:adaptive}): coastguard, container, deadline.}
 \input{generated/tables/steg_overview}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{fig_steganalysis}
-\caption[Learned steganalysis, detection error per carrier.]{Learned steganalysis, detection error per carrier. FLD: Fisher
+\caption[Learned steganalysis, detection error per carrier.]{Learned steganalysis,
+detection error per carrier. Where to look: the closer a bar is to the 0.5 line, the
+less the detector learns, so a longer bar is better for the sender. FLD: Fisher
 linear discriminant ensemble on combined coefficient and pixel features, v3
-results of the carrier-comparison experiment (\cref{tab:steg-overview}). CNN: earlier run with the v1 envelope (7\,589~B, about 13\,\% smaller than
-v3's), so it is an upper bound on how well v3 hides; it was not
-repeated because the v3 host has no CUDA PyTorch.}
+results of the carrier-comparison experiment (\cref{tab:steg-overview}). CNN: network trained on the pixels
+of v3 videos with the registered envelope, four clips per carrier (container,
+coastguard and hall, with deadline for magnitude and city for T1), one training seed. The FLD and CNN bars come from
+different clips and are not directly comparable.}
 \label{fig:steganalysis}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Feature-based learned steganalysis of magnitude carriers (v3).}
 \label{tab:steg-ml}
@@ -189,7 +417,7 @@ All \AttackPassed{} behave as expected. Misconfiguration (a registry signed by t
 parameters, a credential without its opening) raises \texttt{ValueError};
 anything about the video content yields \texttt{valid=False}.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Attack suite.]{Attack suite (\src{benchmark/results/v3/attack\_suite.json}).}
 \label{tab:attacks-run}
@@ -201,7 +429,7 @@ anything about the video content yields \texttt{valid=False}.
 (\src{system\_e2e\_check.json}, \SysDate): \SysVerified{} of \SysScenarios{}
 scenarios verify from the video alone and reject both replay and tamper.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[System modes.]{System modes. ``All checks'': verified from the
 video alone, replay rejected, tamper rejected.}
@@ -221,7 +449,7 @@ smaller and faster but proves no knowledge and hides nothing (\cref{sec:baseline
 transparent, post-quantum zero-knowledge proof is size: \SizeEnvRegistered{}
 bytes in the video.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Comparison with other proof and signature systems.]{Comparison with other proof and signature systems.
 $^{a}$ISW21's lattice assumption is post-quantum, but its knowledge assumption

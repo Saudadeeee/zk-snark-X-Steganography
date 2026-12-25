@@ -8,37 +8,12 @@ it was made for this request and not replayed, without learning the content
 itself. That is a zero-knowledge proof about hidden data, and this project
 carries such a proof \emph{inside} an H.264 video (\cref{fig:intro}).
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,
-    box/.style={blk,minimum height=12mm,font=\small,align=center}]
-  \node[box,text width=24mm] (hol) at (0,0) {\textbf{Holder}\\secret\\payload $p$};
-  \node[box,text width=28mm] (emb) at (3.6,0) {embed\\$t=\Com(p;r)$\\proof $\pi$};
-  \node[box,text width=35mm,fill=okgreenlight,draw=okgreen] (vid) at (7.7,0) {\textbf{stego video}\\looks like the cover\\$(t,\pi)$ in coefficients};
-  \node[box,text width=26mm] (ver) at (11.8,0) {\textbf{Verifier}\\registry, session};
-  \node[box,text width=28mm,minimum height=8mm] (cov) at (3.6,1.8) {cover video};
-  \node[box,text width=26mm,minimum height=8mm] (iss) at (11.8,1.8) {\textbf{Issuer}\\signed registry};
-  \draw[arr] (hol) -- (emb);
-  \draw[arr] (cov) -- (emb);
-  \draw[arr] (emb) -- (vid);
-  \draw[arr] (vid) -- (ver);
-  \draw[arr] (iss) -- (ver);
-  \node[blkg,anchor=north,text width=68mm,align=left,font=\small] (yes) at (5.0,-2.0) {%
-    \textbf{The verifier learns}\\
-    a payload is committed in this video;\\
-    the proof is bound to these bytes,\\
-    this session and this signed registry;\\
-    registered mode: the issuer registered it.};
-  \node[blk,anchor=north,text width=46mm,align=left,font=\small,draw=warm,fill=warmlight] (no) at (11.2,-2.0) {%
-    \textbf{The verifier does not learn}\\
-    the payload $p$;\\
-    the randomness $r$;\\
-    the cover video.};
-  \draw[arr] (ver.south) -- ++(0,-0.5) coordinate (s) -| (yes.north);
-  \draw[arr] (s) -| (no.north);
-\end{tikzpicture}
+\input{figures/tikz/intro}
 \caption[The problem in one picture.]{The problem in one picture. The proof travels inside the video; the
-verifier needs no sidecar file, no cover and no secret of the holder.}
+verifier needs no sidecar file, no cover and no secret of the holder.
+All flow figures use one colour rule, given in the strip below the drawing.}
 \label{fig:intro}
 \end{figure}
 
@@ -48,7 +23,7 @@ C2PA is stripped by most re-encodes and is not post-quantum; watermarks carry bi
 but prove nothing about them; pairing-based zk-SNARKs such as Groth16 give tiny
 proofs but are broken by a quantum computer.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Requirements and how this work meets them.}
 \label{tab:requirements}
@@ -78,7 +53,7 @@ credential message, or disclose the attributes, without handing anyone the
 opening. To someone who searches the file without the synchronisation key it
 is an ordinary video.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[An example deployment.]{An example deployment and the requirement of
 \cref{tab:requirements} that each step needs.}
@@ -98,10 +73,13 @@ Search & without the sync key the file looks like a cover video & covertness, me
 \end{tabularx}
 \end{table}
 
-\section{Contributions}
+\section{Contributions}\label{sec:contributions}
+
+The first two items answer the gaps that the survey in \cref{tab:related}
+leaves open; the others support them.
 
 \begin{enumerate}[leftmargin=*]
-\item \textbf{An in-band lattice zero-knowledge proof in H.264.} A
+\item \textbf{A lattice zero-knowledge proof carried inside H.264 pictures.} A
   self-implemented BDLOP commitment and opening proof
   \citep{ref:bdlop,ref:lyu09} carried in CAVLC coefficients and verified from
   the stego video alone; envelope \SizeEnvRegistered{}~B in registered mode and
@@ -134,7 +112,7 @@ Search & without the sync key the file looks like a cover video & covertness, me
 protocol follows published work, but the implementation is the author's own
 and has had no external audit or cryptographic review.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption{Scope.}
 \label{tab:scope}

@@ -1,6 +1,6 @@
 \chapter{Command-Line Usage}\label{app:cli}
 
-The production command line is \src{src/lattice\_zk/cli.py}; run
+The command line is \src{src/lattice\_zk/cli.py}; run
 \texttt{python -m src.lattice\_zk.cli <command> -{}-help} for the options of
 one command. Each command
 touches only the files of one role (\cref{tab:cli-roles}); the verifier never
@@ -33,9 +33,9 @@ Verifier & \texttt{session-issue} & registry, issuer key, pins $\to$ one-use cha
 \section{Worked example: registered mode}
 
 The holder and the verifier share the 32-byte sync key in
-\texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}; it selects the secret carrier order.
-Pins that change the statement (codec policy, GOP policy, chunking, holder id,
-payload range length) must be given identically wherever pins are resolved: to
+\texttt{ZKSTEGO\_LATTICEZK\_SYNC\_KEY\_HEX}; it selects the carrier order (\cref{sec:carriers}).
+Pins that change the statement (carrier, codec policy, GOP policy, chunking,
+holder id, payload range length) must be given identically wherever pins are resolved: to
 \texttt{registry-sign}, \texttt{embed}, \texttt{session-issue} and
 \texttt{verify}. The example uses the defaults.
 
@@ -84,6 +84,7 @@ no \texttt{-{}-credential} & In-band mode: \texttt{embed -{}-payload-file P -{}-
 \texttt{-{}-payload-range-bytes L} & In-band: pads the payload to $L$ bytes and attaches a range proof (\cref{app:binary}); $L$ is public. \\
 \texttt{-{}-holder-id H} & Registered: binds the credential to a holder identity in the signed registry. \\
 \texttt{-{}-epoch-beacon B} & Offline mode: an issuer-signed epoch challenge (\texttt{epoch-issue}) replaces the verifier session; the database becomes a replay ledger. \\
+\texttt{-{}-carrier t1-geo} & T1-sign carriers with the picture size read from the SPS (\cref{sec:carriers}) instead of the default magnitude carriers; CAVLC streams only. \\
 \texttt{-{}-codec-policy cabac} & H.264 Main/High streams, carriers in I/IDR slices (\cref{sec:cabac}). \\
 \texttt{-{}-gop-policy idr-carriers-inter-raw-v1} & GOP $>1$: carriers in IDR slices, P/B slices bound byte-exactly (\cref{sec:gop}). \\
 \texttt{-{}-adaptive-chunks} & Capacity-adaptive ZKBC v2 framing instead of fixed \texttt{-{}-chunk-bytes}. \\

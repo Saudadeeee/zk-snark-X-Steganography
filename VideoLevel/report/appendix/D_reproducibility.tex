@@ -10,22 +10,7 @@ versions, is in \src{ARTIFACT.md}.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[node distance=5mm and 6mm,
-    st/.style={blk,minimum height=9mm,font=\footnotesize,align=center,text width=22mm}]
-  \node[st] (raw) {Xiph Y4M\\(SHA-256 pinned)};
-  \node[st,right=of raw] (enc) {x264 covers\\\texttt{data/encoded/}};
-  \node[st,right=of enc] (drv) {drivers\\\texttt{benchmark/}};
-  \node[st,right=of drv] (res) {results\\\texttt{results/v3/}};
-  \node[st,below=of res] (gen) {\texttt{make\_numbers}\\\texttt{make\_figures}};
-  \node[st,left=of gen] (tex) {\texttt{generated/}\\\texttt{figures/}};
-  \node[st,left=of tex] (pdf) {report PDF};
-  \draw[arr] (raw) -- (enc);
-  \draw[arr] (enc) -- (drv);
-  \draw[arr] (drv) -- (res);
-  \draw[arr] (res) -- (gen);
-  \draw[arr] (gen) -- (tex);
-  \draw[arr] (tex) -- (pdf);
-\end{tikzpicture}
+\input{figures/tikz/repro}
 \caption[From public sources to the report.]{From public sources to the report (\texttt{prepare\_data.sh} encodes the
 covers, \texttt{latexmk} builds the PDF). Each stage skips work whose output
 exists, so an interrupted run resumes.}
@@ -48,9 +33,10 @@ Item & Driver & Result file \\
 \Cref{tab:kat} & \src{research/bdlop\_params/kat.py} & \src{kat\_v3.json} \\
 \Cref{fig:capacity} & \src{latticezk\_capacity\_scan} & \src{capacity\_*.json}, \src{baselines.json} \\
 \Cref{tab:e2e,fig:quality} & \src{latticezk\_q2\_sweep}, \src{latticezk\_video\_e2e} & \src{e2e\_*.json} \\
+\Cref{tab:grid,tab:grid-order,fig:grid-capacity,fig:grid-quality} & \src{latticezk\_grid} & \src{results/grid\_v3/*.json} \\
 \Cref{tab:crypto} & \src{latticezk\_crypto\_bench -{}-runs 30} & \src{crypto\_bench.json} \\
 \Cref{tab:steg-classical} & \src{latticezk\_q2\_sweep} & \src{steg\_*.json} \\
-\Cref{tab:steg-ml,tab:steg-overview,fig:steganalysis} & \src{latticezk\_ml\_steganalysis}, \src{latticezk\_carrier\_compare} & \src{ml\_eval.json}, \src{carrier\_compare.md}, \src{carrier\_compare\_learned.json}, \src{adaptive\_e2e.json}; CNN: \src{results/cnn\_v1/} \\
+\Cref{tab:steg-ml,tab:steg-overview,fig:steganalysis} & \src{latticezk\_ml\_steganalysis}, \src{latticezk\_carrier\_compare} & \src{ml\_eval.json}, \src{carrier\_compare.md}, \src{carrier\_compare\_learned.json}, \src{adaptive\_e2e.json}; CNN: \src{results/cnn\_v3/} \\
 \Cref{tab:attacks-run} & \src{latticezk\_attack\_suite} & \src{attack\_suite.json} \\
 \Cref{tab:system} & \src{scripts/ops/system\_e2e\_v3.sh} & \src{system\_e2e\_check.json} \\
 \Cref{tab:comparison} & \src{latticezk\_baselines}, \src{latticezk\_groth16\_rerun} & \src{baselines.json}, \src{groth16\_rerun.json} \\
@@ -82,6 +68,9 @@ KAT check & \src{python research/bdlop\_params/kat.py -{}-parameter-set BDLOP\_O
 Data & \src{sh scripts/prepare\_data.sh -{}-download} (about 2\,GB) & tens of minutes \\
 One E2E run & \src{sh scripts/reproduce\_small.sh} & 10--15 min \\
 Full sweep & \src{bash scripts/ops/run\_v3\_eval.sh}, then \src{run\_v3\_extras.sh} & tens of hours \\
+Balanced grid & \src{python -m benchmark.latticezk\_grid} & hours \\
+Carrier order & \src{python -m benchmark.latticezk\_grid --order} & hours \\
+Formula check & \src{python report/tools/check\_formulas.py} & under a minute \\
 Report & \src{python report/tools/make\_numbers.py}; \src{make\_figures.py}; \src{latexmk -pdf main.tex} & 1 min \\
 \bottomrule
 \end{tabularx}
@@ -95,8 +84,8 @@ pinned FFmpeg~8.0.1 / x264 build and thread counts, the cover encodes are
 byte-identical; another x264 build gives the same decoded pixels for these
 all-intra encodes but different SEI bytes, hence different digests and ids.
 
-\paragraph{Results that cannot be rerun on the v3 host.} The CNN steganalysis
-(\src{benchmark/results/cnn\_v1/}) needs a GPU and was run under parameter
-set v1; the HD measurements (\src{benchmark/results/hd\_v2/}) use sources
-outside the data manifest. Both directories carry a README and are labelled as
-such wherever they are used (\cref{tab:steg-ml}).
+\paragraph{Results with extra requirements.} The CNN steganalysis
+(\src{benchmark/results/cnn\_v3/}) needs a CUDA GPU and PyTorch, which
+\src{requirements.lock} does not contain. The HD measurements
+(\src{benchmark/results/hd\_v2/}) were made under parameter set v2 from sources
+outside the data manifest and were not rerun. Both directories carry a README.

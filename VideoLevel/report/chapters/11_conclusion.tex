@@ -23,6 +23,6 @@ proofs in \cref{app:proofs,app:binary}.
 \paragraph{What is next.} The open items are listed in
 \cref{tab:limits} and tracked in \src{docs/ROADMAP.md}. In order of importance:
 an external review of the protocol and proofs; a QROM or tight analysis of the
-soundness bound; rerunning the CNN and HD measurements under the production
-parameters; and a constant-time native implementation that would make the
-system fast enough for longer videos.
+soundness bound; rerunning the HD measurements under the default parameters; and a constant-time native implementation, starting with the bitstream
+parser, which sets the running time on the host and on an edge device
+(\cref{sec:eval-edge}).

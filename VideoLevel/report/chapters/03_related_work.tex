@@ -3,42 +3,51 @@
 Four lines of work meet in this project: compressed-domain video
 steganography, media provenance and watermarking, zero-knowledge proofs about
 media, and post-quantum proof systems.
-\Cref{tab:related} places them on the four properties that matter here.
+\Cref{tab:related} places them on the five properties that matter here.
 
 \newcommand{\Y}{\checkmark}
 \newcommand{\N}{$\times$}
 \newcommand{\Pa}{$\circ$}
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
-\caption[Surveyed methods.]{Surveyed methods. \Y{} yes, \N{} no, \Pa{} partly or not claimed.
-PQ: \Y{} when every assumption is believed hard for quantum computers, whatever
-the proof model (this work and the lattice systems are proven in the classical
-ROM only, \cref{sec:qrom}); \Pa{} when one assumption is not.
-``In picture data'': the evidence travels inside the coded pictures, not in
-metadata or a separate file.}
+\caption[Surveyed methods.]{Surveyed methods, following the claims of the cited works.
+\Y{} yes, \N{} no or not shown, \Pa{} partly, -- not applicable. PQ means that every
+assumption is believed hard for quantum computers, whatever the proof
+model (\cref{sec:qrom}). ``In picture data'' means
+that the evidence travels inside the coded pictures, and ``Bound to content''
+that the verifier checks that it belongs to this content (\Pa{} for a tolerant
+fingerprint or a check of the watermark only).}
 \label{tab:related}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}ccccL@{}}
+\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}cccccL@{}}
 \toprule
-Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Survives\\re-encoding} & Note \\
+Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Bound to\\content} & \makecell{Survives\\re-enc.} & Note \\
 \midrule
-\textbf{This work} & \Y & \Y & \Y & \N & \SizeEnvRegistered~B envelope \\
-This work, robust mode (\cref{sec:robust}) & \Y & \Y & \Y & \Pa & same envelope; x264/x265 CRF $\le23$ \\
-\addlinespace
-C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \N & signed manifest in metadata \\
-Video Seal \citep{ref:videoseal} & \N & \N & \Y & \Y & neural watermark, no cryptography \\
-H.264 hiding without drift \citep{ref:ma10drift} & \N & \N & \Y & \N & hides bits in intra coefficients; proves nothing \\
-STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \N & \N & \Y & \N & adaptive embedding; images, proves nothing \\
-ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \N & \SizeMldsaSixtyFive~B, beside the video \\
-Zero-knowledge watermark detection \citep{ref:adelsbach} & \N & \Y & \Y & \Pa & interactive; proves a watermark is present \\
-\addlinespace
-PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \Pa & \Y & \N & \Pa & proofs about permitted image edits \\
-Eva \citep{ref:eva} & \N & \Y & \N & \Pa & H.264 provenance; folding over elliptic curves \\
-Groth16 \citep{ref:groth16} & \N & \Y & \N & \N & \SizeGroth~B; trusted setup per circuit \\
-\addlinespace
-LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \Y & \Y & -- & -- & general lattice proofs, tens of kB \\
-ISW21 \citep{ref:isw21} & \Pa & \Y & -- & -- & designated verifier, trusted setup \\
-STARK \citep{ref:stark} & \Y & \Y & -- & -- & hash-based, transparent, tens of kB or more \\
+\textbf{This work} & \Y & \Y & \Y & \Y & \N & \SizeEnvRegistered~B envelope \\
+This work, robust mode (\cref{sec:robust}) & \Y & \Y & \Y & \Pa & \Pa & tolerates CRF $\le23$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Inside the picture data}} \\
+H.264 hiding without drift \citep{ref:ma10drift} & -- & -- & \Y & \N & \N & bits in intra coefficients \\
+STC with UNIWARD costs \citep{ref:stc,ref:uniward} & -- & -- & \Y & \N & \N & adaptive, for images \\
+Video Seal \citep{ref:videoseal} & -- & -- & \Y & \N & \Y & neural, short identifier \\
+ZK watermark detection \citep{ref:adelsbach} & \N & \Y & \Pa & \Pa & \Pa & interactive proof outside \\
+ZK-WAGON \citep{ref:zkwagon} & \N & \Y & \Y & \Pa & \N & 100~kB, image LSBs \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Beside the media}} \\
+C2PA content credentials \citep{ref:c2pa} & \N & \N & \N & \Y & \N & signed metadata \\
+ML-DSA signature file \citep{ref:fips204} & \Y & \N & \N & \Y & \N & \SizeMldsaSixtyFive~B \\
+PhotoProof, ZK-IMG, VIMz \citep{ref:photoproof,ref:zkimg,ref:vimz} & \N & \Y & \N & \Y & \N & image edits \\
+VerITAS \citep{ref:veritas} & \Pa & \Y & \N & \Y & \N & image edits, lattice hash \\
+Post-quantum VerITAS \citep{ref:pqveritas} & \Y & \Y & \N & \Y & \N & image edits, FRI \\
+Eva \citep{ref:eva} & \N & \Y & \N & \Y & \N & H.264 edits \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{General proof systems}} \\
+Groth16 \citep{ref:groth16} & \N & \Y & -- & -- & -- & \SizeGroth~B, trusted setup \\
+LNP22 \citep{ref:lnp22} & \Y & \Y & -- & -- & -- & general lattice relations \\
+LaBRADOR, Greyhound \citep{ref:labrador,ref:greyhound} & \Y & \Pa & -- & -- & -- & 50~kB, ZK by an extension \\
+ISW21 \citep{ref:isw21} & \Pa & \Y & -- & -- & -- & designated verifier, trusted setup \\
+STARK \citep{ref:stark} & \Y & \Y & -- & -- & -- & hash-based \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -48,7 +57,7 @@ quantised coefficients, motion vectors or prediction modes. The closest prior
 work changes paired coefficients of intra $4\times4$ blocks and uses the intra
 prediction directions so that the change does not drift into neighbouring
 blocks \citep{ref:ma10drift}. This project limits drift more coarsely, by
-filling the last macroblock rows of each picture first (\cref{sec:carriers}),
+filling the last macroblock rows of each CIF picture first (\cref{sec:carriers}),
 and does not measure the effect. Adaptive embedding minimises an additive
 distortion with syndrome-trellis codes \citep{ref:stc}, with costs such as
 UNIWARD that make changes cheap in textured regions and expensive in smooth
@@ -65,25 +74,37 @@ carry a short identifier with no cryptographic guarantee. Adelsbach and
 Sadeghi proved in zero knowledge that a watermark is present, but interactively
 and about the watermark itself, not about a statement on the content.
 
-\paragraph{Zero-knowledge media proofs.} PhotoProof, ZK-IMG, VerITAS and VIMz
-prove that an image was derived from a signed original by permitted edits;
-Eva does the same for H.264 video. They prove much richer statements than this
-work, but use pairing or elliptic-curve SNARKs and folding (not post-quantum),
-the proof travels beside the media, and proving takes minutes to hours. They
-answer a different question (``is this edit chain honest?'') and are
-complementary; a post-quantum version would need a lattice folding scheme such
-as LatticeFold \citep{ref:latticefold}.
+\paragraph{Zero-knowledge proofs inside a picture.} ZK-WAGON
+\citep{ref:zkwagon} is the closest prior work on the transport. It places a
+Halo2 proof of about 100~kB, stating that a given model generated the image, in
+the least significant bits of that image, and the verifier extracts it from
+there. Halo2 rests on elliptic curves, the carrier is an uncompressed image,
+and the link to the image is a perceptual hash combined with a secret key of
+the model owner. Earlier, Toso and Chung \citep{ref:toso} hid the public
+instance of an interactive zero-knowledge proof in an image.
 
-\paragraph{Post-quantum proof systems.} General lattice proof systems (LNP22,
-LaBRADOR, Greyhound, implemented in LaZer \citep{ref:lazer}) and hash-based
-STARKs prove arbitrary relations but produce proofs of tens of kilobytes or
-more, beyond what magnitude carriers hold in a short clip (\cref{fig:capacity}).
-This work proves one fixed relation, knowledge of a BDLOP opening bound to a
-statement \citep{ref:bdlop,ref:lyu09}, which keeps the proof at
-\SizeOpeningProof{} bytes.
+\paragraph{Zero-knowledge proofs beside the media.} PhotoProof, ZK-IMG,
+VerITAS and VIMz prove that an image was derived from a signed original by
+permitted edits; Eva does the same for H.264 video. They prove much richer
+statements than this work and answer a different question (``is this edit
+chain honest?''), but the proof travels beside the media. PhotoProof, ZK-IMG,
+VIMz and Eva rest on elliptic curves. VerITAS uses a lattice hash, and a
+post-quantum version of it exists \citep{ref:pqveritas}.
+
+\paragraph{Post-quantum proof systems.} LNP22 proves relations over lattices in
+zero knowledge; LaBRADOR and Greyhound give succinct lattice arguments of about
+50~kB, to which zero knowledge is added by an extension; LaZer \citep{ref:lazer}
+implements this family; STARKs rely on hash functions only. They cover general
+relations, while carrier capacity is the scarce resource here
+(\cref{fig:capacity}). This work proves one fixed relation, knowledge of a
+BDLOP opening bound to a statement \citep{ref:bdlop,ref:lyu09}, which keeps the
+proof at \SizeOpeningProof{} bytes.
 
 \paragraph{Position.} Among the surveyed methods, only this work is
-post-quantum, zero-knowledge and inside the picture data at once. The price is
+post-quantum, zero-knowledge and inside the picture data at once (first
+contribution of \cref{sec:contributions}). Evidence inside the pictures changes
+the content to which it must be bound, which is why the digest, the positions
+hash and the two-pass embedding are needed (second contribution). The price is
 fragility (only the robust mode survives re-encoding) and a fixed statement.
 The survey covers the cited work only; it does not show that nothing similar
 exists.
