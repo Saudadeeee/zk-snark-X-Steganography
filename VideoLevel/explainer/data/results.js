@@ -5591,102 +5591,54 @@ export default {
    }
   }
  ],
- "cnn_v1": [
-  {
-   "file": "adaptive_cnn_adaptive_loco.json",
-   "carrier": "b1_adaptive",
-   "protocol": "loco",
-   "amplify": 1.0,
-   "seed": 20261021,
-   "frame_pairs": 600,
-   "frame_p_e": 0.4708,
-   "frame_auc": 0.5107,
-   "segment_p_e": 0.4167,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
-  },
-  {
-   "file": "adaptive_cnn_adaptive_paired.json",
-   "carrier": "b1_adaptive",
-   "protocol": "paired",
-   "amplify": 1.0,
-   "seed": 20261021,
-   "frame_pairs": 600,
-   "frame_p_e": 0.4633,
-   "frame_auc": 0.5326,
-   "segment_p_e": 0.3333,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
-  },
-  {
-   "file": "adaptive_cnn_magnitude_loco.json",
-   "carrier": "b1_magnitude",
-   "protocol": "loco",
-   "amplify": 1.0,
-   "seed": 20261021,
-   "frame_pairs": 600,
-   "frame_p_e": 0.4567,
-   "frame_auc": 0.5359,
-   "segment_p_e": 0.4167,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
-  },
-  {
-   "file": "adaptive_cnn_magnitude_paired.json",
-   "carrier": "b1_magnitude",
-   "protocol": "paired",
-   "amplify": 1.0,
-   "seed": 20261021,
-   "frame_pairs": 600,
-   "frame_p_e": 0.4633,
-   "frame_auc": 0.5302,
-   "segment_p_e": 0.3333,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
-  },
+ "cnn": [
   {
    "file": "cnn_magnitude_loco.json",
-   "carrier": "magnitude",
+   "carrier": "magnitude_v3",
    "protocol": "loco",
    "amplify": 1.0,
    "seed": 20261021,
-   "frame_pairs": 1700,
-   "frame_p_e": 0.4662,
-   "frame_auc": 0.5289,
-   "segment_p_e": 0.4118,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1600,
+   "frame_p_e": 0.4679,
+   "frame_auc": 0.5302,
+   "segment_p_e": 0.4062,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_magnitude_paired.json",
-   "carrier": "magnitude",
+   "carrier": "magnitude_v3",
    "protocol": "paired",
    "amplify": 1.0,
    "seed": 20261021,
-   "frame_pairs": 1700,
-   "frame_p_e": 0.4741,
-   "frame_auc": 0.5282,
-   "segment_p_e": 0.4118,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1600,
+   "frame_p_e": 0.4631,
+   "frame_auc": 0.5459,
+   "segment_p_e": 0.375,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_magnitude_paired_margin_a2.json",
-   "carrier": "magnitude",
+   "carrier": "magnitude_v3",
    "protocol": "paired",
    "amplify": 2.0,
    "seed": 20261021,
-   "frame_pairs": 1700,
-   "frame_p_e": 0.1829,
-   "frame_auc": 0.9042,
-   "segment_p_e": 0.0,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1600,
+   "frame_p_e": 0.1481,
+   "frame_auc": 0.9293,
+   "segment_p_e": 0.0312,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_magnitude_paired_seed2.json",
-   "carrier": "magnitude",
+   "carrier": "magnitude_v3",
    "protocol": "paired",
    "amplify": 1.0,
    "seed": 20261022,
-   "frame_pairs": 1700,
-   "frame_p_e": 0.4641,
-   "frame_auc": 0.5492,
-   "segment_p_e": 0.3529,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1600,
+   "frame_p_e": 0.4675,
+   "frame_auc": 0.5448,
+   "segment_p_e": 0.3438,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_t1_spread_loco.json",
@@ -5694,11 +5646,11 @@ export default {
    "protocol": "loco",
    "amplify": 1.0,
    "seed": 20261021,
-   "frame_pairs": 1000,
-   "frame_p_e": 0.2727,
-   "frame_auc": 0.7661,
-   "segment_p_e": 0.4,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1200,
+   "frame_p_e": 0.2867,
+   "frame_auc": 0.7393,
+   "segment_p_e": 0.3333,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_t1_spread_loco_seed2.json",
@@ -5706,11 +5658,11 @@ export default {
    "protocol": "loco",
    "amplify": 1.0,
    "seed": 20261022,
-   "frame_pairs": 1000,
-   "frame_p_e": 0.2777,
-   "frame_auc": 0.7539,
-   "segment_p_e": 0.25,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "frame_pairs": 1200,
+   "frame_p_e": 0.3096,
+   "frame_auc": 0.725,
+   "segment_p_e": 0.2917,
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_t1_spread_paired.json",
@@ -5718,11 +5670,11 @@ export default {
    "protocol": "paired",
    "amplify": 1.0,
    "seed": 20261021,
-   "frame_pairs": 1000,
-   "frame_p_e": 0.168,
-   "frame_auc": 0.9057,
+   "frame_pairs": 1200,
+   "frame_p_e": 0.1542,
+   "frame_auc": 0.9181,
    "segment_p_e": 0.0,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_t1_spread_paired_margin_a2.json",
@@ -5730,11 +5682,11 @@ export default {
    "protocol": "paired",
    "amplify": 2.0,
    "seed": 20261021,
-   "frame_pairs": 1000,
-   "frame_p_e": 0.001,
-   "frame_auc": 0.9999,
+   "frame_pairs": 1200,
+   "frame_p_e": 0.0142,
+   "frame_auc": 0.9971,
    "segment_p_e": 0.0,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   },
   {
    "file": "cnn_t1_spread_paired_seed2.json",
@@ -5742,11 +5694,11 @@ export default {
    "protocol": "paired",
    "amplify": 1.0,
    "seed": 20261022,
-   "frame_pairs": 1000,
-   "frame_p_e": 0.142,
-   "frame_auc": 0.9315,
+   "frame_pairs": 1200,
+   "frame_p_e": 0.1525,
+   "frame_auc": 0.9158,
    "segment_p_e": 0.0,
-   "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU"
+   "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
   }
  ],
  "prior_groth16": {
@@ -5967,9 +5919,30 @@ export default {
     "test_latticezk_cli.py",
     "test_latticezk_ml_steganalysis.py",
     "test_latticezk_q2_sweep.py",
-    "test_hardening_d5_d7_d8.py"
+    "test_hardening_d5_d7_d8.py",
+    "test_latticezk_binary_proof.py",
+    "test_latticezk_payload_range_proof.py",
+    "test_latticezk_envelope_attachment.py",
+    "test_latticezk_pipeline_attach_offline.py",
+    "test_latticezk_cli_codec_wiring.py",
+    "test_latticezk_cli_offline_attach.py",
+    "test_latticezk_cnn_steganalysis.py",
+    "test_epoch_challenges.py"
    ],
    "TOUCHED_MODULE_PYTEST": [
+    "test_h264_syntax.py",
+    "test_cavlc_tables.py",
+    "test_parallel_analysis_equivalence.py",
+    "test_perf_fastpath_equivalence.py",
+    "test_adaptive_carriers.py",
+    "test_blind_sync_applied_blocks.py",
+    "test_blind_sync_parser_reuse.py",
+    "test_extract_bits_parser_reuse.py",
+    "test_patchability.py",
+    "test_phase22_parser_integrity_gate.py",
+    "test_pipeline_coeff_storage.py",
+    "test_safety_filter.py",
+    "test_stable_blind_candidate_selection.py",
     "test_non_cif_carrier_capacity.py",
     "test_signbit_fast_analysis.py",
     "test_analysis_cache_bounded.py",
@@ -5991,6 +5964,15 @@ export default {
    "SCRIPT_SUITES": [
     "test_lattice_pq_stack.py",
     "test_zkp_registry.py",
+    "test_phase2_h264_parser.py",
+    "test_cavlc_coefficient_bit_ranges.py",
+    "test_phase3_safety_embed.py",
+    "test_phase4_reconstruct.py",
+    "test_video_canonicalization.py",
+    "test_cost_guided_matrix_embedding.py",
+    "test_phase15_payload_bits.py",
+    "test_phase16_blind_analysis_single_pass.py",
+    "test_phase18_blind_patchability_contract.py",
     "legacy/test_video_zkp_contract.py",
     "legacy/test_video_zkp_context_relation.py",
     "legacy/test_lattice_zkp.py"
@@ -6037,7 +6019,7 @@ export default {
     "file": "test_latticezk_video_pipeline.py",
     "group": "LATTICE_ZK_PYTEST",
     "about": "Orchestration of the BDLOP video proof over a stand-in carrier channel.",
-    "tests": 28
+    "tests": 29
    },
    {
     "file": "test_latticezk_linkage.py",
@@ -6068,6 +6050,132 @@ export default {
     "group": "LATTICE_ZK_PYTEST",
     "about": "Code-check findings D5, D7, D8 and Q12 (docs/proofs/security_appendix.tex).",
     "tests": 26
+   },
+   {
+    "file": "test_latticezk_binary_proof.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Binary-message proof for BDLOP commitments (roadmap B2).",
+    "tests": 29
+   },
+   {
+    "file": "test_latticezk_payload_range_proof.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Payload range proof: the commitment hides encode_payload(p) for an L-byte p (stream C3).",
+    "tests": 37
+   },
+   {
+    "file": "test_latticezk_envelope_attachment.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "In-band envelopes with an attached payload range proof (video_proof.py).",
+    "tests": 8
+   },
+   {
+    "file": "test_latticezk_pipeline_attach_offline.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Pipeline-level checks: payload range attachment profiles and offline epoch verification.",
+    "tests": 6
+   },
+   {
+    "file": "test_latticezk_cli_codec_wiring.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "The CLI ``--codec-policy`` / ``--gop-policy`` choices thread the right profile.",
+    "tests": 8
+   },
+   {
+    "file": "test_latticezk_cli_offline_attach.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "CLI flows for the offline epoch mode and the payload range attachment (stand-in channel).",
+    "tests": 3
+   },
+   {
+    "file": "test_latticezk_cnn_steganalysis.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Sanity of the CNN steganalysis pipeline on tiny synthetic data (CPU).",
+    "tests": 7
+   },
+   {
+    "file": "test_epoch_challenges.py",
+    "group": "LATTICE_ZK_PYTEST",
+    "about": "Issuer-signed epoch challenges and the offline replay ledger.",
+    "tests": 10
+   },
+   {
+    "file": "test_h264_syntax.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "H.264 syntax parsing: chroma CBP flags, mb_type mapping, P-slice stream, bit reader, NAL parser hot path.",
+    "tests": 15
+   },
+   {
+    "file": "test_cavlc_tables.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "CAVLC tables and caches: coeff_token tables, encoder lookup cache, nC prediction, VLC prefix cache.",
+    "tests": 21
+   },
+   {
+    "file": "test_parallel_analysis_equivalence.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Equivalence of the accelerated analysis/transport path with the reference.",
+    "tests": 7
+   },
+   {
+    "file": "test_perf_fastpath_equivalence.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Fast paths in the CAVLC decoder and canonical digest equal the generic code.",
+    "tests": 5
+   },
+   {
+    "file": "test_adaptive_carriers.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Cost-adaptive syndrome-coded carriers: code, costs, contract and video round trip.",
+    "tests": 19
+   },
+   {
+    "file": "test_blind_sync_applied_blocks.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 1
+   },
+   {
+    "file": "test_blind_sync_parser_reuse.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Regression tests preventing redundant H.264 parser allocations.",
+    "tests": 4
+   },
+   {
+    "file": "test_extract_bits_parser_reuse.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Keep repeated header/body extraction from reparsing the same stream.",
+    "tests": 5
+   },
+   {
+    "file": "test_patchability.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Block patchability: canonical fast path, context cache, window decode, verified nC propagation.",
+    "tests": 6
+   },
+   {
+    "file": "test_phase22_parser_integrity_gate.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 4
+   },
+   {
+    "file": "test_pipeline_coeff_storage.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "",
+    "tests": 2
+   },
+   {
+    "file": "test_safety_filter.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "CAVLCSafetyFilter: num_coeff bound, original-length cache, verified-length reuse.",
+    "tests": 4
+   },
+   {
+    "file": "test_stable_blind_candidate_selection.py",
+    "group": "TOUCHED_MODULE_PYTEST",
+    "about": "Unit tests for deterministic fallback selection of blind CAVLC carriers.",
+    "tests": 4
    },
    {
     "file": "test_non_cif_carrier_capacity.py",
@@ -6133,7 +6241,7 @@ export default {
     "file": "test_video_tool_limits.py",
     "group": "TOUCHED_MODULE_PYTEST",
     "about": "Resource limits on the video tools and a fuzz of the full verifier (R3).",
-    "tests": 13
+    "tests": 15
    },
    {
     "file": "test_gop_and_hd_support.py",
@@ -6184,6 +6292,60 @@ export default {
     "tests": 0
    },
    {
+    "file": "test_phase2_h264_parser.py",
+    "group": "SCRIPT_SUITES",
+    "about": "test_phase2_h264_parser.py - Phase 2: H.264 Bitstream Parsing & CAVLC Block Extraction",
+    "tests": 0
+   },
+   {
+    "file": "test_cavlc_coefficient_bit_ranges.py",
+    "group": "SCRIPT_SUITES",
+    "about": "CAVLC coefficient-to-bit mappings needed for canonical carrier hashing.",
+    "tests": 0
+   },
+   {
+    "file": "test_phase3_safety_embed.py",
+    "group": "SCRIPT_SUITES",
+    "about": "test_phase3_safety_embed.py - Phase 3: Safety Filter & Embedding / Extraction",
+    "tests": 0
+   },
+   {
+    "file": "test_phase4_reconstruct.py",
+    "group": "SCRIPT_SUITES",
+    "about": "test_phase4_reconstruct.py - Phase 4: Bitstream Reconstruction (Patcher)",
+    "tests": 0
+   },
+   {
+    "file": "test_video_canonicalization.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Unit tests for normalization of embedded H.264 coefficient carriers.",
+    "tests": 0
+   },
+   {
+    "file": "test_cost_guided_matrix_embedding.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Contracts for the controlled, low-distortion matrix-embedding mode.",
+    "tests": 0
+   },
+   {
+    "file": "test_phase15_payload_bits.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Exact-bit payload embedding contracts for streaming carrier chunks.",
+    "tests": 0
+   },
+   {
+    "file": "test_phase16_blind_analysis_single_pass.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Blind-position derivation should analyze each input video only once.",
+    "tests": 0
+   },
+   {
+    "file": "test_phase18_blind_patchability_contract.py",
+    "group": "SCRIPT_SUITES",
+    "about": "Blind position contracts can reproduce embedder patchability filtering.",
+    "tests": 0
+   },
+   {
     "file": "legacy/test_video_zkp_contract.py",
     "group": "SCRIPT_SUITES",
     "about": "Contracts for the future reviewed post-quantum video-ZKP statement.",
@@ -6203,13 +6365,22 @@ export default {
    }
   ],
   "last_run": {
-   "timestamp": "2026-11-20T08:37:29.865011+07:00",
-   "seconds": 631.7,
-   "tests": 485,
+   "timestamp": "2026-12-11T12:36:03.151245+07:00",
+   "seconds": 1710.2,
+   "tests": 1351,
    "failures": 0,
    "errors": 0,
-   "skipped": 2,
+   "skipped": 123,
    "per_file": {
+    ".py": {
+     "passed": 0,
+     "failed": 0,
+     "skipped": 1,
+     "error": 0,
+     "messages": [
+      "collection skipped"
+     ]
+    },
     "test_latticezk_ring.py": {
      "passed": 23,
      "failed": 0,
@@ -6247,7 +6418,7 @@ export default {
      "error": 0
     },
     "test_latticezk_video_pipeline.py": {
-     "passed": 35,
+     "passed": 36,
      "failed": 0,
      "skipped": 0,
      "error": 0
@@ -6281,6 +6452,251 @@ export default {
     },
     "test_hardening_d5_d7_d8.py": {
      "passed": 26,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_binary_proof.py": {
+     "passed": 46,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_payload_range_proof.py": {
+     "passed": 62,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_envelope_attachment.py": {
+     "passed": 8,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_pipeline_attach_offline.py": {
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_cli_codec_wiring.py": {
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_latticezk_cli_offline_attach.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_epoch_challenges.py": {
+     "passed": 10,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_h264_syntax.py": {
+     "passed": 305,
+     "failed": 0,
+     "skipped": 120,
+     "error": 0,
+     "messages": [
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture",
+      "requested window extends beyond fixture"
+     ]
+    },
+    "test_cavlc_tables.py": {
+     "passed": 63,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_parallel_analysis_equivalence.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_perf_fastpath_equivalence.py": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_adaptive_carriers.py": {
+     "passed": 53,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_sync_applied_blocks.py": {
+     "passed": 1,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_blind_sync_parser_reuse.py": {
+     "passed": 4,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_extract_bits_parser_reuse.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_patchability.py": {
+     "passed": 6,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_phase22_parser_integrity_gate.py": {
+     "passed": 3,
+     "failed": 0,
+     "skipped": 1,
+     "error": 0,
+     "messages": [
+      "local data not present: data/encoded/foreman_cif_g8_300f_b800k.h264"
+     ]
+    },
+    "test_pipeline_coeff_storage.py": {
+     "passed": 2,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_safety_filter.py": {
+     "passed": 4,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_stable_blind_candidate_selection.py": {
+     "passed": 4,
      "failed": 0,
      "skipped": 0,
      "error": 0
@@ -6346,7 +6762,7 @@ export default {
      "error": 0
     },
     "test_video_tool_limits.py": {
-     "passed": 15,
+     "passed": 17,
      "failed": 0,
      "skipped": 0,
      "error": 0
@@ -6370,13 +6786,10 @@ export default {
      "error": 0
     },
     "test_video_only_blind_sync_integration.py": {
-     "passed": 3,
+     "passed": 4,
      "failed": 0,
-     "skipped": 1,
-     "error": 0,
-     "messages": [
-      "local data not present: data/encoded/foreman_cif_g8_300f_b800k.h264"
-     ]
+     "skipped": 0,
+     "error": 0
     },
     "test_zkp_sessions.py": {
      "passed": 14,
@@ -6386,6 +6799,54 @@ export default {
     },
     "test_zkp_session_http.py": {
      "passed": 11,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_cabac_engine.py": {
+     "passed": 32,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_cabac_slices.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_cabac_pipeline.py": {
+     "passed": 12,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_cabac_robustness.py": {
+     "passed": 24,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_robust_ecc.py": {
+     "passed": 9,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_robust_watermark.py": {
+     "passed": 11,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_robust_pipeline.py": {
+     "passed": 8,
+     "failed": 0,
+     "skipped": 0,
+     "error": 0
+    },
+    "test_robust_cli.py": {
+     "passed": 14,
      "failed": 0,
      "skipped": 0,
      "error": 0

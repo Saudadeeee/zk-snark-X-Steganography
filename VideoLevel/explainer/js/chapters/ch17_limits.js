@@ -33,15 +33,15 @@ export default {
       el("p", { class: "small muted" }, t("Full bar = P_E 0.5 (detector is guessing). Paired split = the detector saw frames of the same clips in training, which is the attacker's best case.",
         "Thanh đầy = P_E 0,5 (bộ phát hiện đang đoán mò). Paired split = bộ phát hiện đã thấy khung của cùng các clip khi huấn luyện, là trường hợp có lợi nhất cho kẻ tấn công."))));
 
-    // CNN runs need a CUDA GPU; they were made in the v1 sweep and are labelled as such.
-    const cnn = (data.cnn_v1 || []).filter((r) => r.amplify === 1 && (r.carrier === "magnitude" || r.carrier === "t1_spread"));
+    // CNN runs on the v3 clips (benchmark/results/cnn_v3/, needs a CUDA GPU).
+    const cnn = (data.cnn || []).filter((r) => r.amplify === 1 && (r.carrier === "magnitude_v3" || r.carrier === "t1_spread"));
     const groups = new Map();
     for (const r of cnn) {
       const key = `${r.carrier}|${r.protocol}`;
       groups.set(key, [...(groups.get(key) || []), r]);
     }
     if (groups.size) {
-      root.append(widget(el("span", {}, t("CNN detector (earlier v1 sweep, GPU) ", "Bộ phát hiện CNN (đợt chạy v1 trước, GPU) "), badge("prior", t("v1 sweep", "đợt v1"))),
+      root.append(widget(el("span", {}, t("CNN detector on v3 videos ", "Bộ phát hiện CNN trên video v3 "), badge("real")),
         ...[...groups.entries()].flatMap(([key, runs]) => {
           const [carrier, protocol] = key.split("|");
           const pes = runs.map((r) => r.frame_p_e), aucs = runs.map((r) => r.frame_auc);
@@ -49,13 +49,13 @@ export default {
           return meter(`CNN, ${carrier === "t1_spread" ? "T1-spread" : "magnitude"}, ${protocol}`, Math.min(...pes),
             `P_E ${range(pes)}, AUC ${range(aucs)} (${runs.length} seed${runs.length > 1 ? "s" : ""})`);
         }),
-        el("p", { class: "small muted" }, t("Measured on an RTX 3060 GPU with the v1 envelope (7,589 B). The carriers and embedding code are the same in v3, but the v3 envelope is 15 % longer, so v3 changes about 15 % more carriers and can only be slightly easier to detect. Not re-run: the v3 host has no CUDA GPU (benchmark/results/cnn_v1/README.md).",
-          "Đo trên GPU RTX 3060 với envelope v1 (7 589 B). Carrier và mã nhúng ở v3 giống hệt, nhưng envelope v3 dài hơn 15 %, nên v3 đổi nhiều hơn khoảng 15 % carrier và chỉ có thể dễ phát hiện hơn một chút. Chưa chạy lại: máy v3 không có GPU CUDA (benchmark/results/cnn_v1/README.md)."))));
+        el("p", { class: "small muted" }, t("Four clips per carrier, not the same four for both, so compare the two carriers with care. LOCO = the test clip was never seen in training (benchmark/results/cnn_v3/README.md).",
+          "Mỗi carrier bốn clip, không hoàn toàn giống nhau, nên so sánh hai carrier cần thận trọng. LOCO = clip kiểm tra không có trong tập huấn luyện (benchmark/results/cnn_v3/README.md)."))));
     }
 
     root.append(
-      callout("bad", withTerms(t("<b>T1-sign carriers are detectable.</b> In the v1 sweep a CNN reached P<sub>E</sub> 0.14–0.28 on T1-spread, and near 0 on whole segments. Use the default magnitude carrier when hiding matters, and treat T1 as a capacity option only.",
-        "<b>Carrier T1-sign bị phát hiện được.</b> Trong đợt v1, CNN đạt P<sub>E</sub> 0,14–0,28 với T1-spread, và gần 0 khi xét cả segment. Khi cần che giấu, hãy dùng carrier magnitude mặc định, và chỉ coi T1 là lựa chọn để tăng dung lượng."))),
+      callout("bad", withTerms(t("<b>T1-sign carriers are detectable.</b> A CNN reached P<sub>E</sub> 0.15–0.31 on T1-spread. Use the default magnitude carrier when hiding matters, and treat T1 as a capacity option only.",
+        "<b>Carrier T1-sign bị phát hiện được.</b> CNN đạt P<sub>E</sub> 0,15–0,31 với T1-spread. Khi cần che giấu, hãy dùng carrier magnitude mặc định, và chỉ coi T1 là lựa chọn để tăng dung lượng."))),
     );
 
     // Which inputs the pipeline refuses or cannot fit; the reasons come from the parsers
@@ -123,7 +123,7 @@ export default {
       </ul>`))),
       codeRef([
         { file: "benchmark/results/v3/SUMMARY.md", what: t("steganalysis tables", "các bảng steganalysis") },
-        { file: "benchmark/results/cnn_v1/README.md", what: t("CNN runs of the v1 sweep", "các lần chạy CNN của đợt v1") },
+        { file: "benchmark/results/cnn_v3/README.md", what: t("CNN runs on the v3 clips", "các lần chạy CNN trên clip v3") },
         { file: "docs/LATTICE_ZK_BDLOP_SPEC.md", what: t("security claims and their assumptions", "các khẳng định an toàn và giả định của chúng") },
         { file: "docs/CABAC_SUPPORT.md", what: t("which CABAC streams are supported", "những luồng CABAC nào được hỗ trợ") },
         { file: "docs/GOP_HD_SUPPORT.md", what: t("GOP and HD rules (IDR carriers, segment alignment)", "quy tắc GOP và HD (carrier IDR, căn segment)") },

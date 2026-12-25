@@ -121,7 +121,7 @@ It reads only files that are checked into the repository:
   `ml_eval.json`, `attack_suite.json`, `groth16_rerun.json`, `unit_tests.junit.xml`).
 - `research/bdlop_params/*.estimate.json` and `lattice_estimator_crosscheck_v3.json`:
   core-SVP estimates and the independent lattice-estimator cross-check.
-- `benchmark/results/cnn_v1/`: CNN steganalysis from v1, labelled as not re-run.
+- `benchmark/results/cnn_v3/`: CNN steganalysis on v3 clips.
 - `explainer/img/frames/manifest.json`: cover, stego and difference frames
   (made by `explainer/tools/export_frames.py`).
 - `benchmark/results/robust/robust_transcode_20261026_fp2.json`: robust mode

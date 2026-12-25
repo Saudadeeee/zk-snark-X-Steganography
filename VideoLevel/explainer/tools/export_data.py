@@ -21,8 +21,8 @@ production parameter set ``bdlop-open-128-v3``:
 - unit_tests.junit.xml       last unit-test run (scripts/repro.py unit-tests)
 
 Also read: research/bdlop_params/*.estimate.json (lattice security estimates),
-benchmark/results/robust/ (robust mode), benchmark/results/cnn_v1/ (CNN steganalysis,
-earlier v1 measurement, shown with its own label), explainer/img/frames/manifest.json
+benchmark/results/robust/ (robust mode), benchmark/results/cnn_v3/ (CNN steganalysis,
+run on the v3 clips), explainer/img/frames/manifest.json
 (frame comparison images, explainer/tools/export_frames.py).
 
 Published reference figures (ML-KEM, ML-DSA, RSA, ...) are constants below,
@@ -45,7 +45,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ESTIMATES = ROOT / "research" / "bdlop_params"
 ROBUST = ROOT / "benchmark" / "results" / "robust" / "robust_transcode_20261026_fp2.json"
-CNN_V1 = ROOT / "benchmark" / "results" / "cnn_v1"
+CNN = ROOT / "benchmark" / "results" / "cnn_v3"
 FRAMES = ROOT / "explainer" / "img" / "frames" / "manifest.json"
 OUTPUT = ROOT / "explainer" / "data" / "results.js"
 PRODUCTION = "bdlop-open-128-v3"
@@ -281,10 +281,10 @@ def robust_runs() -> list[dict]:
     } for run in report["runs"]]
 
 
-def cnn_v1() -> list[dict]:
-    """CNN steganalysis from the v1 sweep (GPU run; see benchmark/results/cnn_v1/README.md)."""
+def cnn() -> list[dict]:
+    """CNN steganalysis on the v3 clips (GPU run; see benchmark/results/cnn_v3/README.md)."""
     rows = []
-    for path in sorted(CNN_V1.glob("*.json")):
+    for path in sorted(CNN.glob("cnn_*.json")):
         report = load_json(path)
         summary = report["summary"]
         rows.append({
@@ -378,7 +378,7 @@ def main() -> int:
         },
         "groth16": load_json(results / "groth16_rerun.json"),
         "robust": robust_runs(),
-        "cnn_v1": cnn_v1(),
+        "cnn": cnn(),
         "prior_groth16": PRIOR_GROTH16,
         "frames": load_json(FRAMES),
         "security_references": SECURITY_REFERENCES,
