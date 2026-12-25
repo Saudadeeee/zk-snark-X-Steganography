@@ -43,9 +43,8 @@ ELECTRICAL AND ELECTRONIC ENGINEERING", "BACHELOR'S GRADUATION PROJECT", the
 student, the student ID, the programme (Smart Embedded Systems and IoT) and
 the supervisor. The abstract has a Vietnamese and an English part, as the
 template requires, under English headings.
-Placeholders in square brackets remain for the student: the class in the
-declaration, the statement on the use of AI tools in the declaration, and the
-acknowledgements in the preface.
+One placeholder in square brackets remains for the student: the class in the
+declaration. The acknowledgements follow the preface on their own page.
 
 ## Build layout
 
@@ -127,7 +126,7 @@ Wording changes to apply (long report to short report):
   the video or replays it, while controlling the channel and knowing the
   synchronisation key.
 - 1.3 Contributions. Four items, each with its section:
-  (1) in-band lattice ZK proof in H.264, verified from the stego video alone,
+  (1) lattice ZK proof carried inside H.264 pictures, verified from the stego video alone,
   envelope sizes; (2) binding to content and context and the two-pass
   embedding; (3) parameters, cross-checked estimates and classical-ROM
   security arguments; (4) implementation with CABAC, GOP > 1, adaptive and
@@ -298,7 +297,17 @@ Total: about 26 pages.
 ## Decisions for the student
 
 - Declaration: drafted as a standard student declaration. The student must
-  confirm the wording, including how the use of AI writing tools is declared,
-  since the university's rule decides that.
+  confirm the wording. The faculty does not require a statement on the use of
+  AI tools, so the declaration has none.
 - Data and Code Availability names the GitHub repository. The student must
   confirm that it is public, or say what to write instead.
+
+## Vietnamese version
+
+`report/short-vi/` is the same report in Vietnamese, for reading side by side.
+It has the same chapters, labels, figures, tables and number macros.
+
+- Apply every wording change to both versions in the same edit.
+- Numbers, tables and charts of the Vietnamese version come from
+  `report/tools/make_vi.py`. Run it from `report/` after `make_numbers.py`.
+  It stops with an error when a source label has no translation.

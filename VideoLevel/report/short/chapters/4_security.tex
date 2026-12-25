@@ -20,29 +20,9 @@ $p_{\mathrm{acc}}=\bigl((2B+1)/2\gamma\bigr)^{kN}=\ParamAcceptance$, so the
 prover needs \ParamExpectedAttempts{} attempts on average and fails after
 $\Amax=\ParamAttemptCap$ attempts with probability $2^{\ParamAbortFailBits}$.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-  \node[blk,align=left,text width=70mm,anchor=north west] (p) at (0,0) {%
-  \textbf{Prover} $\mathsf P(x,t,r)$\\[2pt]
-  for $i=1,\dots,\Amax$:\\
-  \quad $y\leftarrow Y$ \hfill (hedged mask key)\\
-  \quad $w=B_1y$\\
-  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w)$\\
-  \quad $c=G(h)\in\Cset$ \hfill (\textsf{SampleInBall})\\
-  \quad $z=y+cr$\\
-  \quad if $\infnorm{z}\le B$: return $\pi=(h,z)$\\
-  return $\bot$};
-  \node[blkg,align=left,text width=55mm,anchor=north west] (v) at (76mm,0) {%
-  \textbf{Verifier} $\mathsf V(x,t,\pi)$\\[2pt]
-  parse $\pi=(h,z)$ strictly\\
-  reject if $\infnorm{z}>B$\\
-  $c=G(h)$\\
-  $w'=B_1z-c\,t_1$ \hfill ($=B_1y$)\\
-  accept iff\\
-  \quad $h=\Hash_{\mathrm{FS}}(\mathit{tag}\,\|\,\mathit{pid}\,\|\,|x|\,\|\,x\,\|\,t\,\|\,w')$};
-  \draw[arr] (p.east |- v.west) -- node[lbl,above]{$\pi$} (v.west);
-\end{tikzpicture}
+\input{../figures/tikz/fsa}
 \caption[Fiat--Shamir with aborts for knowledge of an opening.]{Fiat--Shamir
 with aborts for knowledge of an opening of $t$
 (\src{src/lattice\_zk/opening\_proof.py}). The statement $x$ enters the hash,
@@ -50,7 +30,7 @@ so the proof is bound to it.}
 \label{fig:fsa}
 \end{figure}
 
-\Cref{tab:params} gives the production parameter set. Binding reduces to
+\Cref{tab:params} gives the default parameter set. Binding reduces to
 M-SIS on $B_1'$ with norm bound $\beta=8\kappa B\approx2^{\ParamBetaBits}$, and
 hiding reduces to M-LWE with secret and error in $S_1$. \Cref{tab:estimates}
 gives the cost of the best known attacks from two independent estimators, and
@@ -58,15 +38,15 @@ both instances exceed 128 bits against quantum attacks. These figures are the
 cost of solving the problems, whereas the provable bound on a forgery is the
 one of \cref{cl:soundness}.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
-\caption[Production parameter set \texttt{\ParamSet}.]{Production parameter set
+\caption[Default parameter set \texttt{\ParamSet}.]{Default parameter set
 \texttt{\ParamSet} (\src{src/lattice\_zk/params.py}).}
 \label{tab:params}
 \input{../generated/tables/params}
 \end{table}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Cost of the best known attacks.]{Cost of the best known attacks, in
 $\log_2$ operations (\src{research/bdlop\_params/}). The claimed binding level
@@ -163,8 +143,8 @@ best known attacks.
 
 \begin{claim}[Video integrity]\label{cl:integrity}
 Under \ref{a:msis}, \ref{a:mlwe}, \ref{a:rom} and \ref{a:hash}, let an honest
-embedding produce $V_h$ for session $N_s$ and commitment $t$. If an adversary
-outputs a video $V^*$ that is accepted for $N_s$ with the same commitment,
+embedding produce $V_h$ for session $\mathit{sc}$ and commitment $t$. If an adversary
+outputs a video $V^*$ that is accepted for $\mathit{sc}$ with the same commitment,
 then $\mathsf{Canon}(V^*)=\mathsf{Canon}(V_h)$, $P^*=P_h$ and $E^*=E_h$, except
 with probability at most
 \begin{equation}\label{eq:integrity}
@@ -190,22 +170,22 @@ of $E$, which the canonical-chunking rule of \cref{sec:two-pass} enforces.
 
 Integrity concerns the bitstream syntax that survives the pinned segmenter. It
 does not extend to container data, to alternative CAVLC codewords for the same
-coefficients, to the emulation-prevention layer or to decoded pixels, and in
+coefficients or to decoded pixels, and in
 in-band mode it binds the content to a commitment rather than to a person.
 
 \begin{claim}[Replay resistance]\label{cl:replay}
 Under \ref{a:rom}, \ref{a:hash} and \ref{a:honest}, with a session store, the
-probability that two verifications accept the same $N_s$, or that a
-verification accepts an $N_s$ that was not issued for these pins or has
+probability that two verifications accept the same $\mathit{sc}$, or that a
+verification accepts an $\mathit{sc}$ that was not issued for these pins or has
 expired, is at most $\Adv^{\mathsf{cr}}_{\mathsf{SHA2}}+Q_I^2\,2^{-257}$. The
 probability that an accepted proof was computed from an oracle query made
-before $N_s$ was issued is at most $Q_HQ_I\,2^{-256}$.
+before $\mathit{sc}$ was issued is at most $Q_HQ_I\,2^{-256}$.
 \end{claim}
 
 \begin{argument}
 Rows exist only for issued challenges, and consumption is one conditional
 \texttt{UPDATE} inside a write transaction, which a linearizable store applies
-once. Since $N_s$ is part of $x$, an earlier oracle query would have to predict
+once. Since $\mathit{sc}$ is part of $x$, an earlier oracle query would have to predict
 a uniform 256-bit value. A stateless verifier gives up the first part, because
 a non-interactive proof is transferable.
 \end{argument}
@@ -215,7 +195,7 @@ a non-interactive proof is transferable.
 \Cref{tab:other-props} summarises the remaining properties, each of which is
 proven in \Companion{} (Appendix A) by the same techniques.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Further security properties.]{Further security properties, their
 bounds and assumptions. The full proofs are in \Companion{}.}

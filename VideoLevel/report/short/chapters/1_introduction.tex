@@ -10,38 +10,13 @@ gives this assurance, and this project carries such a proof \emph{inside} an
 H.264 video, where it is verified from the stego video alone
 (\cref{fig:intro}).
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,
-    box/.style={blk,minimum height=12mm,font=\small,align=center}]
-  \node[box,text width=24mm] (hol) at (0,0) {\textbf{Holder}\\secret\\payload $p$};
-  \node[box,text width=28mm] (emb) at (3.6,0) {embed\\$t=\Com(p;r)$\\proof $\pi$};
-  \node[box,text width=35mm,fill=okgreenlight,draw=okgreen] (vid) at (7.7,0) {\textbf{stego video}\\looks like the cover\\$(t,\pi)$ in coefficients};
-  \node[box,text width=26mm] (ver) at (11.8,0) {\textbf{Verifier}\\registry, session};
-  \node[box,text width=28mm,minimum height=8mm] (cov) at (3.6,1.8) {cover video};
-  \node[box,text width=26mm,minimum height=8mm] (iss) at (11.8,1.8) {\textbf{Issuer}\\signed registry};
-  \draw[arr] (hol) -- (emb);
-  \draw[arr] (cov) -- (emb);
-  \draw[arr] (emb) -- (vid);
-  \draw[arr] (vid) -- (ver);
-  \draw[arr] (iss) -- (ver);
-  \node[blkg,anchor=north,text width=68mm,align=left,font=\small] (yes) at (5.0,-2.0) {%
-    \textbf{The verifier learns}\\
-    a payload is committed in this video;\\
-    the proof is bound to these bytes,\\
-    this session and this signed registry;\\
-    registered mode: the issuer registered it.};
-  \node[blk,anchor=north,text width=46mm,align=left,font=\small,draw=warm,fill=warmlight] (no) at (11.2,-2.0) {%
-    \textbf{The verifier does not learn}\\
-    the payload $p$;\\
-    the randomness $r$;\\
-    the cover video.};
-  \draw[arr] (ver.south) -- ++(0,-0.5) coordinate (s) -| (yes.north);
-  \draw[arr] (s) -| (no.north);
-\end{tikzpicture}
+\input{../figures/tikz/intro}
 \caption[The problem in one picture.]{The problem in one picture. The proof
 travels inside the video, so the verifier needs no sidecar file, no cover and
-no secret of the holder.}
+no secret of the holder. The strip below the drawing gives the colour rule,
+which all flow figures of this report share.}
 \label{fig:intro}
 \end{figure}
 
@@ -63,7 +38,7 @@ made for its request and is unedited, whereas the attributes stay hidden. The
 last column of \cref{tab:requirements} shows which step of this illustrative
 deployment, which was not evaluated with users, needs each requirement.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \caption[Requirements, mechanisms and the example that needs them.]{Requirements,
 the mechanism that meets each, and the step of the example deployment that
@@ -92,10 +67,13 @@ knowing an opening, to move a valid proof to another video, to edit a stego
 video or to replay one. \Cref{sec:assumptions} states these assumptions
 formally together with the cryptographic ones.
 
-\subsection{Contributions}
+\subsection{Contributions}\label{sec:contributions}
+
+The first two contributions answer the gaps that the survey in
+\cref{tab:related} leaves open, and the last two support them.
 
 \begin{enumerate}[leftmargin=*]
-\item \textbf{An in-band lattice zero-knowledge proof in H.264.} A
+\item \textbf{A lattice zero-knowledge proof carried inside H.264 pictures.} A
   self-implemented BDLOP commitment and opening proof
   \citep{ref:bdlop,ref:lyu09} is carried in quantised coefficients and
   verified from the stego video alone, with an envelope of

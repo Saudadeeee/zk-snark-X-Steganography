@@ -29,8 +29,11 @@ synchronisation key.
 
 Three steps would extend these results, namely an external review of the
 protocol and proofs, a quantum random-oracle or tight analysis of the
-soundness bound, and a constant-time native implementation that would make
-the system fast enough for longer videos.
+soundness bound, and a constant-time native implementation. The
+last step would shorten the processing of longer videos, and its first target
+is the bitstream parser, which takes about \StageVerifyParse{}\% of the
+verification time and sets the limit on an edge device
+(\cref{sec:eval-edge}).
 
 \phantomsection\subsection*{Data and code availability}\label{sec:availability}
 \addcontentsline{toc}{section}{\numberline{}Data and code availability}

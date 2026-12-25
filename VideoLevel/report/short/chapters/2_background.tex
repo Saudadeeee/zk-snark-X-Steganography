@@ -14,45 +14,14 @@ segment. Each macroblock of $16\times16$ luma samples is predicted from its
 neighbours, and the residual is transformed and quantised in $4\times4$
 blocks, where the quantisation parameter QP sets the step size.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[node distance=3mm and 3mm, every node/.style={font=\small}]
-  \node[field,minimum width=12mm,fill=gray!10] (sps) {SPS};
-  \node[field,minimum width=12mm,fill=gray!10,right=0mm of sps] (pps) {PPS};
-  \node[field,minimum width=22mm,fill=accentlight,right=0mm of pps] (idr) {IDR slice};
-  \node[field,minimum width=22mm,fill=accentlight,right=0mm of idr] (idr2) {IDR slice};
-  \node[field,minimum width=14mm,right=0mm of idr2] (dots) {\dots};
-  \node[lbl,left=2mm of sps] {NAL units};
-  \node[field,minimum width=16mm,below=10mm of idr.south west,anchor=north west,xshift=-14mm] (hdr) {header};
-  \node[field,minimum width=12mm,fill=accentlight,right=0mm of hdr] (mb1) {MB};
-  \node[field,minimum width=12mm,fill=accentlight,right=0mm of mb1] (mb2) {MB};
-  \node[field,minimum width=12mm,right=0mm of mb2] (mbd) {\dots};
-  \draw[gray] (idr.south west) -- (hdr.north west);
-  \draw[gray] (idr.south east) -- (mbd.north east);
-  \node[lbl,left=2mm of hdr] {slice};
-  \begin{scope}[shift={($(mb2.south)+(-8mm,-6mm)$)}]
-    \foreach \i in {0,...,3} \foreach \j in {0,...,3}
-      \draw[gray!70,fill=white] (\i*4mm,-\j*4mm) rectangle ++(4mm,-4mm);
-    \draw[accent,thick,fill=accentlight] (8mm,-4mm) rectangle ++(4mm,-4mm);
-    \coordinate (blk) at (12mm,-6mm);
-  \end{scope}
-  \draw[gray] (mb2.south west) -- ++(-1.6mm,-6mm);
-  \draw[gray] (mb2.south east) -- ++(4.4mm,-6mm);
-  \node[lbl,anchor=east] at ($(mb2.south)+(-10mm,-14mm)$) {macroblock:\\$4\times4$ luma blocks};
-  \node[field,minimum width=17mm,right=8mm of blk,anchor=west] (ct) {coeff\_token};
-  \node[field,minimum width=12mm,fill=okgreenlight,right=0mm of ct] (t1) {T1 signs};
-  \node[field,minimum width=12mm,fill=warmlight,right=0mm of t1] (lev) {levels};
-  \node[field,minimum width=16mm,right=0mm of lev] (tz) {total\_zeros};
-  \node[field,minimum width=15mm,right=0mm of tz] (rb) {run\_before};
-  \draw[arr] (blk) -- (ct.west);
-  \node[lbl,below=1mm of t1.south east,anchor=north east] {T1 carriers};
-  \node[lbl,below=1mm of lev.south west,anchor=north west] {magnitude carriers};
-\end{tikzpicture}
+\input{../figures/tikz/h264}
 \caption[From stream to carrier bits.]{From stream to carrier bits. CAVLC codes
 a $4\times4$ block as the number of nonzero coefficients and trailing $\pm1$s
 (\texttt{coeff\_token}), the signs of the trailing ones, the remaining levels
 and the zero runs. The two carrier kinds of \cref{sec:carriers} sit in the
-shaded elements.}
+coloured elements, T1 signs in orange and magnitudes in blue.}
 \label{fig:h264}
 \end{figure}
 
@@ -141,21 +110,9 @@ only when it falls in a smaller box that every shift $cr$ covers entirely
 (\cref{fig:aborts}). An accepted $z$ is then uniform on that box whatever $r$
 is, and the prover retries otherwise.
 
-\begin{figure}[ht]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=0.8mm,y=1mm]
-  \draw[->,gray] (-75,0) -- (75,0) node[right,font=\scriptsize]{$z$};
-  \fill[accentlight] (-60,0) rectangle (60,10);
-  \draw[accent] (-60,0) rectangle (60,10);
-  \node[lbl,above] at (0,10) {$y+cr$: uniform on $[-\gamma,\gamma]$ shifted by $|cr|\le\kappa$};
-  \fill[okgreenlight] (-48,-1) rectangle (48,-9);
-  \draw[okgreen] (-48,-1) rectangle (48,-9);
-  \node[lbl] at (0,-5) {accept: $|z|\le B=\gamma-\kappa-1$ (uniform, independent of $r$)};
-  \fill[warmlight] (-60,-1) rectangle (-48,-9); \fill[warmlight] (48,-1) rectangle (60,-9);
-  \draw[warm] (-60,-1) rectangle (-48,-9); \draw[warm] (48,-1) rectangle (60,-9);
-  \node[lbl] at (-54,-13) {reject}; \node[lbl] at (54,-13) {reject};
-  \draw[dashed,gray] (-60,10) -- (-60,-9); \draw[dashed,gray] (60,10) -- (60,-9);
-\end{tikzpicture}
+\input{../figures/tikz/aborts}
 \caption[Rejection sampling, one coefficient.]{Rejection sampling, one
 coefficient. The kept window does not depend on the shift $cr$, so an accepted
 $z$ reveals nothing about $r$. Over all $kN=\ParamKN$ coefficients one attempt
@@ -167,41 +124,52 @@ is accepted with probability $\ParamAcceptance$.}
 
 Four lines of work meet in this project, namely compressed-domain video
 steganography, media provenance and watermarking, zero-knowledge proofs about
-media, and post-quantum proof systems. \Cref{tab:related} places them on the
-four properties that matter here.
+media, and post-quantum proof systems. \Cref{tab:related} places them on five
+properties, of which the first four are the requirements of
+\cref{tab:requirements} and the last one is the cost of the design.
 
 \newcommand{\tY}{\checkmark}
 \newcommand{\tN}{$\times$}
 \newcommand{\tP}{$\circ$}
-\begin{table}[ht]
+\begin{table}[!htbp]
 \centering
-\caption[Surveyed methods.]{Surveyed methods. \tY{} yes, \tN{} no, \tP{} partly
-or not claimed. PQ is \tY{} when every assumption is believed hard for quantum
-computers, whatever the proof model, and \tP{} when one assumption is not. ``In
-picture data'' means that the evidence travels inside the coded pictures. The
-notes come from different works and are not directly comparable.}
+\caption[Surveyed methods.]{Surveyed methods, following the claims of the cited works.
+\tY{} yes, \tN{} no or not shown, \tP{} partly, -- not applicable. PQ means that every
+assumption is believed hard for quantum computers, whatever the proof
+model. ``In picture data'' means
+that the evidence travels inside the coded pictures, and ``Bound to content''
+that the verifier checks that it belongs to this content (\tP{} for a tolerant
+fingerprint or a check of the watermark only).}
 \label{tab:related}
-\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}ccccL@{}}
+\footnotesize\linespread{1}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.37\linewidth}cccccL@{}}
 \toprule
-Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Survives\\re-encoding} & Note \\
+Method & PQ & ZK & \makecell{In picture\\data} & \makecell{Bound to\\content} & \makecell{Survives\\re-enc.} & Note \\
 \midrule
-\textbf{This work} & \tY & \tY & \tY & \tN & \SizeEnvRegistered~B envelope \\
-This work, robust variant (\cref{sec:variants}) & \tY & \tY & \tY & \tP & same envelope, x264/x265 CRF $\le23$ \\
-\addlinespace
-C2PA content credentials \citep{ref:c2pa} & \tN & \tN & \tN & \tN & signed manifest in metadata \\
-Video Seal \citep{ref:videoseal} & \tN & \tN & \tY & \tY & neural watermark, no cryptography \\
-H.264 hiding without drift \citep{ref:ma10drift} & \tN & \tN & \tY & \tN & bits in intra coefficients \\
-STC with UNIWARD costs \citep{ref:stc,ref:uniward} & \tN & \tN & \tY & \tN & adaptive embedding, images \\
-ML-DSA signature file \citep{ref:fips204} & \tY & \tN & \tN & \tN & \SizeMldsaSixtyFive~B, beside the video \\
-ZK watermark detection \citep{ref:adelsbach} & \tN & \tY & \tY & \tP & interactive, about the watermark \\
-\addlinespace
-PhotoProof, ZK-IMG, VerITAS, VIMz \citep{ref:photoproof,ref:zkimg,ref:veritas,ref:vimz} & \tP & \tY & \tN & \tP & proofs about permitted image edits \\
-Eva \citep{ref:eva} & \tN & \tY & \tN & \tP & H.264 provenance, elliptic-curve folding \\
-Groth16 \citep{ref:groth16} & \tN & \tY & \tN & \tN & \SizeGroth~B, trusted setup per circuit \\
-\addlinespace
-LNP22, LaBRADOR, Greyhound \citep{ref:lnp22,ref:labrador,ref:greyhound} & \tY & \tY & -- & -- & general lattice proofs, tens of kB \\
-STARK \citep{ref:stark} & \tY & \tY & -- & -- & hash-based, tens of kB or more \\
+\textbf{This work} & \tY & \tY & \tY & \tY & \tN & \SizeEnvRegistered~B envelope \\
+This work, robust variant (\cref{sec:variants}) & \tY & \tY & \tY & \tP & \tP & tolerates CRF $\le23$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Inside the picture data}} \\
+H.264 hiding without drift \citep{ref:ma10drift} & -- & -- & \tY & \tN & \tN & bits in intra coefficients \\
+STC with UNIWARD costs \citep{ref:stc,ref:uniward} & -- & -- & \tY & \tN & \tN & adaptive, for images \\
+Video Seal \citep{ref:videoseal} & -- & -- & \tY & \tN & \tY & neural, short identifier \\
+ZK watermark detection \citep{ref:adelsbach} & \tN & \tY & \tP & \tP & \tP & interactive proof outside \\
+ZK-WAGON \citep{ref:zkwagon} & \tN & \tY & \tY & \tP & \tN & 100~kB, image LSBs \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Beside the media}} \\
+C2PA content credentials \citep{ref:c2pa} & \tN & \tN & \tN & \tY & \tN & signed metadata \\
+ML-DSA signature file \citep{ref:fips204} & \tY & \tN & \tN & \tY & \tN & \SizeMldsaSixtyFive~B \\
+PhotoProof, ZK-IMG, VIMz \citep{ref:photoproof,ref:zkimg,ref:vimz} & \tN & \tY & \tN & \tY & \tN & image edits \\
+VerITAS \citep{ref:veritas} & \tP & \tY & \tN & \tY & \tN & image edits, lattice hash \\
+Post-quantum VerITAS \citep{ref:pqveritas} & \tY & \tY & \tN & \tY & \tN & image edits, FRI \\
+Eva \citep{ref:eva} & \tN & \tY & \tN & \tY & \tN & H.264 edits \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{General proof systems}} \\
+Groth16 \citep{ref:groth16} & \tN & \tY & -- & -- & -- & \SizeGroth~B, trusted setup \\
+LNP22 \citep{ref:lnp22} & \tY & \tY & -- & -- & -- & general lattice relations \\
+LaBRADOR, Greyhound \citep{ref:labrador,ref:greyhound} & \tY & \tP & -- & -- & -- & 50~kB, ZK by an extension \\
+STARK \citep{ref:stark} & \tY & \tY & -- & -- & -- & hash-based \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -211,7 +179,7 @@ quantised coefficients, motion vectors or prediction modes. Ma et al.\ change
 paired coefficients of intra $4\times4$ blocks and use the intra prediction
 directions so that the change does not drift into neighbouring blocks
 \citep{ref:ma10drift}, and our carrier ordering builds on the same idea in a
-coarser form, by filling the last macroblock rows of each picture first. Our
+coarser form, by filling the last macroblock rows of each CIF picture first. Our
 adaptive carriers build on syndrome-trellis codes \citep{ref:stc}, which
 minimise an additive distortion whose costs, as in UNIWARD
 \citep{ref:uniward}, make changes cheap in textured regions. These methods
@@ -228,26 +196,43 @@ Sadeghi proved interactively and in zero knowledge that a watermark is
 present, which is a statement about the watermark rather than about hidden
 content.
 
-\paragraph{Zero-knowledge media proofs.} PhotoProof, ZK-IMG, VerITAS and VIMz
-prove that an image was derived from a signed original by permitted edits, and
-Eva does the same for H.264 video. These systems are the closest prior work.
-They prove richer statements than this work, but their pairing-based or
-elliptic-curve proofs are not post-quantum and travel beside the media. They
-answer a complementary question (whether an edit chain is honest), and a
-post-quantum version would need a lattice folding scheme such as LatticeFold
-\citep{ref:latticefold}.
+\paragraph{Zero-knowledge proofs and media.} Two groups of work are closest to
+this one. The first hides zero-knowledge evidence in the picture. ZK-WAGON
+\citep{ref:zkwagon} places a Halo2 proof of about 100~kB, which states that a
+given model generated the image, in the least significant bits of that image,
+and the verifier extracts it from there. This work builds on the same
+idea of a proof inside the content it concerns, whereas Halo2 rests on elliptic
+curves, the carrier is an uncompressed image, and the link to the image is a
+perceptual hash combined with a secret key of the model owner. Earlier, Toso
+and Chung \citep{ref:toso} hid the public instance of an interactive
+zero-knowledge proof in an image. The second group proves that a published
+image or video was derived from a signed original by permitted edits.
+PhotoProof, ZK-IMG, VerITAS and VIMz do so for images and Eva for H.264 video,
+and a post-quantum version of VerITAS exists \citep{ref:pqveritas}. These
+systems prove richer statements than this work and answer a complementary
+question, namely whether an edit chain is honest, but their proofs travel
+beside the media.
 
-\paragraph{Post-quantum proof systems.} General lattice proof systems (LNP22,
-LaBRADOR and Greyhound, implemented in LaZer \citep{ref:lazer}) and hash-based
-STARKs prove arbitrary relations with proofs of tens of kilobytes or more,
-which exceeds what magnitude carriers hold in a short clip
-(\cref{fig:capacity}). This work proves one fixed relation, knowledge of a
-BDLOP opening bound to a statement \citep{ref:bdlop,ref:lyu09}, which keeps the
-proof at \SizeOpeningProof{} bytes.
+\paragraph{Post-quantum proof systems.} LNP22 proves relations over lattices
+in zero knowledge, LaBRADOR and Greyhound give succinct lattice arguments of
+about 50~kB to which zero knowledge is added by an extension, LaZer
+\citep{ref:lazer} implements this family, and STARKs rely on hash functions
+only. They cover general relations, whereas the capacity of the carriers is
+the scarce resource here (\cref{fig:capacity}). This work therefore proves one
+fixed relation, knowledge of a BDLOP opening bound to a statement
+\citep{ref:bdlop,ref:lyu09}, which keeps the proof at \SizeOpeningProof{}
+bytes.
 
-Among the surveyed methods, only this work is post-quantum, zero-knowledge and
-inside the picture data at the same time. Its main mode suits channels that
-deliver the file unchanged, and its robust variant (\cref{sec:variants})
-covers channels that re-encode.
+\paragraph{Position of this work.} The methods of \cref{tab:related} that work
+inside the picture data prove nothing or rely on assumptions that a quantum
+computer breaks, while the post-quantum methods travel beside the media or are
+not tied to any media. Among the surveyed methods, only this work is
+post-quantum, zero-knowledge and inside the picture data at the same time,
+which is the first contribution of \cref{sec:contributions}. Evidence inside
+the pictures also changes the content to which it must be bound, and the
+second contribution resolves this circularity. The third contribution supports
+the PQ and ZK columns. The last column states the cost, since the main mode
+suits channels that deliver the file unchanged and only the robust variant
+(\cref{sec:variants}) tolerates mild re-encoding.
 
 \clearpage
