@@ -43,6 +43,25 @@ def test_cabac_policy_uses_the_cabac_contract() -> None:
     assert profile.profile_id(BDLOP_OPEN_128) not in others
 
 
+def test_carrier_defaults_to_magnitude_and_keeps_its_contract() -> None:
+    assert _profile([], registered=True).contract is cli.CONTRACT
+    assert _profile(["--carrier", "magnitude"], registered=True).contract is cli.CONTRACT
+
+
+def test_t1_geo_carrier_is_the_benchmarked_contract() -> None:
+    from benchmark.latticezk_video_e2e import CARRIER_CONTRACTS
+    from src.lattice_zk.params import BDLOP_OPEN_128
+
+    profile = _profile(["--carrier", "t1-geo"], registered=True)
+    assert profile.contract == CARRIER_CONTRACTS["t1-geo"]
+    assert profile.profile_id(BDLOP_OPEN_128) != _profile([], registered=True).profile_id(BDLOP_OPEN_128)
+
+
+def test_t1_geo_carrier_is_refused_for_cabac() -> None:
+    with pytest.raises(ValueError, match="CAVLC"):
+        _profile(["--codec-policy", "cabac", "--carrier", "t1-geo"], registered=True)
+
+
 def test_gop_policy_threads_through() -> None:
     profile = _profile(["--gop-policy", "idr-carriers-inter-raw-v1"], registered=True)
     assert profile.gop_policy == "idr-carriers-inter-raw-v1"

@@ -42,7 +42,11 @@ from ..registry.zkp_registry import SignedZkpRelationRegistry
 from ..registry.zkp_sessions import SessionChallengeStore
 from ..transport import gop_policy as gop_policies
 from ..transport.adaptive_chunks import AdaptiveChunkPlan
-from ..transport.blind_sync import BlindOperatingContract
+from ..transport.blind_sync import (
+    T1_SPS_GEOMETRY_CONTRACT_VERSION,
+    BlindOperatingContract,
+    GeometryOrderedOperatingContract,
+)
 from ..transport.cabac_sync import DEFAULT_CABAC_CONTRACT
 from . import bdlop, codec, video_proof
 from . import video_pipeline as pipeline
@@ -57,8 +61,17 @@ CONTRACT = BlindOperatingContract(
     max_modifications_per_block=1,
     stable_carriers_only=True,
 )
+# CAVLC carriers. ``t1-geo`` is the sign of trailing-one coefficients, ordered on
+# the picture size read from the SPS (docs/GOP_HD_SUPPORT.md). The benchmark's
+# plain ``t1`` contract is not offered: its order assumes a CIF picture.
+CARRIERS = {
+    "magnitude": CONTRACT,
+    "t1-geo": GeometryOrderedOperatingContract(
+        version=T1_SPS_GEOMETRY_CONTRACT_VERSION, signbit_only=True,
+    ),
+}
 _HEX_32 = re.compile(r"[0-9a-fA-F]{64}")
-# CAVLC Baseline policies use ``CONTRACT``; the CABAC policy needs the CABAC
+# CAVLC Baseline policies use a contract of ``CARRIERS``; the CABAC policy needs the CABAC
 # carrier contract instead (Main/High I/IDR slices, docs/CABAC_SUPPORT.md).
 CODEC_POLICIES = {
     "v1": pipeline.CODEC_POLICY_V1,
@@ -67,9 +80,13 @@ CODEC_POLICIES = {
 }
 
 
-def _contract_for(codec_policy: str):
-    """The carrier contract a codec policy requires."""
-    return DEFAULT_CABAC_CONTRACT if codec_policy == pipeline.CODEC_POLICY_CABAC_V1 else CONTRACT
+def _contract_for(codec_policy: str, carrier: str = "magnitude"):
+    """The carrier contract for a codec policy and a ``--carrier`` choice."""
+    if codec_policy != pipeline.CODEC_POLICY_CABAC_V1:
+        return CARRIERS[carrier]
+    if carrier != "magnitude":
+        raise ValueError(f"--carrier {carrier} applies to CAVLC streams only, not to --codec-policy cabac")
+    return DEFAULT_CABAC_CONTRACT
 
 
 def _write_new(path: Path, data: bytes, *, private: bool = False) -> None:
@@ -133,7 +150,7 @@ def _profile(arguments: argparse.Namespace, *, registered: bool) -> pipeline.Car
     codec_policy = CODEC_POLICIES[arguments.codec_policy]
     gop_policy = getattr(arguments, "gop_policy", None) or gop_policies.ALL_INTRA
     return pipeline.CarrierProfile(
-        _contract_for(codec_policy), frames_per_segment=arguments.frames_per_segment,
+        _contract_for(codec_policy, arguments.carrier), frames_per_segment=arguments.frames_per_segment,
         chunk_bytes=arguments.chunk_bytes, registered=registered,
         codec_policy=codec_policy, gop_policy=gop_policy,
         chunk_plan=AdaptiveChunkPlan() if adaptive else None,
@@ -413,6 +430,12 @@ def _build_parser() -> argparse.ArgumentParser:
     def carrier_options(command: argparse.ArgumentParser) -> None:
         command.add_argument("--frames-per-segment", type=int, default=pipeline.DEFAULT_FRAMES_PER_SEGMENT)
         command.add_argument("--chunk-bytes", type=int, default=pipeline.DEFAULT_CHUNK_BYTES)
+        command.add_argument(
+            "--carrier", choices=sorted(CARRIERS), default="magnitude",
+            help="magnitude (default): coefficient magnitude parity; t1-geo: signs of trailing-one "
+                 "coefficients, about ten times the capacity, for short clips and any picture size. "
+                 "Embedding and verification must use the same choice",
+        )
         command.add_argument(
             "--codec-policy", choices=sorted(CODEC_POLICIES), default="v2",
             help="v2 (default): full-RBSP canonical digest with tagged raw segments; "
