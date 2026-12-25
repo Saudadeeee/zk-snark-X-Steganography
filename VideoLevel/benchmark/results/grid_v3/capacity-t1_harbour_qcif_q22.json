@@ -1,0 +1,18 @@
+[
+  {
+    "video": "harbour_qcif_q22_g1.h264",
+    "carrier": "t1",
+    "frames": 100,
+    "segments_total": 1,
+    "segments_scanned": 1,
+    "carrier_bits_per_segment": [
+      124334
+    ],
+    "min_chunk_bytes_supported": 15504,
+    "scan_seconds": 15.2,
+    "registered_segments_needed_at_min_chunk": 1,
+    "registered_fits_estimate": true,
+    "in_band_segments_needed_at_min_chunk": 2,
+    "in_band_fits_estimate": false
+  }
+]

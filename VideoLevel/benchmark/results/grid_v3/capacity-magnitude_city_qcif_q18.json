@@ -1,0 +1,18 @@
+[
+  {
+    "video": "city_qcif_q18_g1.h264",
+    "carrier": "magnitude",
+    "frames": 100,
+    "segments_total": 1,
+    "segments_scanned": 1,
+    "carrier_bits_per_segment": [
+      31189
+    ],
+    "min_chunk_bytes_supported": 3861,
+    "scan_seconds": 18.9,
+    "registered_segments_needed_at_min_chunk": 3,
+    "registered_fits_estimate": false,
+    "in_band_segments_needed_at_min_chunk": 5,
+    "in_band_fits_estimate": false
+  }
+]

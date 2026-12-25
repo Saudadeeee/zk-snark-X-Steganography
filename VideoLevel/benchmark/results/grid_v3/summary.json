@@ -1,0 +1,774 @@
+{
+  "clips": [
+    "city",
+    "crew",
+    "harbour",
+    "soccer"
+  ],
+  "resolutions": {
+    "qcif": [
+      176,
+      144
+    ],
+    "cif": [
+      352,
+      288
+    ],
+    "4cif": [
+      704,
+      576
+    ]
+  },
+  "qps": [
+    18,
+    22,
+    28
+  ],
+  "frames": 100,
+  "cells": [
+    {
+      "clip": "city",
+      "resolution": "qcif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 1260170,
+      "cover_sha256": "fa47007c70282d608f90a6320c6e9bfeb0b169a1544a35b742b0bfeb8f4724d2",
+      "magnitude_bits": 31189,
+      "t1_bits": 115586,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 38.748,
+        "psnr_worst_frame_db": 33.007,
+        "embed_s": 76.757,
+        "verify_s": 53.302
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "qcif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 907891,
+      "cover_sha256": "e86cf9f47d818effbeacf0d3926e842a7027f1046d303c642016acf2e1fae1c0",
+      "magnitude_bits": 7940,
+      "t1_bits": 124429,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 36.832,
+        "psnr_worst_frame_db": 32.788,
+        "embed_s": 58.154,
+        "verify_s": 36.484
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "qcif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 1523167,
+      "cover_sha256": "29125d38db605d6153babe2ff4a648067c26e0ec2486d9393c8a98c8e4a38af6",
+      "magnitude_bits": 64738,
+      "t1_bits": 107140,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 39.863,
+        "psnr_worst_frame_db": 35.334,
+        "embed_s": 84.221,
+        "verify_s": 66.979
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "qcif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 1105579,
+      "cover_sha256": "6a78699ce76f4cd44b65e22435289accf485e0d8fb2554be690ccd0dfb2a62da",
+      "magnitude_bits": 18129,
+      "t1_bits": 124947,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 38.576,
+        "psnr_worst_frame_db": 32.363,
+        "embed_s": 71.793,
+        "verify_s": 46.639
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "qcif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 968219,
+      "cover_sha256": "bb6ecb40e2c4d1cd5cd4320e49b6fd0a5f9e69eb42d2c9a1cc2978d14fdc7221",
+      "magnitude_bits": 8699,
+      "t1_bits": 128304,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 35.418,
+        "psnr_worst_frame_db": 31.133,
+        "embed_s": 65.679,
+        "verify_s": 43.639
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 35.696,
+        "psnr_worst_frame_db": 30.689
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "qcif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 671232,
+      "cover_sha256": "c5ba1882a89735ebbab9a152862c56cc65e7efa9ddf5868515309a82e76932fe",
+      "magnitude_bits": 1721,
+      "t1_bits": 120895,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 33.143,
+        "psnr_worst_frame_db": 29.191,
+        "embed_s": 47.197,
+        "verify_s": 29.545
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 33.773,
+        "psnr_worst_frame_db": 30.796
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "qcif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 1213806,
+      "cover_sha256": "ccf78017af395f330fe78a85d080714d4538020bf8f5162c1c36f2c192d4328c",
+      "magnitude_bits": 28335,
+      "t1_bits": 124334,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 35.368,
+        "psnr_worst_frame_db": 29.971,
+        "embed_s": 75.746,
+        "verify_s": 51.814
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 36.304,
+        "psnr_worst_frame_db": 30.435
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "qcif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 826322,
+      "cover_sha256": "a0d2d414e592bf30eece21e7ef91cedfaa64dd4775b3e5a47bf8dfe20bf5e08f",
+      "magnitude_bits": 7111,
+      "t1_bits": 133133,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 33.856,
+        "psnr_worst_frame_db": 28.55,
+        "embed_s": 56.915,
+        "verify_s": 36.553
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 34.518,
+        "psnr_worst_frame_db": 29.587
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "qcif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 595628,
+      "cover_sha256": "c56260467d58e2f424145ce8b589e619270eef319fa9c68efef5fa59743484c0",
+      "magnitude_bits": 182,
+      "t1_bits": 132628,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 28.195,
+        "psnr_worst_frame_db": 21.352,
+        "embed_s": 49.252,
+        "verify_s": 27.957
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "qcif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 392070,
+      "cover_sha256": "5d4d8884cfe95d8f78000c1abbebcbc0c1ca2bd724d062eaa2d66ad982082be5",
+      "magnitude_bits": 137,
+      "t1_bits": 100841,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 26.41,
+        "psnr_worst_frame_db": 22.178,
+        "embed_s": 37.78,
+        "verify_s": 20.73
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "qcif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 800530,
+      "cover_sha256": "eea95fa6cb611fe8baad00bda18d733f8bccbeec6757154db1108a54705e7fcb",
+      "magnitude_bits": 2308,
+      "t1_bits": 137256,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 28.707,
+        "psnr_worst_frame_db": 23.71,
+        "embed_s": 61.067,
+        "verify_s": 38.186
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "qcif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 467838,
+      "cover_sha256": "c47c28c2ef314fa59b8e5fde86139b0f8d43b2382b43e5e59ffe46db5ab6eff7",
+      "magnitude_bits": 819,
+      "t1_bits": 119377,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 26.764,
+        "psnr_worst_frame_db": 21.433,
+        "embed_s": 43.966,
+        "verify_s": 26.23
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 4812528,
+      "cover_sha256": "3aad2e0f1306a32d4b566f21bb67f7281243f024dfc26662310ed819a941b9ba",
+      "magnitude_bits": 130116,
+      "t1_bits": 467337,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 48.215,
+        "psnr_worst_frame_db": 44.971,
+        "embed_s": 252.675,
+        "verify_s": 278.22
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 3010985,
+      "cover_sha256": "022eddf4b7c561584e807b497ee3d19461312e71b9778511a2d512aaf479d2c3",
+      "magnitude_bits": 20493,
+      "t1_bits": 512595,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 44.221,
+        "psnr_worst_frame_db": 40.11,
+        "embed_s": 188.05,
+        "verify_s": 191.951
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 5187843,
+      "cover_sha256": "afbd368f3ebb501eb4801c38fd511513140ad3956dcdbc06565cffe4011a1cf4",
+      "magnitude_bits": 179535,
+      "t1_bits": 500776,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 48.379,
+        "psnr_worst_frame_db": 46.458,
+        "embed_s": 338.772,
+        "verify_s": 241.908
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 3963799,
+      "cover_sha256": "a8722137cf60980b18fe5a1a24348ec21f88250d2f2c7ff05fe6dedaff43774b",
+      "magnitude_bits": 61531,
+      "t1_bits": 502973,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 46.662,
+        "psnr_worst_frame_db": 38.451,
+        "embed_s": 218.613,
+        "verify_s": 202.514
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 3696236,
+      "cover_sha256": "a9b39d0714e8d9f8007b0ede774bcfbfc6d068b14a76c15312e60b6cb6f6b648",
+      "magnitude_bits": 44701,
+      "t1_bits": 507076,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 44.194,
+        "psnr_worst_frame_db": 40.467,
+        "embed_s": 199.888,
+        "verify_s": 176.872
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 44.016,
+        "psnr_worst_frame_db": 40.58
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 2059158,
+      "cover_sha256": "7d42c1fd147629498966e62def927b55d2c12fc9541cb9df345b0386eae38808",
+      "magnitude_bits": 6185,
+      "t1_bits": 446273,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 39.779,
+        "psnr_worst_frame_db": 35.371,
+        "embed_s": 128.84,
+        "verify_s": 100.38
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 40.277,
+        "psnr_worst_frame_db": 35.956
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 4036046,
+      "cover_sha256": "bb3154d293620f9cb2af4610953fbaefc81c4d8bc1d7e0c02ef56fff50b268a9",
+      "magnitude_bits": 68731,
+      "t1_bits": 524431,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 44.174,
+        "psnr_worst_frame_db": 42.165,
+        "embed_s": 216.138,
+        "verify_s": 187.288
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 44.111,
+        "psnr_worst_frame_db": 42.678
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 2940991,
+      "cover_sha256": "e54caf629dd6ff3f64e4ca53f749b372063dedc6e706e42c9a59f4e323555a3b",
+      "magnitude_bits": 18828,
+      "t1_bits": 513731,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 41.733,
+        "psnr_worst_frame_db": 35.054,
+        "embed_s": 181.647,
+        "verify_s": 154.446
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 42.203,
+        "psnr_worst_frame_db": 36.449
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 2282662,
+      "cover_sha256": "7766b4bbaf81b5ef7744bcaec0c9b216bdfda49519452583bcfdedd17c454119",
+      "magnitude_bits": 2251,
+      "t1_bits": 504183,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 37.295,
+        "psnr_worst_frame_db": 33.195,
+        "embed_s": 148.015,
+        "verify_s": 113.209
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 1121994,
+      "cover_sha256": "749deebd9a30ca30e84f7424e4fbc5206605725e32f2cb13f096f86e73a93c4c",
+      "magnitude_bits": 484,
+      "t1_bits": 323822,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 32.512,
+        "psnr_worst_frame_db": 26.528,
+        "embed_s": 94.01,
+        "verify_s": 64.692
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 2584617,
+      "cover_sha256": "abb4abc572e6cfa4e186b0040af9118efef36c16f9a7e4e56a8152ac9c4c68c0",
+      "magnitude_bits": 4873,
+      "t1_bits": 535832,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 37.405,
+        "psnr_worst_frame_db": 35.906,
+        "embed_s": 170.593,
+        "verify_s": 125.753
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 1705230,
+      "cover_sha256": "67d836aa701764854e2ca303fcb26bb4e5d17f1404960bf55832b67e7d00dbe9",
+      "magnitude_bits": 1755,
+      "t1_bits": 466558,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 34.72,
+        "psnr_worst_frame_db": 26.292,
+        "embed_s": 133.948,
+        "verify_s": 96.623
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "4cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 15365860,
+      "cover_sha256": "6a24a208759cc3c972e5ab55b5127c10ccd27ec70e0ac10de332c5b49fa6c603",
+      "magnitude_bits": 300713,
+      "t1_bits": 2162110,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 46.159,
+        "psnr_worst_frame_db": 42.946,
+        "embed_s": 780.224,
+        "verify_s": 772.362
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "4cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 10440418,
+      "cover_sha256": "cab70355f7f04b0157fa21e53af19e2e6c0635e17d00ac197a49c98b04c0e06f",
+      "magnitude_bits": 35037,
+      "t1_bits": 2197717,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 45.304,
+        "psnr_worst_frame_db": 41.089,
+        "embed_s": 594.921,
+        "verify_s": 519.168
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "4cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 14794147,
+      "cover_sha256": "93d5f2008b0ada5317afbef422c5e13fa83dff87b4272df82d340c96dd5bba1d",
+      "magnitude_bits": 194901,
+      "t1_bits": 2273179,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 46.08,
+        "psnr_worst_frame_db": 42.678,
+        "embed_s": 774.943,
+        "verify_s": 670.65
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "4cif",
+      "qp": 18,
+      "frames": 100,
+      "cover_bytes": 12580237,
+      "cover_sha256": "b2fd9e292f4a150b45f4eaa31d1a062b4df93ee49eaa26eae8ad293a68c85e0e",
+      "magnitude_bits": 149683,
+      "t1_bits": 2100517,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 43.165,
+        "psnr_worst_frame_db": 33.334,
+        "embed_s": 709.989,
+        "verify_s": 727.388
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "4cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 11479905,
+      "cover_sha256": "6a83ad1df84975932932e97e482260515ff786754089a4b8512f7b858e28e9c6",
+      "magnitude_bits": 104190,
+      "t1_bits": 2159597,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 42.358,
+        "psnr_worst_frame_db": 36.253,
+        "embed_s": 674.813,
+        "verify_s": 588.608
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 46.119,
+        "psnr_worst_frame_db": 43.737
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "4cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 6784533,
+      "cover_sha256": "fdaeebd97d557ffb0d0263b3c85b2de4bb92f846917eba9ab19417537a1a9121",
+      "magnitude_bits": 11093,
+      "t1_bits": 1938065,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 41.408,
+        "psnr_worst_frame_db": 37.981,
+        "embed_s": 480.361,
+        "verify_s": 361.415
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 43.971,
+        "psnr_worst_frame_db": 40.437
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "4cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 10890622,
+      "cover_sha256": "231ba08edadb4e4fc16954d92c15c12109112f3aa1ab00c132aa5609306e2788",
+      "magnitude_bits": 49742,
+      "t1_bits": 2248748,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 41.615,
+        "psnr_worst_frame_db": 38.105,
+        "embed_s": 578.777,
+        "verify_s": 535.426
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 46.51,
+        "psnr_worst_frame_db": 43.507
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "4cif",
+      "qp": 22,
+      "frames": 100,
+      "cover_bytes": 9110355,
+      "cover_sha256": "635b97f6973a1f2a127fa1985536c42c048db9feb106c1fa16b444e386452c02",
+      "magnitude_bits": 38552,
+      "t1_bits": 2020824,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 40.087,
+        "psnr_worst_frame_db": 33.319,
+        "embed_s": 565.745,
+        "verify_s": 505.377
+      },
+      "geometry_order": {
+        "verified": true,
+        "psnr_modified_frames_db": 42.734,
+        "psnr_worst_frame_db": 35.559
+      }
+    },
+    {
+      "clip": "city",
+      "resolution": "4cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 6806771,
+      "cover_sha256": "862ffd25de66eeeb409e2df67bc2f500e07253cf64ef9f92359e927fb3af9a6b",
+      "magnitude_bits": 6787,
+      "t1_bits": 1934682,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 34.839,
+        "psnr_worst_frame_db": 28.108,
+        "embed_s": 446.528,
+        "verify_s": 360.189
+      }
+    },
+    {
+      "clip": "crew",
+      "resolution": "4cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 3176889,
+      "cover_sha256": "a9828215e507de7a6da26382fa25a16d9926e4abf64aa1b6e953fa03fb1b8751",
+      "magnitude_bits": 1145,
+      "t1_bits": 1125581,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 34.643,
+        "psnr_worst_frame_db": 30.041,
+        "embed_s": 274.44,
+        "verify_s": 224.105
+      }
+    },
+    {
+      "clip": "harbour",
+      "resolution": "4cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 6430416,
+      "cover_sha256": "e5c1c7e9910edc66d20bb7130139389d7cca749365ee9069a439a844d613e38d",
+      "magnitude_bits": 2433,
+      "t1_bits": 2016323,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 35.398,
+        "psnr_worst_frame_db": 32.254,
+        "embed_s": 489.422,
+        "verify_s": 366.412
+      }
+    },
+    {
+      "clip": "soccer",
+      "resolution": "4cif",
+      "qp": 28,
+      "frames": 100,
+      "cover_bytes": 5184566,
+      "cover_sha256": "43d349728addcb26bc93f4ea1d6ec758beb1f9aabcb87bcc8d80161d8fafe3bb",
+      "magnitude_bits": 2433,
+      "t1_bits": 1673451,
+      "e2e": {
+        "verified": true,
+        "replay_rejected": true,
+        "tamper_rejected": true,
+        "psnr_modified_frames_db": 33.534,
+        "psnr_worst_frame_db": 28.005,
+        "embed_s": 423.177,
+        "verify_s": 331.067
+      }
+    }
+  ]
+}

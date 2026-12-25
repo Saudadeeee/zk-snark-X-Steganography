@@ -52,6 +52,9 @@ AMPLIFIED_PROBES = (2.0, 4.0)  # the alpha=1 model is also scored on amplified t
 CASE_SETS: dict[str, tuple[str, ...]] = {
     "magnitude": ("container_cif_q22_reg", "coastguard_cif_q22_reg", "city_cif_q22_reg",
                   "hall_cif_q22_reg", "deadline_cif_q22_reg"),
+    # v3: the registered envelope does not fit city with magnitude carriers.
+    "magnitude_v3": ("container_cif_q22_reg", "coastguard_cif_q22_reg",
+                     "hall_cif_q22_reg", "deadline_cif_q22_reg"),
     "t1_spread": ("container_cif_q22_reg_t1_spread", "coastguard_cif_q22_reg_t1_spread",
                   "city_cif_q22_reg_t1_spread", "hall_cif_q22_reg_t1_spread"),
     # B1 comparison on 200-frame cuts (benchmark/latticezk_adaptive_e2e.py).

@@ -2,7 +2,7 @@
 
 Reports how many envelope bits each 100-frame segment can carry under the
 blind contract used by the lattice-ZK pipeline, and whether the registered
-(7 589 B) and in-band (14 309 B) envelopes fit with a given chunk size.
+(8 741 B) and in-band (16 421 B) envelopes fit with a given chunk size.
 
     python -m benchmark.latticezk_capacity_scan data/encoded/foreman_cif_q22_g1.h264 --segments 1
 """

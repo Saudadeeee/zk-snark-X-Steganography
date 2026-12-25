@@ -1,0 +1,18 @@
+[
+  {
+    "video": "crew_4cif_q22_g1.h264",
+    "carrier": "magnitude",
+    "frames": 100,
+    "segments_total": 1,
+    "segments_scanned": 1,
+    "carrier_bits_per_segment": [
+      11093
+    ],
+    "min_chunk_bytes_supported": 1349,
+    "scan_seconds": 70.2,
+    "registered_segments_needed_at_min_chunk": 7,
+    "registered_fits_estimate": false,
+    "in_band_segments_needed_at_min_chunk": 13,
+    "in_band_fits_estimate": false
+  }
+]

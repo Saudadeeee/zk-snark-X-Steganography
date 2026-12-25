@@ -1,0 +1,62 @@
+{
+  "blind_video_only_verification": true,
+  "carrier": "t1",
+  "carrier_contract": "t1-sign-video-only-v2",
+  "carrier_profile_id": "ee6c6c97ca7db909456b3874bf0ff4be800c57adf804f0fcdc71d8565f45bd77",
+  "carriers_used": 70224,
+  "chunk_bytes": 8741,
+  "codec_policy": "h264-baseline-cavlc/canonical-h264-carrier-normalized-sha256-v2/full-rbsp/tagged-raw-segments/segmentation=annexb-access-unit-exact-partition-v1",
+  "codec_policy_id": "80b3ee07de79d617ddc9b6d59955063f324f42ee35bc6c1d0066590069067b43",
+  "commitment_bytes_in_video": 0,
+  "credential_linkage": null,
+  "decoded_quality": {
+    "psnr_average_db": 47.8416,
+    "psnr_is_lossless": false,
+    "ssim_all": 0.999547
+  },
+  "envelope_bytes": 8741,
+  "expected_envelope_bytes": 8741,
+  "frame_quality": {
+    "frames": 100,
+    "frames_modified": 100,
+    "frames_modified_fraction": 1.0,
+    "luma_psnr_all_frames_db": 46.08,
+    "luma_psnr_modified_frames_db": 46.08,
+    "luma_psnr_worst_frame_db": 42.678
+  },
+  "frames_per_segment": 100,
+  "gop_policy": "all-intra",
+  "input_video": "harbour_4cif_q18_g1.h264",
+  "input_video_sha256": "93d5f2008b0ada5317afbef422c5e13fa83dff87b4272df82d340c96dd5bba1d",
+  "mode": "registered-commitment",
+  "output_video_sha256": "a281c55ae6f12bcf051e4a957ac2e8bd092fda211aac4479980db5af161a7288",
+  "p_slice_tamper_reason": null,
+  "p_slice_tamper_rejected": null,
+  "parameter_id": "5544ab987c622c71fa3bad19e19b33fe1a68edd199cbecab1bbb3becbd47c593",
+  "parameter_set": "bdlop-open-128-v3",
+  "payload_absent_from_output": true,
+  "payload_range_bytes": null,
+  "proof_bytes": 8672,
+  "protocol": "bdlop-open-v1 in-band H.264 CAVLC",
+  "replay_rejected": true,
+  "security_status": "research prototype; self-implemented published protocol; unaudited",
+  "segments_used": 1,
+  "slice_nal_comparison": {
+    "idr_slices": 100,
+    "idr_slices_changed": 100,
+    "nal_count_matches": true,
+    "nal_units": 301,
+    "non_idr_slices": 0,
+    "non_idr_slices_identical": 0,
+    "other_nal_units_changed": 0
+  },
+  "statement_id": "2194c72806845bf9d40a3a1ace4a1b24c08c299b4e791a547dd33291df6cd87a",
+  "tamper_reason": "extraction or envelope rejected: RuntimeError: Refusing to use untrusted CAVLC parse offsets for embedding. The local parser required heuristic recovery, so its macroblock-to-bit offsets are not authoritative; this does not imply that the input H.264 stream is invalid. NAL index 153; integrity issues: luma_residual_error:mb=451:block=4:Invalid run_before VLC with zeros_left=7 at bit 327354: Invalid VLC code: 00001110000 (no match in table); heuristic_resync:mb=452:reason=qp_delta_desync: mb_qp_delta=26:bit=327593; luma_residual_error:mb=453:block=12:Invalid run_before VLC with zeros_left=7 at bit 327975: Invalid VLC code: 00000000110 (no match in table); luma_residual_error:mb=454:block=3:Invalid coeff_token for nC=14 at bit 328244: Invalid VLC code: 0001110000111000 (no match in table); luma_residual_error:mb=454:block=4:Invalid coeff_token for nC=11 at bit 328244: Invalid VLC code: 0001110000111000 (no match in table)",
+  "tamper_rejected": true,
+  "timings_s": {
+    "embed_s": 774.943,
+    "verify_s": 670.65
+  },
+  "trailing_rbsp_zero_tamper": null,
+  "verify_reason": "ok"
+}

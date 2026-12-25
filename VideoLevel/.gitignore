@@ -69,6 +69,9 @@ node_modules/
 !legacy/circuits/build/verification_key.json
 !benchmark/results/sec*.json
 !benchmark/results/trust_corpus_validation.json
+!benchmark/results/grid_v3/*.json
+!benchmark/results/cnn_v3/*.json
+!benchmark/results/resource_v3/*.json
 !benchmark/legacy/trust_corpus_manifest.json
 !legacy/lazer/LAZER.lock.json
 !legacy/lazer/LAZER_TOOLKIT_CANDIDATE.lock.json

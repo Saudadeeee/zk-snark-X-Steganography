@@ -1,0 +1,18 @@
+[
+  {
+    "video": "soccer_cif_q18_g1.h264",
+    "carrier": "magnitude",
+    "frames": 100,
+    "segments_total": 1,
+    "segments_scanned": 1,
+    "carrier_bits_per_segment": [
+      61531
+    ],
+    "min_chunk_bytes_supported": 7654,
+    "scan_seconds": 65.7,
+    "registered_segments_needed_at_min_chunk": 2,
+    "registered_fits_estimate": false,
+    "in_band_segments_needed_at_min_chunk": 3,
+    "in_band_fits_estimate": false
+  }
+]

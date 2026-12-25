@@ -1,0 +1,18 @@
+[
+  {
+    "video": "harbour_cif_q28_g1.h264",
+    "carrier": "magnitude",
+    "frames": 100,
+    "segments_total": 1,
+    "segments_scanned": 1,
+    "carrier_bits_per_segment": [
+      4873
+    ],
+    "min_chunk_bytes_supported": 572,
+    "scan_seconds": 33.1,
+    "registered_segments_needed_at_min_chunk": 16,
+    "registered_fits_estimate": false,
+    "in_band_segments_needed_at_min_chunk": 29,
+    "in_band_fits_estimate": false
+  }
+]
